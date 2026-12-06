@@ -32,6 +32,9 @@ Many users are elderly with little tech experience, so every screen is designed 
 - **NFR-14** Users can read and change only their own data; only admins can edit locations and channels.
 - **NFR-15** API keys live only on the server, never in the app.
 - **NFR-16** WebSub pings are verified with a shared secret so fake pings are ignored.
+- **NFR-27** Limits on user actions are enforced in the database (Postgres triggers or row-level security), not only in the app: at most 5 channel suggestions per account per day, and at most 200 saved channels per account.
+- **NFR-28** Account creation and sign-in are protected by Supabase Auth's rate limits (anonymous sign-ins, SMS codes, emails) and a Cloudflare Turnstile check, so bots can't create accounts in bulk to get around NFR-27 or run up SMS costs.
+- **NFR-29** No user action can call the YouTube API without a limit: resolving a suggested URL to a channel ID counts toward the suggestion limit in NFR-27, and resolved IDs are cached.
 
 ## Compliance
 
