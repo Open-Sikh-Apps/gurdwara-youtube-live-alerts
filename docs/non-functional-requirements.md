@@ -1,0 +1,53 @@
+# Non-functional requirements
+
+## Elderly-friendly UI
+
+Many users are elderly with little tech experience, so every screen is designed for them first: large, clear and simple.
+
+- **NFR-1** Body text at least 18 pt, and the app follows the phone's font-size setting.
+- **NFR-2** Tap targets at least 48 × 48 dp; high-contrast colours that meet WCAG AA.
+- **NFR-3** Any main task (save a channel, turn on its bell, open a live stream, change language) takes no more than 3 taps from the home screen.
+- **NFR-4** Every button and icon has a text label and works with TalkBack and VoiceOver.
+- **NFR-5** Notification text is short, plain and in the user's chosen language.
+
+## Performance
+
+- **NFR-6** 95% of go-live alerts are sent within 2 minutes of the stream's actual start time, measured from backend logs.
+- **NFR-7** On a mid-range phone, the home screen appears within 3 seconds of opening the app, measured on test devices.
+
+## Reliability
+
+- **NFR-8** No stream from a tracked channel is missed: WebSub plus the RSS backup together.
+- **NFR-9** Each stream's alert is sent at most once: the stream is marked as notified before sending, and the mark is cleared only if FCM clearly rejects the send, so it can be retried.
+- **NFR-10** If a scheduled check fails or is skipped, the next run catches up without manual action.
+
+## Scalability and cost
+
+- **NFR-11** Launch with about 50 channels; handle at least 1,000 channels and 10,000 users without redesign.
+- **NFR-12** Normal use stays under 50% of the daily YouTube API quota.
+
+## Security and privacy
+
+- **NFR-13** No personal details are required; users are anonymous by default.
+- **NFR-14** Users can read and change only their own data; only admins can edit locations and channels.
+- **NFR-15** API keys live only on the server, never in the app.
+- **NFR-16** WebSub pings are verified with a shared secret so fake pings are ignored.
+
+## Compliance
+
+- **NFR-17** Follows the YouTube API Services Terms and Developer Policies, including how long API data is kept.
+- **NFR-18** Meets App Store and Google Play policies; the website meets browser requirements for web push (HTTPS and a service worker).
+
+## Maintainability
+
+- **NFR-19** TypeScript for both app and backend; all on-screen text kept in translation files, so adding a language needs no code changes.
+- **NFR-20** Backend errors are logged, and the admin is alerted if checks fail repeatedly.
+
+## Platforms and cost-safe design
+
+- **NFR-21** Native apps for iOS and Android; the website has a responsive layout for desktop and tablet and works in current Chrome, Safari, Edge and Firefox.
+- **NFR-22** After the first launch, the app opens and shows the last-known channel list even when offline.
+- **NFR-23** The app never calls YouTube directly; live status always comes from our own database.
+- **NFR-24** The database is written only on user actions (first-launch setup, saving, bell changes, settings, suggestions, account changes), never just because the app was opened.
+- **NFR-25** While the app is open in the foreground, each user holds one live-status subscription, paused when the app goes to the background. This applies only to the live badges on screen: push notifications always arrive, whether the app is open, in the background or closed.
+- **NFR-26** Cost alerts are set from day one: Supabase usage is checked against the plan limits, and a Google Cloud budget alert covers the project that holds the YouTube API key and Firebase push.
