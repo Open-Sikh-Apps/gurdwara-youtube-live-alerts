@@ -9,6 +9,7 @@ Many users are elderly with little tech experience, so every screen is designed 
 - **NFR-3** Any main task (save a channel, turn on its bell, open a live stream, change language) takes no more than 3 taps from the home screen.
 - **NFR-4** Every button and icon has a text label and works with TalkBack and VoiceOver.
 - **NFR-5** Notification text is short, plain and in the user's chosen language.
+- **NFR-30** Layout follows the width of the window, not the type of device. Every size shows channels in one column, read left to right, with the same order, words and buttons. Under 600 dp (phones), navigation is a bottom bar and the home screen's place and search controls sit above the list. From 600 dp (tablets and the website), navigation becomes a labelled side rail, or a top bar on the desktop website, and each channel is one row with Watch live and the bell in fixed places on the right. From 840 dp (tablets in landscape, desktop), the home screen's place and search controls move to a column beside the list.
 
 ## Performance
 
