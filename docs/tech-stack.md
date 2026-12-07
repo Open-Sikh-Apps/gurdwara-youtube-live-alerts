@@ -24,7 +24,7 @@ This page lists the tools only. What the app does is in the [functional](functio
 | Part | Tool |
 | --- | --- |
 | Database | Supabase Postgres, with TypeScript types generated from the schema and row-level security for access rules |
-| Live badges | Supabase Realtime |
+| Live status on screen | Supabase Realtime |
 | Server code | Supabase Edge Functions (TypeScript on Deno), with plain `fetch` for YouTube, the WebSub hub and FCM, and fast-xml-parser for Atom/RSS |
 | Scheduled jobs | pg\_cron calling Edge Functions: `checkStreams` every minute, `rssBackup` every 10 minutes, `renewSubscriptions` hourly |
 | Secrets | Supabase secrets: YouTube API key, WebSub secret, Firebase service account |
@@ -47,9 +47,9 @@ Cloudflare Pages (free plan: unlimited bandwidth, 500 builds a month).
 
 ## Geocoding
 
-Typing a place (FR-3) needs a place search, and showing "Showing channels near \<place>" after using the device location (FR-2) needs a reverse lookup. The user's place name and coordinates are stored on their account.
+Typing a place (FR-3) needs a place search, and showing "Showing channels near \<place>" after using the device location (FR-2) needs a reverse lookup. The user's place name and coordinates are stored on their account, with the name's language; when the user changes language, the name is looked up again in the new language (FR-16).
 
-- **Apps:** expo-location's `geocodeAsync` and `reverseGeocodeAsync`, which use the phone's own geocoder (Apple's on iOS, Android's on Android). Free, no key. iOS often returns a single match and some Android phones have no geocoder, so the app falls back to LocationIQ when nothing comes back.
+- **Apps:** expo-location's `geocodeAsync` and `reverseGeocodeAsync`, which use the phone's own geocoder (Apple's on iOS, Android's on Android). Free, no key. iOS often returns a single match and some Android phones have no geocoder, so the app falls back to LocationIQ when nothing comes back. The phone's geocoder answers only in the phone's own language and can't be asked for another, so when the app language differs from it (including after a language change) the name is looked up with LocationIQ instead, using its `accept-language` setting.
 - **Website:** LocationIQ (OpenStreetMap data) through an Edge Function, which keeps the key on the server (NFR-15) and stays under LocationIQ's rate limit. expo-location's geocoding doesn't work on the web.
 - **Search runs on a button tap**, not on every keystroke: the user types a place, taps a large "Search" button and picks from a short list. One request per search.
 - **LocationIQ free plan:** 5,000 requests a day, 2 a second, forward and reverse geocoding included. Response data may be stored indefinitely, which covers saving the user's place; reusing a response to answer a later search (caching) is limited to 48 hours, which we don't need. Commercial use requires the link "Search by LocationIQ.com" where its results are shown.
