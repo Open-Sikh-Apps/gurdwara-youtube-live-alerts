@@ -8,6 +8,8 @@ Screen designs for the apps (phone and tablet) and the website, in English and P
 
 The images and PDF are a snapshot exported from the canvas; they are updated in the same pull request as any requirement change they reflect.
 
+> **Punjabi wording is a draft.** Many of the words on the Punjabi screens are still to be reviewed and will change; the layouts and the English screens are the reference until then.
+
 How to read them:
 
 - A dashed red line marks where the screen ends before scrolling (phone 390 × 844, tablet 1180 × 820, desktop 1440 × 900).
