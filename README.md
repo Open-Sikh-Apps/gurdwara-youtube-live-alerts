@@ -16,7 +16,6 @@ This repository holds the analysis and design. Code comes later.
 | [Use case diagram](docs/use-case-diagram.md) | Actors and use cases |
 | [Live status checking](docs/live-status-checking.md) | How YouTube is watched within the daily API quota, and when go-live alerts are sent |
 | [Conceptual ERD](docs/conceptual-erd.md) | Entities, relationships and design decisions (Chen notation) |
-| [Initial discussion](docs/initial-discussion.md) | First notes from Dec 1, 2026, kept as history; out of date |
 
 ## Diagrams
 

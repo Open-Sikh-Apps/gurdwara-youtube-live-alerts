@@ -14,7 +14,7 @@ This page lists the tools only. What the app does is in the [functional](functio
 | Sign-in | Supabase Auth (supabase-js): anonymous, phone, Google and Apple; Cloudflare Turnstile against bots |
 | Push | @react-native-firebase/messaging in the apps; Firebase JS SDK on the website |
 | Location | expo-location in the apps; the browser Geolocation API on the website |
-| Place search and place names | Not chosen yet; see [Geocoding](#geocoding-open-decision) |
+| Place search and place names | expo-location in the apps; a web service on the website (not chosen yet, see [Geocoding](#geocoding-open-decision)) |
 | Languages | i18next and react-i18next, with English and Punjabi translation files; Noto Sans Gurmukhi font |
 | Links | Universal links (iOS) and app links (Android); Apple's Smart App Banner on the website |
 | Admin screens | Part of the same app and website, shown only to admin accounts |
@@ -47,22 +47,26 @@ Cloudflare Pages (free plan: unlimited bandwidth, 500 builds a month).
 
 ## Geocoding (open decision)
 
-Typing a place (FR-3) needs a search-as-you-type place lookup, and showing "Showing channels near \<place>" after using the device location (FR-2) needs a reverse lookup. expo-location's own geocoding doesn't work on the website, so a service is needed. Calls go through an Edge Function so the key stays on the server (NFR-15). The user's place name and coordinates are stored on their account, so the service must allow storing results.
+Typing a place (FR-3) needs a place search, and showing "Showing channels near \<place>" after using the device location (FR-2) needs a reverse lookup. The user's place name and coordinates are stored on their account, so the service must allow storing results.
 
-| Option | Free use | Storing results | Notes |
+**Proposed:** the phone's own geocoder in the apps, and a web service only on the website.
+
+- **Apps:** expo-location's `geocodeAsync` and `reverseGeocodeAsync`, which use Apple's geocoder on iOS and Android's on Android. Free, no key, and results can be stored. iOS often returns a single match, and some Android phones have no geocoder, so the app falls back to the website's service when nothing comes back.
+- **Website:** expo-location's geocoding doesn't work on the web, so the website (desktop only) calls a service through an Edge Function, which keeps the key on the server (NFR-15) and enforces a rate limit.
+
+| Service for the website | Free use | Storing results | Notes |
 | --- | --- | --- | --- |
-| Geoapify (OpenStreetMap data) | About 3,000 requests a day | Allowed, with attribution | Has autocomplete and reverse lookup; check the free plan's commercial terms before launch |
+| Geoapify (OpenStreetMap data) | 3,000 requests a day on the free plan; commercial use allowed | Allowed | "Powered by Geoapify" link required; paid plans start at $59 a month for 10,000 a day |
+| Mapbox | 100,000 temporary requests a month | Not allowed for temporary results; storable (permanent) results cost $5 per 1,000 with no free allowance | Cheaper only if nothing is stored |
 | Google Places Autocomplete and Geocoding | Monthly free usage per SKU, billing account needed | Coordinates may be cached only up to 30 days | Best place coverage; stored coordinates would need refreshing |
-| Mapbox | Generous free temporary geocoding | Temporary results can't be stored; permanent geocoding has no free tier | Doesn't fit storing the user's place |
 | LocationIQ | About 5,000 requests a day | Cached up to 48 hours on the free plan | Same storage problem as Mapbox |
-| Phone's own geocoder (iOS and Android) | Free | Allowed | Apps only, no website; weak search-as-you-type |
 
 ## Options considered
 
-- **PWA only:** set aside on Dec 2. Push on iPhone needs the app added to the home screen first, which elderly users find hard; native apps need one system prompt.
+- **PWA only:** Push on iPhone needs the app added to the home screen first, which elderly users find hard; native apps need one system prompt.
 - **Firestore:** free to start and very flexible realtime, but no joins or enforced schema, which the relational ER model needs.
-- **Firebase SQL Connect:** set aside on Dec 6. Its smallest Postgres server (0.6 GB memory) costs about $8 to $10 a month after a 3-month trial, and $25 doesn't reach the next size up (1.7 GB, about $26 on its own). Supabase starts free, and its $25 Pro plan includes 1 GB memory, 8 GB disk, 250 GB egress and daily backups.
-- **Firebase Hosting:** set aside on Dec 6. 10 GB a month of free data transfer, then $0.15 per GB; Cloudflare Pages has unlimited bandwidth on its free plan.
+- **Firebase SQL Connect:** Its smallest Postgres server (0.6 GB memory) costs about $8 to $10 a month after a 3-month trial, and $25 doesn't reach the next size up (1.7 GB, about $26 on its own). Supabase starts free, and its $25 Pro plan includes 1 GB memory, 8 GB disk, 250 GB egress and daily backups.
+- **Firebase Hosting:** 10 GB a month of free data transfer, then $0.15 per GB; Cloudflare Pages has unlimited bandwidth on its free plan.
 - **Neon:** Postgres only; the every-minute checks would use up its free compute each month.
 - **Free Oracle VM:** free ARM limits were halved in 2026, idle VMs can be reclaimed, and we'd run the server ourselves.
-- **EAS Update:** set aside for budget; our own update server with expo-updates does the same job.
+- **EAS Update:** costs more; our own update server with expo-updates does the same job.
