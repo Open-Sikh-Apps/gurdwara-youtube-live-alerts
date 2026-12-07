@@ -16,6 +16,7 @@ This repository holds the analysis and design. Code comes later.
 | [Use case diagram](docs/use-case-diagram.md) | Actors and use cases |
 | [Live status checking](docs/live-status-checking.md) | How YouTube is watched within the daily API quota, and when go-live alerts are sent |
 | [Conceptual ERD](docs/conceptual-erd.md) | Entities, relationships and design decisions (Chen notation) |
+| [Wireframes](docs/wireframes.md) | Every screen of the apps and website in English and Punjabi, with a [PDF of all screens](wireframes/wireframes.pdf) and a link to the live design canvas |
 
 ## Diagrams
 
@@ -23,6 +24,12 @@ The diagrams in [`diagrams/`](diagrams/) are `.drawio.svg` files: they show as n
 
 - [conceptual-erd.drawio.svg](diagrams/conceptual-erd.drawio.svg)
 - [use-case-diagram.drawio.svg](diagrams/use-case-diagram.drawio.svg)
+
+## Wireframes
+
+- [All screens in one PDF](wireframes/wireframes.pdf)
+- [Screens with notes, by section](docs/wireframes.md)
+- [Live design canvas](https://claude.ai/artifact/SdHcbwAWUsSitDkjbDxesX) (view only), where the designs are worked on
 
 ## Status
 
