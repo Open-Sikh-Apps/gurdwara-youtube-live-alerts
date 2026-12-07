@@ -32,9 +32,9 @@ Many users are elderly with little tech experience, so every screen is designed 
 - **NFR-14** Users can read and change only their own data; only admins can edit locations and channels.
 - **NFR-15** API keys live only on the server, never in the app.
 - **NFR-16** WebSub pings are verified with a shared secret so fake pings are ignored.
-- **NFR-27** Limits on user actions are enforced in the database (Postgres triggers or row-level security), not only in the app: at most 5 channel suggestions per account per day, and at most 200 saved channels per account.
+- **NFR-27** Limits on user actions are enforced in the database (Postgres triggers or row-level security), not only in the app: at most 5 suggestion attempts per account per day (every attempt that needs a YouTube lookup counts, whether it ends as a new suggestion, a duplicate or a channel that doesn't exist; lookups answered by the cache, and links the app rejects before looking them up, don't count), and at most 200 saved channels per account.
 - **NFR-28** Account creation and sign-in are protected by Supabase Auth's rate limits (anonymous sign-ins, SMS codes, emails) and a Cloudflare Turnstile check, so bots can't create accounts in bulk to get around NFR-27 or run up SMS costs.
-- **NFR-29** No user action can call the YouTube API without a limit: resolving a suggested URL to a channel ID counts toward the suggestion limit in NFR-27, and resolved IDs are cached.
+- **NFR-29** No user action can call the YouTube API without a limit: resolving a suggested URL to a channel ID counts toward the suggestion limit in NFR-27. Results go into a lookup cache shared by all users, keyed by the tidied URL (`handle:`, `user:` or `video:` plus the value; a `/channel/UC…` URL already holds the ID and needs no lookup). Found results are kept about 30 days and not-found results about 1 day, and a daily cleanup removes expired entries, so the same URL is looked up on YouTube at most once in that time.
 
 ## Compliance
 
