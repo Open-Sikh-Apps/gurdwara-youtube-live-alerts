@@ -2,59 +2,65 @@
 
 TypeScript end to end: one React Native (Expo) codebase for the iOS app, the Android app and the website, with Supabase for the database, sign-in and backend functions, Firebase Cloud Messaging for push notifications, and Cloudflare Pages for the website.
 
-## App: React Native (Expo) for iOS, Android and web
+This page lists the tools only. What the app does is in the [functional](functional-requirements.md) and [non-functional requirements](non-functional-requirements.md), the data in the [Conceptual ERD](conceptual-erd.md), and how YouTube is checked and alerts are sent in [Live status checking](live-status-checking.md).
 
-- **React Native with Expo** and TypeScript: one codebase builds the iOS app, the Android app and the website (React Native Web). Expo Router for navigation and links.
-- **EAS Build and Submit** build the store apps in the cloud (no Mac needed). Push is tested on development builds, since Expo Go can't receive push. Over-the-air updates come from our own update server, using the open-source expo-updates library: a Supabase Edge Function serves the update manifest and Cloudflare Pages serves the bundles. Updates are code-signed, sent only to builds with a matching runtime version, and can be rolled back. Each release ships to the website and the apps together, so they stay identical; changes to native code still go through the stores.
-- **Supabase Auth** (supabase-js) in the apps and on the website: sign-in starts anonymous and can later be linked to phone, Google or Apple; iOS requires Sign in with Apple whenever Google sign-in is offered. **Firebase** stays only for push: @react-native-firebase/messaging in the native apps and the Firebase JS SDK on the website.
-- **Location:** expo-location in the apps and the browser Geolocation API on the website; results sorted by exact distance.
-- **Languages:** i18next + react-i18next with English and Punjabi translation files; Noto Sans Gurmukhi font.
-- **Live streams** open with a normal `youtube.com/watch?v=` link, which opens the YouTube app on most phones.
-- **Phone browsers:** a large "Get the app" button that sends iPhone users to the App Store and Android users to Google Play, plus Apple's Smart App Banner.
-- **Universal links (iOS) and app links (Android)** so a shared link opens the app for people who have it.
-- **Admin section:** protected pages in the website, for accounts that have an ADMIN row (see the [conceptual ERD](conceptual-erd.md)).
-- **Cloudflare Pages** serves the website (free plan: unlimited bandwidth, 500 builds a month).
+## App (iOS, Android and website)
 
-## Data: Supabase (Postgres)
+| Part | Tool |
+| --- | --- |
+| Framework | React Native with Expo and TypeScript; React Native Web for the website; Expo Router for navigation and links |
+| Builds and store releases | EAS Build and EAS Submit |
+| Over-the-air updates | Our own update server, using the open-source expo-updates library: a Supabase Edge Function serves the manifest and Cloudflare Pages serves the bundles; updates are code-signed |
+| Sign-in | Supabase Auth (supabase-js): anonymous, phone, Google and Apple; Cloudflare Turnstile against bots |
+| Push | @react-native-firebase/messaging in the apps; Firebase JS SDK on the website |
+| Location | expo-location in the apps; the browser Geolocation API on the website |
+| Place search and place names | expo-location in the apps, LocationIQ on the website; see [Geocoding](#geocoding) |
+| Languages | i18next and react-i18next, with English and Punjabi translation files; Noto Sans Gurmukhi font |
+| Links | Universal links (iOS) and app links (Android); Apple's Smart App Banner on the website |
+| Admin screens | Part of the same app and website, shown only to admin accounts |
 
-**Decided Dec 6.** Supabase for the database, sign-in and backend functions; Firebase is kept only for push notifications (FCM). The comparison with Firebase SQL Connect is under Options considered.
+## Backend: Supabase
 
-- **Supabase Postgres**, used through supabase-js with TypeScript types generated from the schema; the same client runs in the iOS app, the Android app and the website.
-- Main tables (from the conceptual ERD; detailed in the logical model): User, Admin (both subclasses of Account), Client, Channel (optional link to a Gurdwara), Gurdwara (location, with name and address per language), SavedChannel (user, channel, notify flag), Stream (every video being watched: upcoming, live, ended or stopped), Suggestion, WebSubSubscription, AdminAction (audit log), Notification (send log), plus the LiveStatus row.
-- **Access rules:** row-level security policies in the database, based on the signed-in user's ID; admin rights come from the account's ADMIN row, which the owner adds by hand.
-- **Nearby search:** a latitude/longitude range filter in SQL; the app then sorts by exact distance.
-- **Realtime:** the app subscribes to the single LiveStatus row (a version number) with Supabase Realtime. When it changes, the app re-runs one query: which of my channels have a live Stream.
-- **Cost:** Free plan to start: 500 MB database, 5 GB egress a month, no automatic backups. Free projects pause after a week of inactivity, which the every-minute checks should prevent. Pro is $25 a month (1 GB memory, 8 GB disk, 250 GB egress, daily backups) once the app outgrows the free plan.
-- **Backups:** a weekly GitHub Actions job exports the database with pg\_dump.
+| Part | Tool |
+| --- | --- |
+| Database | Supabase Postgres, with TypeScript types generated from the schema and row-level security for access rules |
+| Live badges | Supabase Realtime |
+| Server code | Supabase Edge Functions (TypeScript on Deno), with plain `fetch` for YouTube, the WebSub hub and FCM, and fast-xml-parser for Atom/RSS |
+| Scheduled jobs | pg\_cron calling Edge Functions: `checkStreams` every minute, `rssBackup` every 10 minutes, `renewSubscriptions` hourly |
+| Secrets | Supabase secrets: YouTube API key, WebSub secret, Firebase service account |
+| Plan | Free plan to start (500 MB database, 5 GB egress a month, no automatic backups); Pro at $25 a month once the app outgrows it |
+| Backups | A weekly GitHub Actions job that exports the database with pg\_dump |
 
-## Backend: Supabase Edge Functions and scheduled jobs
+## Push notifications
 
-- Edge Function `websubCallback`: answers hub challenges (GET), verifies the HMAC signature and records video IDs (POST).
-- `checkStreams` every minute (pg\_cron calls the Edge Function): batched `videos.list` calls of up to 50 IDs, picked by the priorities in [Live status checking](live-status-checking.md); marks go-live and stream end, updates Stream and LiveStatus, and sends notifications through the FCM HTTP v1 API.
-- `rssBackup` every 10 minutes, requests spread across the window, channels split into groups as the list grows.
-- `renewSubscriptions` hourly, renewing only leases that end within about 2 days, so each channel renews about once a day and renewals are spread out.
-- **Edge Functions called from the app** for actions that touch more than the database: admin channel changes (database + WebSub), suggestion approval, and bell toggles on the website (database + push topic).
-- **Supabase secrets** for the YouTube API key, the WebSub secret and the Firebase service account used to send push; plain `fetch` for YouTube, the hub and FCM; **fast-xml-parser** for Atom/RSS.
+Firebase Cloud Messaging (HTTP v1 API) for every platform. FCM reaches iPhones through APNs, so an APNs key is added in Firebase.
 
-## Notifications
+## Website hosting
 
-- **Firebase Cloud Messaging for every platform:** @react-native-firebase/messaging in the iOS and Android apps (FCM delivers to iPhones through APNs, so an APNs key is added in Firebase), and the Firebase JS SDK for web push in desktop browsers.
-- **Topics:** one per channel per language, for example `ch_<channelId>_pa`. The native apps join a topic directly when a bell is turned on; web tokens are added by an Edge Function. On a language change, an Edge Function unsubscribes all of the user's push tokens from their bell-on channels' topics in every language, then subscribes them in the new language.
-- **Alert tone (FR-33):** Android pushes go to a "Live alerts" notification channel created with our bundled tone; iOS pushes name one sound file, which the app replaces with the user's chosen tone (or removes for the iPhone default).
-- **One send per stream per language** reaches every follower. The stream is marked as notified before sending, so it is never sent twice.
-- **Permission:** asked the first time a bell is turned on. The iOS and Android apps show one normal system prompt; a phone's web browser offers the app instead.
+Cloudflare Pages (free plan: unlimited bandwidth, 500 builds a month).
 
 ## Quality and operations
 
-- **Supabase CLI** local stack (Postgres, Auth, Edge Functions) for backend testing; **Jest + React Native Testing Library for the app; Maestro for end-to-end flows in the native apps and Playwright for the website**.
-- **GitHub Actions** for CI: lint, test, run database migrations, deploy Edge Functions and the website; plus the weekly database backup.
-- **Supabase logs** for Edge Functions and scheduled jobs, with an alert when scheduled checks fail repeatedly; usage checked from day one.
+- **Testing:** Supabase CLI local stack for the backend; Jest and React Native Testing Library for the app; Maestro for end-to-end flows in the native apps and Playwright for the website.
+- **CI and deploys:** GitHub Actions for lint, tests, database migrations, Edge Functions and the website.
+- **Monitoring:** Supabase logs for Edge Functions and scheduled jobs; Supabase usage and a Google Cloud budget alert from day one.
+
+## Geocoding
+
+Typing a place (FR-3) needs a place search, and showing "Showing channels near \<place>" after using the device location (FR-2) needs a reverse lookup. The user's place name and coordinates are stored on their account.
+
+- **Apps:** expo-location's `geocodeAsync` and `reverseGeocodeAsync`, which use the phone's own geocoder (Apple's on iOS, Android's on Android). Free, no key. iOS often returns a single match and some Android phones have no geocoder, so the app falls back to LocationIQ when nothing comes back.
+- **Website:** LocationIQ (OpenStreetMap data) through an Edge Function, which keeps the key on the server (NFR-15) and stays under LocationIQ's rate limit. expo-location's geocoding doesn't work on the web.
+- **Search runs on a button tap**, not on every keystroke: the user types a place, taps a large "Search" button and picks from a short list. One request per search.
+- **LocationIQ free plan:** 5,000 requests a day, 2 a second, forward and reverse geocoding included. Response data may be stored indefinitely, which covers saving the user's place; reusing a response to answer a later search (caching) is limited to 48 hours, which we don't need. Commercial use requires the link "Search by LocationIQ.com" where its results are shown.
 
 ## Options considered
 
-- **PWA only:** set aside on Dec 2. Push on iPhone needs the app added to the home screen first, which elderly users find hard; native apps need one system prompt.
+- **PWA only:** Push on iPhone needs the app added to the home screen first, which elderly users find hard; native apps need one system prompt.
 - **Firestore:** free to start and very flexible realtime, but no joins or enforced schema, which the relational ER model needs.
-- **Firebase SQL Connect:** set aside on Dec 6. Its smallest Postgres server (0.6 GB memory) costs about $8 to $10 a month after a 3-month trial, and $25 doesn't reach the next size up (1.7 GB, about $26 on its own). Supabase starts free, and its $25 Pro plan includes 1 GB memory, 8 GB disk, 250 GB egress and daily backups.
-- **Firebase Hosting:** set aside on Dec 6. 10 GB a month of free data transfer, then $0.15 per GB; Cloudflare Pages has unlimited bandwidth on its free plan.
+- **Firebase SQL Connect:** Its smallest Postgres server (0.6 GB memory) costs about $8 to $10 a month after a 3-month trial, and $25 doesn't reach the next size up (1.7 GB, about $26 on its own). Supabase starts free, and its $25 Pro plan includes 1 GB memory, 8 GB disk, 250 GB egress and daily backups.
+- **Firebase Hosting:** 10 GB a month of free data transfer, then $0.15 per GB; Cloudflare Pages has unlimited bandwidth on its free plan.
 - **Neon:** Postgres only; the every-minute checks would use up its free compute each month.
 - **Free Oracle VM:** free ARM limits were halved in 2026, idle VMs can be reclaimed, and we'd run the server ourselves.
+- **EAS Update:** costs more; our own update server with expo-updates does the same job.
+- **Geoapify, Mapbox, Google Places for geocoding:** Geoapify's free plan has fewer requests a day (3,000); Mapbox's free results can't be stored (storable results cost $5 per 1,000); Google allows caching coordinates for only 30 days.

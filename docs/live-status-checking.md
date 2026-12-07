@@ -4,6 +4,8 @@ Dec 3, 2026 · @Jasdeep Singh
 
 Go-live alerts are checked every minute, and everything else is checked as often as the daily quota allows. The scheduler spends about 6 batched `videos.list` calls per minute and slows down low-priority checks first when demand is high.
 
+This page is the one place for how YouTube is watched and when a go-live alert is sent. The requirements (FR-21 to FR-27) and the [Conceptual ERD](conceptual-erd.md) point here rather than repeating these rules.
+
 ## What each YouTube source can tell us
 
 | Source | Quota cost | Tells us | Can't tell us |
@@ -15,11 +17,19 @@ Go-live alerts are checked every minute, and everything else is checked as often
 
 WebSub and RSS find video IDs. Only `videos.list` gives the real status: `actualStartTime` set and no `actualEndTime` = live now; `actualEndTime` set = ended.
 
+## WebSub subscriptions and channel details
+
+- **Lease:** YouTube's hub (`pubsubhubbub.appspot.com`) grants 5-day leases (432,000 seconds) and reports the lease it granted in its verification request. We ask for 5 days and store whatever lease the hub reports, so a change on YouTube's side doesn't break renewals.
+- **Renewal:** an hourly job renews every lease that ends within about 2 days. With 5-day leases, each channel renews about every 3 days, and because channels were added at different times, renewals are spread across the day. A failed renewal is retried the next hour, with about 2 days to spare.
+- **Channel details:** each hourly run also refreshes the YouTube title, @handle and logo URL of the channels it renewed, with one `channels.list` call per 50 channels (1 unit each). Stored YouTube data is therefore never more than about 3 days old, well within the 30 days YouTube's developer policies allow before it must be refreshed or deleted.
+- **First read:** WebSub only reports future uploads, so a channel that is added, or re-subscribed after its subscription lapsed or failed, also has its RSS feed read once straight away; those videos join the next `videos.list` batch.
+- **RSS backup:** every channel's feed is read every 10 minutes, with requests spread evenly across the window; a 404 is retried next run.
+
 ## Budget
 
 - Default quota: 10,000 units/day, reset at midnight Pacific (1 a.m. Edmonton time).
 - 10,000 ÷ 1,440 minutes ≈ 6.9 units/minute.
-- About 10–15% is kept in reserve for ping-triggered checks, retries and channel lookups.
+- About 10–15% is kept in reserve for ping-triggered checks, retries, channel lookups and the channel-details refresh.
 - Working budget: about 6 calls/minute, or 300 video checks/minute.
 
 Checking videos one at a time would cost 1,000 units/minute with 1,000 live videos (1.44 million/day), so every check is batched.
@@ -52,11 +62,24 @@ For an unscheduled stream this cuts the alert delay from up to about a minute to
 2. Split them into batches of 50, up to this minute's budget.
 3. Fill the empty slots in the last batch with the upcoming videos checked longest ago, whatever their priority. A call costs 1 unit whether it holds 3 IDs or 50, so these checks are free.
 4. Update each video from the response:
-   - `actualStartTime` appears → send the notification and move it to "live".
-   - `actualEndTime` appears → mark it ended and stop tracking it.
-   - Video missing from the response → deleted or private, so drop it.
+   - No `liveStreamingDetails` → an ordinary upload: stop watching it (Stop Reason: not a live stream).
+   - `actualStartTime` appears → it is live; decide whether to alert by the rules in [Go-live alerts](#go-live-alerts).
+   - `actualEndTime` appears → mark it ended and stop checking it.
+   - Video missing from the response → deleted or made private (YouTube doesn't say which): stop watching it (Stop Reason: unavailable).
    - `scheduledStartTime` changed → reschedule it.
 5. Set each checked video's next `nextCheckAt` from its new state.
+
+A stopped video keeps its row, like an ended one, so a later ping or feed entry for it is recognised and not checked again.
+
+## Go-live alerts
+
+1. A go-live alert is sent when a **channel** goes from not live to live. That includes a channel that went offline and came back, which YouTube treats as a new video.
+2. Before deciding, the scheduler rechecks the channel's other live streams in the same `videos.list` batch, so a stream that already ended but isn't marked ended yet can't block the alert. The alert's stream title comes from that same call.
+3. A second stream going live while another on the same channel is live sends no alert; followers already know the channel is live, and the app shows both streams.
+4. Each stream alerts at most once: its Notified At is set before the alert is sent, and cleared only if FCM clearly rejects the send (NFR-9).
+5. A video first seen after it has ended is stored as ended and never alerts. One first seen already live alerts only if it started in the last 30 minutes.
+6. Ended and stopped streams are kept about 30 days, then deleted. Until then the row marks the video as already seen, because WebSub can ping late or twice and a channel's RSS feed keeps listing its last 15 videos for weeks.
+7. One alert is sent per language topic of the channel. Tapping it opens the stream that triggered it, by its video ID.
 
 ## Adapting to load
 
@@ -68,7 +91,7 @@ The scheduler compares the units used so far today with how much of the quota da
 
 ## Edge cases
 
-- **Streams that never start:** if a stream is still not live several hours after its scheduled time, back off to every 15 min, then drop it after about 24 h.
+- **Streams that never start:** if a stream is still not live several hours after its scheduled time, back off to every 15 min, then stop watching it after about 24 h (Stop Reason: never started). A stream the channel cancels without deleting it ends up here too.
 - **Duplicate pings:** WebSub can ping more than once for the same video; add a video only if its ID isn't already tracked.
 - **Peaks:** Gurdwara streams cluster around Nitnem and Rehras times, so plan for those peaks, not the daily average.
 - **Early starts:** a stream can go live hours before its scheduled time. The spare slots in step 3 recheck far-off upcoming streams for free, so at today's scale every upcoming stream is still checked about once a minute; the 60-minute interval only bites when the quota is tight.
@@ -94,6 +117,10 @@ This fits the 10,000 default. If demand grows past it, live and far-off checks s
 - Not allowed: spreading calls across several Google Cloud projects to get more quota. It breaks YouTube's terms and can get the app banned.
 
 ## Sources
+
+- [YouTube Data API: Subscribe to push notifications](https://developers.google.com/youtube/v3/guides/push_notifications)
+- [W3C WebSub](https://www.w3.org/TR/websub/) (leases and renewal)
+- [YouTube API Services: Developer Policies](https://developers.google.com/youtube/terms/developer-policies)
 
 - [YouTube Data API: Quota costs](https://developers.google.com/youtube/v3/determine_quota_cost)
 - [YouTube Data API: Quota and compliance audits](https://developers.google.com/youtube/v3/guides/quota_and_compliance_audits)
