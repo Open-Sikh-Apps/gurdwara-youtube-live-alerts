@@ -45,7 +45,7 @@ Checking videos one at a time would cost 1,000 units/minute with 1,000 live vide
 | Upcoming, starts in 2–24 h | 10–15 min | 4 |
 | Upcoming, starts in more than 24 h | 60 min | 5 |
 
-The go-live moment drives the notification, so priorities 1–2 come first. Detecting the end only clears the "Live now" badge, so a few minutes' delay is acceptable.
+The go-live moment drives the notification, so priorities 1–2 come first. Detecting the end only takes the channel out of "Live now" and removes its Watch live button, so a few minutes' delay is acceptable.
 
 **New videos from WebSub or RSS** never get a separate call each. Many Gurdwaras go live without scheduling, and then the ping arrives at about the moment the stream starts, so these get a faster path:
 
@@ -86,7 +86,7 @@ A stopped video keeps its row, like an ended one, so a later ping or feed entry 
 The scheduler compares the units used so far today with how much of the quota day has passed. Usage is tracked with our own counter in the database: +1 per API call, reset at midnight Pacific, because YouTube gives no quick live reading of quota used. Example: at 6 a.m. Pacific, a quarter of the day has passed, so about 2,500 units is on budget; 1,800 used is under budget, 3,000 is ahead.
 
 - **Ahead of budget:** stretch low-priority intervals in this order: far-off upcoming (60 → 120 min), then live (5 → 10 → 15 min).
-- **Under budget:** tighten them again; live can drop to 2–3 min so badges clear sooner.
+- **Under budget:** tighten them again; live can drop to 2–3 min so ended streams leave "Live now" sooner.
 - **Never stretched:** priorities 1–2, the go-live checks.
 
 ## Edge cases
