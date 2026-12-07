@@ -40,6 +40,7 @@ TypeScript end to end: one React Native (Expo) codebase for the iOS app, the And
 
 - **Firebase Cloud Messaging for every platform:** @react-native-firebase/messaging in the iOS and Android apps (FCM delivers to iPhones through APNs, so an APNs key is added in Firebase), and the Firebase JS SDK for web push in desktop browsers.
 - **Topics:** one per channel per language, for example `ch_<channelId>_pa`. The native apps join a topic directly when a bell is turned on; web tokens are added by an Edge Function. On a language change, an Edge Function unsubscribes all of the user's push tokens from their bell-on channels' topics in every language, then subscribes them in the new language.
+- **Alert tone (FR-33):** Android pushes go to a "Live alerts" notification channel created with our bundled tone; iOS pushes name one sound file, which the app replaces with the user's chosen tone (or removes for the iPhone default).
 - **One send per stream per language** reaches every follower. The stream is marked as notified before sending, so it is never sent twice.
 - **Permission:** asked the first time a bell is turned on. The iOS and Android apps show one normal system prompt; a phone's web browser offers the app instead.
 
