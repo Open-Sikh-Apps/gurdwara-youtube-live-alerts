@@ -2,6 +2,8 @@
 
 An app that tells people, many of them elderly, when nearby Gurdwaras go live on YouTube. Users find Gurdwara channels near them, save the ones they care about, and turn on a bell to get a push notification the moment a stream starts. It runs as iOS and Android apps for phones and tablets and a website for desktop browsers, in English and Punjabi.
 
+App idea and guidance from [Gurbani Sewa](https://www.gurbanisewa.org/).
+
 This repository holds the analysis and design. Code comes later.
 
 ![Conceptual ERD](diagrams/conceptual-erd.drawio.svg)
