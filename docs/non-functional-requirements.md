@@ -34,7 +34,7 @@ Many users are elderly with little tech experience, so every screen is designed 
 - **NFR-16** WebSub pings are verified with a shared secret so fake pings are ignored.
 - **NFR-27** Limits on user actions are enforced in the database (Postgres triggers or row-level security), not only in the app: at most 5 channel suggestions per account per day, and at most 200 saved channels per account. Links the app refuses (FR-14) are never sent and don't count.
 - **NFR-28** Account creation and sign-in are protected by Supabase Auth's rate limits (anonymous sign-ins, SMS codes, emails) and a Cloudflare Turnstile check, so bots can't create accounts in bulk to get around NFR-27 or run up SMS costs.
-- **NFR-29** No user action calls the YouTube API. Suggestions are checked and matched by handle without YouTube (FR-14); handles are looked up only when an admin adds a channel or approves a suggestion, and refreshed at each lease renewal (FR-19 to FR-21). Those lookups are bounded by admin work and the channel count, not by user activity.
+- **NFR-29** No user action calls the YouTube API. Suggestions are checked and matched by handle without YouTube (FR-14); handles are looked up only when an admin adds a channel or approves a suggestion, and refreshed at each lease renewal (FR-19 to FR-21). The number of YouTube API lookups therefore depends only on how many channels the admin adds or approves and how many channels are tracked, never on how many people use the app.
 
 ## Compliance
 
