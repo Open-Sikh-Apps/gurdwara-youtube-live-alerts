@@ -10,7 +10,7 @@ This repository holds the analysis and design. Code comes later.
 
 | Document | What it covers |
 | --- | --- |
-| [Functional requirements](docs/functional-requirements.md) | FR-1 to FR-32: user app, admin and backend |
+| [Functional requirements](docs/functional-requirements.md) | FR-1 to FR-33: user app, admin and backend |
 | [Non-functional requirements](docs/non-functional-requirements.md) | NFR-1 to NFR-29: elderly-friendly UI, performance, reliability, cost, security and rate limits |
 | [Tech stack](docs/tech-stack.md) | React Native (Expo), Supabase, Firebase Cloud Messaging, Cloudflare Pages |
 | [Use case diagram](docs/use-case-diagram.md) | Actors and use cases |
