@@ -36,7 +36,7 @@ Priority: **M** = must have, **S** = should have, **C** = could have.
 
 ## Backend
 
-- **FR-21 (M)** Subscribe a channel to WebSub when added, unsubscribe when removed, and renew each subscription before its lease expires, so each channel renews about once a day and renewals are spread across the day rather than run all at once. Each renewal also refreshes the channel's YouTube title and @handle.
+- **FR-21 (M)** Subscribe a channel to WebSub when added, unsubscribe when removed, and renew each subscription before its lease expires, so each channel renews about once a day and renewals are spread across the day rather than run all at once. Each renewal also refreshes the channel's YouTube title and @handle. WebSub only reports future uploads, so when a channel is added, or re-subscribed after its subscription lapsed or failed, the server also fetches its RSS feed once straight away and checks those videos in the next `videos.list` batch.
 - **FR-22 (M)** Answer WebSub verification challenges and record video IDs from incoming pings.
 - **FR-23 (M)** Check channel RSS feeds every 10 minutes as a backup, with requests spread evenly across the window; a 404 is treated as temporary and retried next run.
 - **FR-24 (M)** Every minute, the scheduler checks tracked streams in batched `videos.list` calls of up to 50 IDs, in priority order: streams about to start or past their scheduled time first, live streams less often. It detects when a stream goes live and when it ends; scheduled streams are always tracked. Intervals and priorities are set in [Live status checking](live-status-checking.md).
