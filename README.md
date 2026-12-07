@@ -12,7 +12,7 @@ This repository holds the analysis and design. Code comes later.
 | --- | --- |
 | [Functional requirements](docs/functional-requirements.md) | FR-1 to FR-34: user app, admin and backend |
 | [Non-functional requirements](docs/non-functional-requirements.md) | NFR-1 to NFR-29: elderly-friendly UI, performance, reliability, cost, security and rate limits |
-| [Tech stack](docs/tech-stack.md) | The tools only: React Native (Expo), Supabase, Firebase Cloud Messaging, Cloudflare Pages; geocoding still to choose |
+| [Tech stack](docs/tech-stack.md) | The tools only: React Native (Expo), Supabase, Firebase Cloud Messaging, Cloudflare Pages, LocationIQ |
 | [Use case diagram](docs/use-case-diagram.md) | Actors and use cases |
 | [Live status checking](docs/live-status-checking.md) | How YouTube is watched within the daily API quota, and when go-live alerts are sent |
 | [Conceptual ERD](docs/conceptual-erd.md) | Entities, relationships and design decisions (Chen notation) |

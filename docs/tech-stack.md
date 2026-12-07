@@ -14,7 +14,7 @@ This page lists the tools only. What the app does is in the [functional](functio
 | Sign-in | Supabase Auth (supabase-js): anonymous, phone, Google and Apple; Cloudflare Turnstile against bots |
 | Push | @react-native-firebase/messaging in the apps; Firebase JS SDK on the website |
 | Location | expo-location in the apps; the browser Geolocation API on the website |
-| Place search and place names | expo-location in the apps; a web service on the website (not chosen yet, see [Geocoding](#geocoding-open-decision)) |
+| Place search and place names | expo-location in the apps, LocationIQ on the website; see [Geocoding](#geocoding) |
 | Languages | i18next and react-i18next, with English and Punjabi translation files; Noto Sans Gurmukhi font |
 | Links | Universal links (iOS) and app links (Android); Apple's Smart App Banner on the website |
 | Admin screens | Part of the same app and website, shown only to admin accounts |
@@ -45,21 +45,14 @@ Cloudflare Pages (free plan: unlimited bandwidth, 500 builds a month).
 - **CI and deploys:** GitHub Actions for lint, tests, database migrations, Edge Functions and the website.
 - **Monitoring:** Supabase logs for Edge Functions and scheduled jobs; Supabase usage and a Google Cloud budget alert from day one.
 
-## Geocoding (open decision)
+## Geocoding
 
-Typing a place (FR-3) needs a place search, and showing "Showing channels near \<place>" after using the device location (FR-2) needs a reverse lookup. The user's place name and coordinates are stored on their account, so the service must allow storing results.
+Typing a place (FR-3) needs a place search, and showing "Showing channels near \<place>" after using the device location (FR-2) needs a reverse lookup. The user's place name and coordinates are stored on their account.
 
-**Proposed:** the phone's own geocoder in the apps, and a web service only on the website.
-
-- **Apps:** expo-location's `geocodeAsync` and `reverseGeocodeAsync`, which use Apple's geocoder on iOS and Android's on Android. Free, no key, and results can be stored. iOS often returns a single match, and some Android phones have no geocoder, so the app falls back to the website's service when nothing comes back.
-- **Website:** expo-location's geocoding doesn't work on the web, so the website (desktop only) calls a service through an Edge Function, which keeps the key on the server (NFR-15) and enforces a rate limit.
-
-| Service for the website | Free use | Storing results | Notes |
-| --- | --- | --- | --- |
-| Geoapify (OpenStreetMap data) | 3,000 requests a day on the free plan; commercial use allowed | Allowed | "Powered by Geoapify" link required; paid plans start at $59 a month for 10,000 a day |
-| Mapbox | 100,000 temporary requests a month | Not allowed for temporary results; storable (permanent) results cost $5 per 1,000 with no free allowance | Cheaper only if nothing is stored |
-| Google Places Autocomplete and Geocoding | Monthly free usage per SKU, billing account needed | Coordinates may be cached only up to 30 days | Best place coverage; stored coordinates would need refreshing |
-| LocationIQ | About 5,000 requests a day | Cached up to 48 hours on the free plan | Same storage problem as Mapbox |
+- **Apps:** expo-location's `geocodeAsync` and `reverseGeocodeAsync`, which use the phone's own geocoder (Apple's on iOS, Android's on Android). Free, no key. iOS often returns a single match and some Android phones have no geocoder, so the app falls back to LocationIQ when nothing comes back.
+- **Website:** LocationIQ (OpenStreetMap data) through an Edge Function, which keeps the key on the server (NFR-15) and stays under LocationIQ's rate limit. expo-location's geocoding doesn't work on the web.
+- **Search runs on a button tap**, not on every keystroke: the user types a place, taps a large "Search" button and picks from a short list. One request per search.
+- **LocationIQ free plan:** 5,000 requests a day, 2 a second, forward and reverse geocoding included. Response data may be stored indefinitely, which covers saving the user's place; reusing a response to answer a later search (caching) is limited to 48 hours, which we don't need. Commercial use requires the link "Search by LocationIQ.com" where its results are shown.
 
 ## Options considered
 
@@ -70,3 +63,4 @@ Typing a place (FR-3) needs a place search, and showing "Showing channels near \
 - **Neon:** Postgres only; the every-minute checks would use up its free compute each month.
 - **Free Oracle VM:** free ARM limits were halved in 2026, idle VMs can be reclaimed, and we'd run the server ourselves.
 - **EAS Update:** costs more; our own update server with expo-updates does the same job.
+- **Geoapify, Mapbox, Google Places for geocoding:** Geoapify's free plan has fewer requests a day (3,000); Mapbox's free results can't be stored (storable results cost $5 per 1,000); Google allows caching coordinates for only 30 days.
