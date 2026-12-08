@@ -34,7 +34,7 @@ The diagrams in [`diagrams/`](diagrams/) are `.drawio.svg` files: they show as n
 
 > **Punjabi wording is a draft.** Many of the words on the Punjabi screens are still to be reviewed and will change; the layouts and the English screens are the reference until then.
 
-The wireframes live in one place only, the [design canvas](https://claude.ai/artifact/SdHcbwAWUsSitDkjbDxesX) (view only). It has every screen in English and Punjabi, with the screen notes beside each set; they are not copied into this repository.
+They are kept only on the [design canvas](https://claude.ai/artifact/SdHcbwAWUsSitDkjbDxesX), not in this repository.
 
 ## Status
 
