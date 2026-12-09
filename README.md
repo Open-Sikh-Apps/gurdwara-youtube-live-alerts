@@ -21,7 +21,7 @@ This repository holds the analysis and design. Code comes later.
 | [Use case diagram](docs/use-case-diagram.md) | Actors and use cases |
 | [Live status checking](docs/live-status-checking.md) | How YouTube is watched within the daily API quota, and when go-live alerts are sent |
 | [Conceptual ERD](docs/conceptual-erd.md) | Entities, relationships and design decisions (Chen notation) |
-| [Wireframes](https://claude.ai/artifact/SdHcbwAWUsSitDkjbDxesX) | Every screen of the apps and website in English and Punjabi, with notes beside each set (design canvas, view only) |
+| [Wireframes](https://claude.ai/artifact/SdHcbwAWUsSitDkjbDxesX) | The screens of the apps and website in English and Punjabi, with notes beside each set (design canvas, view only) |
 
 ## Diagrams
 
@@ -35,6 +35,8 @@ The diagrams in [`diagrams/`](diagrams/) are `.drawio.svg` files: they show as n
 > **Punjabi wording is a draft.** Many of the words on the Punjabi screens are still to be reviewed and will change; the layouts and the English screens are the reference until then.
 
 They are kept only on the [design canvas](https://claude.ai/artifact/SdHcbwAWUsSitDkjbDxesX), not in this repository.
+
+The desktop website uses the tablet layouts, only wider (NFR-30), so the canvas draws only the desktop screens that differ from the tablet ones.
 
 ## Status
 

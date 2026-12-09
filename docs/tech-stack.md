@@ -11,12 +11,12 @@ This page lists the tools only. What the app does is in the [functional](functio
 | Framework | React Native with Expo and TypeScript; React Native Web for the website; Expo Router for navigation and links |
 | Builds and store releases | EAS Build and EAS Submit |
 | Over-the-air updates | Our own update server, using the open-source expo-updates library: a Supabase Edge Function serves the manifest and Cloudflare Pages serves the bundles; updates are code-signed |
-| Sign-in | Supabase Auth (supabase-js): anonymous, phone, Google and Apple; Cloudflare Turnstile against bots |
+| Sign-in | Supabase Auth (supabase-js): anonymous, Google and Apple, with manual identity linking turned on so an anonymous account can be linked to Google or Apple; Cloudflare Turnstile against bots. On iOS, Apple uses expo-apple-authentication and Google uses @react-native-google-signin/google-signin (also on Android), both passing the ID token to Supabase. Apple has no native sign-in on Android, so Android and the website use Apple's browser sign-in (OAuth), whose secret key must be renewed every 6 months. An Edge Function merges an anonymous account into an existing one at sign-in (FR-1) |
 | Push | @react-native-firebase/messaging in the apps; Firebase JS SDK on the website |
 | Location | expo-location in the apps; the browser Geolocation API on the website |
-| Place search and place names | expo-location in the apps, LocationIQ on the website; see [Geocoding](#geocoding) |
+| Place search and place names | LocationIQ for typed place search everywhere; expo-location for the name of the device's location in the apps; see [Geocoding](#geocoding) |
 | Languages | i18next and react-i18next, with English and Punjabi translation files; Noto Sans Gurmukhi font |
-| Links | Universal links (iOS) and app links (Android); Apple's Smart App Banner on the website |
+| Links | Universal links (iOS) and app links (Android) |
 | Admin screens | Part of the same app and website, shown only to admin accounts |
 
 ## Backend: Supabase
@@ -49,8 +49,9 @@ Cloudflare Pages (free plan: unlimited bandwidth, 500 builds a month).
 
 Typing a place (FR-3) needs a place search, and showing "Showing channels near \<place>" after using the device location (FR-2) needs a reverse lookup. The user's place name and coordinates are stored on their account, with the name's language; when the user changes language, the name is looked up again in the new language (FR-16).
 
-- **Apps:** expo-location's `geocodeAsync` and `reverseGeocodeAsync`, which use the phone's own geocoder (Apple's on iOS, Android's on Android). Free, no key. iOS often returns a single match and some Android phones have no geocoder, so the app falls back to LocationIQ when nothing comes back. The phone's geocoder answers only in the phone's own language and can't be asked for another, so when the app language differs from it (including after a language change) the name is looked up with LocationIQ instead, using its `accept-language` setting.
-- **Website:** LocationIQ (OpenStreetMap data) through an Edge Function, which keeps the key on the server (NFR-15) and stays under LocationIQ's rate limit. expo-location's geocoding doesn't work on the web.
+- **Typed place search (apps and website):** LocationIQ (OpenStreetMap data) through an Edge Function, which keeps the key on the server (NFR-15) and stays under LocationIQ's rate limit. It returns a short list of named matches; expo-location's `geocodeAsync` returns coordinates only (and on iOS usually a single match), so it can't fill that list. The admin's "Find from the address" for a Gurdwara (FR-19) uses the same search.
+- **Name of the device location (apps):** expo-location's `reverseGeocodeAsync`, which uses the phone's own geocoder (Apple's on iOS, Android's on Android). Free, no key. Some Android phones have no geocoder, so the app falls back to LocationIQ when nothing comes back. The phone's geocoder answers only in the phone's own language and can't be asked for another, so when the app language differs from it (including after a language change) the name is looked up with LocationIQ instead, using its `accept-language` setting.
+- **Website:** LocationIQ for both, since expo-location's geocoding doesn't work on the web.
 - **Search runs on a button tap**, not on every keystroke: the user types a place, taps a large "Search" button and picks from a short list. One request per search.
 - **LocationIQ free plan:** 5,000 requests a day, 2 a second, forward and reverse geocoding included. Response data may be stored indefinitely, which covers saving the user's place; reusing a response to answer a later search (caching) is limited to 48 hours, which we don't need. Commercial use requires the link "Search by LocationIQ.com" where its results are shown.
 
