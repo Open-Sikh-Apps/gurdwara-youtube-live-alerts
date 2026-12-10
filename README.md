@@ -36,7 +36,7 @@ The diagrams in [`diagrams/`](diagrams/) are `.drawio.svg` files: they show as n
 
 They are kept only on the [design canvas](https://claude.ai/artifact/SdHcbwAWUsSitDkjbDxesX), not in this repository.
 
-The desktop website follows the tablet layouts (one channel per row, with the place and search controls in a column beside the list), except that navigation is a top bar instead of a side rail (NFR-30). The canvas shows the top bar on the desktop Home, channel and first bell screens, and draws only the other desktop screens that differ from the tablet ones.
+The desktop website uses the tablet layouts, only wider (NFR-30): the same labelled side rail, one channel per row, and the place and search controls in a column beside the list. The canvas draws only the desktop screens that differ from the tablet ones.
 
 ## Data credits
 
