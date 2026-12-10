@@ -4,7 +4,7 @@ Dec 10, 2026 · @Jasdeep Singh
 
 This page checks the [Logical data model](logical-data-model.md) against the first three normal forms from ENSF 608 Lecture 8, so that each fact is stored once and no insert, update or delete can leave copies that disagree. It first works through one example from an unnormalized table to 3NF, the way the lecture does, then checks every one of the 17 tables, then lists the cases that look like problems but aren't. It stops at 3NF; BCNF, 4NF and 5NF are not covered.
 
-All 17 tables are in 3NF. Three values would break 3NF if they were stored, so none is: a stream's State, whether a user's location came from GPS, and the link a user pasted for a suggestion ([below](#3nf-transitive-dependencies)). One looked-up value is kept on purpose: the town label of a user's GPS point ([below](#looks-like-a-problem-but-isnt)).
+All 17 tables are in 3NF. Four values would break 3NF if they were stored, so none is: a stream's State, whether a user's location came from GPS, the town named for a user's GPS point, and the link a user pasted for a suggestion ([below](#3nf-transitive-dependencies)).
 
 ## The normal forms
 
@@ -94,7 +94,7 @@ For each table: its primary key, the dependencies that hold, and the result. "Si
 | Table | Primary key | Dependencies | 1NF | 2NF | 3NF |
 | --- | --- | --- | --- | --- | --- |
 | ACCOUNT | Account_ID | Account_ID → Language | ✓ | ✓ single key | ✓ |
-| USER | Account_ID | Account_ID → GPS_Latitude, GPS_Longitude, Search_Radius, Place_ID | ✓ | ✓ single key | ✓ only because Location_Source is not stored ([below](#3nf-transitive-dependencies)); see also [the GPS label](#looks-like-a-problem-but-isnt) |
+| USER | Account_ID | Account_ID → GPS_Latitude, GPS_Longitude, Search_Radius, Place_ID | ✓ | ✓ single key | ✓ only because Location_Source and the GPS point's town are not stored ([below](#3nf-transitive-dependencies)) |
 | ADMIN | Account_ID | None (key only) | ✓ | ✓ | ✓ |
 | CLIENT | Client_ID | Client_ID → Push_Token, Platform, Account_ID; Push_Token → Client_ID | ✓ | ✓ single key | ✓ Push_Token is a candidate key |
 | PLACE | Place_ID | Place_ID → Latitude, Longitude, Population | ✓ | ✓ single key | ✓ |
@@ -141,7 +141,9 @@ Two attributes on the conceptual ERD would break 3NF if stored:
 
 **STREAM State.** State follows from other non-key attributes: Stop_Reason set means stopped, else Actual_End means ended, else Actual_Start means live, else upcoming. Stored, it would give Video_ID → (Stop_Reason, Actual_Start, Actual_End) → State, and a check that updates Actual_Start but not State would show a live stream as upcoming. The ERD already makes State derived; the logical model keeps it that way and computes it in a view. The every-minute check doesn't need it: it reads Next_Check_At and Priority, and a partial index on live streams covers Home's "live now" query.
 
-**USER Location_Source.** The app must know whether the user's location came from GPS (Home says "Near you", distances from the user's position) or is a chosen town (Home names the town, distances from its centre). A stored flag would follow from another non-key attribute: GPS_Latitude set means GPS, empty means a chosen place, so Account_ID → GPS_Latitude → Location_Source. A sign-in merge or an app bug that updated one but not the other would leave a GPS user with no point, or a chosen town measured from an old position. So it is derived in a view, and the GPS columns alone say which case it is.
+**USER Location_Source.** The app must know whether the user's location came from GPS (Home says "Near you", distances from the user's position) or is a chosen town (Home names the town, distances from its centre). A stored flag would follow from other non-key attributes: GPS_Latitude set means GPS, Place_ID set means a chosen place, so Account_ID → GPS_Latitude → Location_Source. A sign-in merge or an app bug that updated one but not the other would leave a GPS user with no point, or a chosen town measured from an old position. So it is derived in a view, and the columns that are set say which case it is.
+
+**The town named for a GPS point.** Home names the town nearest the user's GPS point. Storing it as Place_ID would give Account_ID → GPS point → Place_ID: the nearest town follows from the point, so moving the point without updating the town would leave a wrong name. So a GPS user has no Place_ID, and the view finds the nearest PLACE with PostGIS each time the name is shown. Place_ID is set only for a chosen town, where it is the location itself and depends on nothing but the key.
 
 **SUGGESTION's pasted link and Channel_Key.** Channel_Key is worked out from the pasted link by a fixed rule (take the @handle and lowercase it, or take the channel ID from a `/channel/` link). Storing the link too would give Suggestion_ID → Link → Channel_Key and allow a row whose key doesn't match its link. So SUGGESTION stores only Channel_Key, which duplicate matching uses. Nothing the app needs is lost: links are only accepted in a form the key fully describes (FR-14), and the admin's "Look up on YouTube" link is rebuilt from the key (`youtube.com/@handle` or `youtube.com/channel/UC…`).
 
@@ -149,7 +151,6 @@ Two attributes on the conceptual ERD would break 3NF if stored:
 
 | Case | Why it is still 3NF |
 | --- | --- |
-| USER's GPS point and its Place_ID# label | With a GPS point, Place_ID# is the place nearest that point, so it looks like GPS point → Place_ID. But the nearest place depends on the place list as well as the point, so it is a looked-up value, not a dependency between USER's own attributes, and nothing else in USER follows from it. It is stored on purpose as the label, as the design asks: Home and alerts read the town without a PostGIS search each time, and the label stays the town the user was shown. The point and its label are always written together in one update, so they can't drift apart. A chosen place has no GPS point, so there Place_ID# is the only location fact and nothing depends on it. |
 | Region and Country names repeat across many PLACE_DETAILS rows | "Alberta" appears on every Alberta town. There is no stored region code, and a region name doesn't determine the country (Punjab is a region of both India and Pakistan), so no non-key attribute determines another and the table is in 3NF. The repetition is still there: a REGION table would remove it, but PLACE is read-only reference data replaced as a whole when the list is rebuilt, so the update anomaly can't happen, and the lecture's advice is to keep tables few and avoid over-normalizing. |
 | City, Region and Country in GURDWARA_DETAILS | Same reasoning: a city name doesn't determine its region (there is a Surrey in British Columbia and one in England), and there are only a few Gurdwaras, each typed in by the admin. |
 | NOTIFICATION Topic contains a channel ID | A go-live topic looks like `ch_UC…A_pa`. The stream's channel can also be found through Video_ID#. But the topic doesn't determine the stream (a channel has many streams) and the stream doesn't determine the topic (one per language), so neither column depends on the other. The topic is the record of what was sent, and it stays readable after the stream is purged and Video_ID# is emptied. |

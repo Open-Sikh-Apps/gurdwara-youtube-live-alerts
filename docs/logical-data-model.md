@@ -43,7 +43,7 @@ Each strong entity becomes a table, its simple attributes become fields, and its
 | ACCOUNT USES CLIENT | 1:N | `Account_ID#` in CLIENT |
 | USER SAVES CHANNEL | M:N | New table SAVED_CHANNEL (`Account_ID#`, `Channel_ID#`), with the relationship's own attributes Notify and Saved_At |
 | USER SENDS SUGGESTION | 1:N | `Account_ID#` in SUGGESTION |
-| USER IS_NEAR PLACE | 1:N (0..1 place per user) | `Place_ID#` in USER, optional: the chosen place, or the label of the GPS point |
+| USER IS_NEAR PLACE | 1:N (0..1 place per user) | `Place_ID#` in USER, optional: the chosen place |
 | SUGGESTION RESULTS_IN CHANNEL | 1:N (0..1 channel per suggestion) | `Channel_ID#` in SUGGESTION, optional |
 | ADMIN PERFORMS ADMIN_ACTION | 1:N | `Admin_ID#` in ADMIN_ACTION |
 | ADMIN_ACTION CHANGES CHANNEL | 1:N (0..1 channel per action) | `Channel_ID#` in ADMIN_ACTION, optional |
@@ -71,7 +71,8 @@ WEBSUB_SUBSCRIPTION becomes its own table and takes the key of its owner, CHANNE
 | GURDWARA Localized_Details {Language, Gurdwara_Name, Street_Address, City, Region, Country} | Multivalued, composite | New table GURDWARA_DETAILS, key (Gurdwara_ID, Language) |
 | PLACE Localized_Details {Language, Place_Name, Region, Country} | Multivalued, composite | New table PLACE_DETAILS, key (Place_ID, Language) |
 | ACCOUNT Is_Anonymous | Derived | Not stored: read from Supabase Auth |
-| USER Location_Source | Derived | Not stored: `gps` when GPS_Latitude is set, otherwise `place` (see [Normalization](normalization.md#3nf-transitive-dependencies)) |
+| USER Location_Source | Derived | Not stored: `gps` when GPS_Latitude is set, `place` when Place_ID# is set (see [Normalization](normalization.md#3nf-transitive-dependencies)) |
+| Town named for a GPS point | Derived | Not stored: the PLACE nearest the GPS point, found with PostGIS when it is shown (see [Normalization](normalization.md#3nf-transitive-dependencies)) |
 | CHANNEL Is_Live, Next_Scheduled_Start | Derived | Not stored: computed from the channel's streams |
 | CHANNEL Push_Topics | Multivalued, derived | Not stored: `ch_<Channel_ID>_<Language>` for each app language |
 | STREAM State | Derived | Not stored: computed from Stop_Reason and the stream times (see [Normalization](normalization.md#3nf-transitive-dependencies)) |
@@ -98,9 +99,9 @@ USER (<ins>Account_ID#</ins>, GPS_Latitude, GPS_Longitude, Search_Radius, Place_
 - GPS_Latitude → decimal(5,3), between −90 and 90, rounded to 3 decimal places on the device (NFR-31), optional
 - GPS_Longitude → decimal(6,3), between −180 and 180, rounded the same way, optional; set and cleared together with GPS_Latitude
 - Search_Radius → smallint, kilometres, one of the app's preset distances (FR-4)
-- Place_ID# → int, refers to Place_ID in PLACE, optional: the place the user chose, or the place nearest the GPS point, kept as its label; required when the GPS point is set
+- Place_ID# → int, refers to Place_ID in PLACE, optional: the place the user chose; empty while the GPS point is set
 
-The user's location is either a GPS point with its label (FR-2) or a chosen place alone (FR-3); with neither, no location is set (FR-28). Distances are measured from the GPS point when there is one, otherwise from the chosen PLACE's Latitude and Longitude.
+The user's location is either a GPS point (FR-2) or a chosen place (FR-3), never both; with neither, no location is set (FR-28). Distances are measured from the GPS point when there is one, otherwise from the chosen PLACE's Latitude and Longitude. The town named for a GPS point is the nearest PLACE, looked up when it is shown.
 
 ### ADMIN
 
@@ -270,7 +271,7 @@ The editable source is [logical-data-model.drawio.svg](../diagrams/logical-data-
 
 What the sample rows show:
 
-- **USER:** u-01 used the phone's location (FR-2): its GPS point is rounded to 3 decimal places, Calgary is kept as the label, and distances are measured from the point, so Home says it is near the user, in Calgary. u-02 chose Edmonton by name (FR-3): it has no GPS point, and distances are measured from Edmonton's centre. u-03 has set no location yet.
+- **USER:** u-01 used the phone's location (FR-2): its GPS point is rounded to 3 decimal places, it has no Place_ID#, and distances are measured from the point. Home says it is near the user, in Calgary, the place nearest the point. u-02 chose Edmonton by name (FR-3): it has no GPS point, and distances are measured from Edmonton's centre. u-03 has set no location yet.
 - **ADMIN:** u-03 is both a user and an admin (overlapping).
 - **CLIENT:** c-02 has no push token because alerts aren't allowed on that phone yet.
 - **PLACE_DETAILS:** Edmonton has no Punjabi row, so the app shows its English name.
@@ -300,12 +301,12 @@ Domains above cover each attribute's own values. These rules involve more than o
 | Ended and stopped streams are deleted about 30 days after they end; notifications about 90 days after they are sent | STREAM, NOTIFICATION | FR-32 |
 | Admin actions and notifications are only ever added, never edited | ADMIN_ACTION, NOTIFICATION | FR-29, FR-32 |
 | A notification has a Topic or an Account_ID#, never both | NOTIFICATION | FR-32 |
-| GPS_Latitude and GPS_Longitude are set together, and a GPS point always has a Place_ID# as its label; choosing a place clears the GPS point | USER | FR-2, FR-3 |
-| On sign-in to an existing account, the account's location wins as a whole: its GPS point and label, or its chosen place, are never mixed with the device's | USER | FR-1 |
+| GPS_Latitude and GPS_Longitude are set together, and a user has a GPS point or a Place_ID#, never both: using the device location clears the chosen place, and choosing a place clears the GPS point | USER | FR-2, FR-3 |
+| On sign-in to an existing account, the account's location wins as a whole: its GPS point or its chosen place, never a mix of the account's and the device's | USER | FR-1 |
 
 ## Notes for the physical model
 
 - `USER` is a reserved word in PostgreSQL, so the physical table needs another name (for example `app_user`) or quoting.
-- Location_Source and the point distances are measured from (`coalesce` of the GPS point and the PLACE's position) belong in a view, so the app never works them out itself.
+- Location_Source, the point distances are measured from (the GPS point, or else the chosen PLACE's position) and the town name (the chosen PLACE, or else the PLACE nearest the GPS point, using the PostGIS nearest-town index from [Tech stack: Place list](tech-stack.md#place-list)) belong in a view, so the app never works them out itself.
 - Derived values (Is_Live, State, Next_Scheduled_Start) become SQL views or query expressions, backed by indexes on STREAM such as a partial index for live streams and one on Next_Check_At for the every-minute check.
 - The `pg_trgm` and PostGIS indexes for place and channel search are in [Tech stack: Place list](tech-stack.md#place-list).
