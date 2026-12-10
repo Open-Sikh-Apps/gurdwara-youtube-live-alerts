@@ -4,12 +4,12 @@
 
 Many users are elderly with little tech experience, so every screen is designed for them first: large, clear and simple.
 
-- **NFR-1** Body text at least 18 pt, and the app follows the phone's font-size setting.
+- **NFR-1** Text is at least 18 dp, except the short labels of the bottom bar and side rail (at least 16 dp), and the app follows the phone's font-size setting.
 - **NFR-2** Tap targets at least 48 × 48 dp; high-contrast colours that meet WCAG AA.
 - **NFR-3** Any main task (save a channel, turn on its bell, open a live stream, change language) takes no more than 3 taps from the home screen.
 - **NFR-4** Every button and icon has a text label and works with TalkBack and VoiceOver.
 - **NFR-5** Notification text is short, plain and in the user's chosen language.
-- **NFR-30** Layout follows the width of the window, not the type of device. Every size shows channels in one column, read left to right, with the same order, words and buttons. Under 600 dp (phones), navigation is a bottom bar and the home screen's place and search controls sit above the list. From 600 dp (tablets and the website), navigation becomes a labelled side rail, or a top bar on the desktop website, and each channel is one row with Watch live and the bell in fixed places on the right. From 840 dp (tablets in landscape, desktop), the home screen's place and search controls move to a column beside the list.
+- **NFR-30** Layout follows the width of the window, not the type of device. Every size shows channels in one column, read left to right, with the same order, words and buttons. Under 600 dp (phones), navigation is a bottom bar and the home screen's place and search controls sit above the list. From 600 dp (tablets and the website), navigation becomes a labelled side rail, in the apps and on the website alike, and each channel is one row with Watch live and the bell in fixed places on the right. From 840 dp (tablets in landscape, desktop), the home screen's place and search controls move to a column beside the list. The channel list, and the content of every other screen, is never wider than about 720 dp, and the place and search column is about 320 dp wide; on wider windows they stay together, centred, with the side rail on the left and empty space at the sides, so rows look the same on a tablet and a large monitor.
 
 ## Performance
 
@@ -33,9 +33,9 @@ Many users are elderly with little tech experience, so every screen is designed 
 - **NFR-14** Users can read and change only their own data; only admins can edit locations and channels.
 - **NFR-15** API keys live only on the server, never in the app.
 - **NFR-16** WebSub pings are verified with a shared secret so fake pings are ignored.
-- **NFR-27** Limits on user actions are enforced in the database (Postgres triggers or row-level security), not only in the app: at most 5 channel suggestions per account per day, and at most 200 saved channels per account. Links the app refuses (FR-14) are never sent and don't count.
-- **NFR-28** Account creation and sign-in are protected by Supabase Auth's rate limits (anonymous sign-ins, SMS codes, emails) and a Cloudflare Turnstile check, so bots can't create accounts in bulk to get around NFR-27 or run up SMS costs.
-- **NFR-29** No user action calls the YouTube API. Suggestions are checked and matched by handle without YouTube (FR-14); handles are looked up only when an admin adds a channel or approves a suggestion, and refreshed at each lease renewal (FR-19 to FR-21). The number of YouTube API lookups therefore depends only on how many channels the admin adds or approves and how many channels are tracked, never on how many people use the app. Channel logos and stream cover images load straight from Google's image servers (the logo URL saved from the admin's lookup, and `https://i.ytimg.com/vi/<Video ID>/hqdefault.jpg` for a stream), which are image downloads, not API calls. Images are never downloaded and re-hosted by us.
+- **NFR-27** Limits on user actions are enforced in the database (Postgres triggers or row-level security), not only in the app: at most 5 channel suggestions per account per day, and at most 200 saved channels per account. Links the app refuses (FR-14) are never sent and don't count. Merging accounts at sign-in (FR-1) keeps to the 200-channel limit too.
+- **NFR-28** Account creation and sign-in are protected by Supabase Auth's rate limits (anonymous and Google or Apple sign-ins) and a Cloudflare Turnstile check, so bots can't create accounts in bulk to get around NFR-27.
+- **NFR-29** No user action calls the YouTube API. Suggestions are checked and matched by handle without YouTube (FR-14); handles are looked up only when an admin adds, approves or restores a channel, and refreshed at each lease renewal (FR-19 to FR-21). The number of YouTube API lookups therefore depends only on how many channels the admin adds, approves or restores and how many channels are tracked, never on how many people use the app. Channel logos and stream cover images load straight from Google's image servers (the logo URL saved from the admin's lookup, and `https://i.ytimg.com/vi/<Video ID>/hqdefault.jpg` for a stream), which are image downloads, not API calls. Images are never downloaded and re-hosted by us.
 
 ## Compliance
 

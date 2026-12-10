@@ -22,7 +22,7 @@ WebSub and RSS find video IDs. Only `videos.list` gives the real status: `actual
 - **Lease:** YouTube's hub (`pubsubhubbub.appspot.com`) grants 5-day leases (432,000 seconds) and reports the lease it granted in its verification request. We ask for 5 days and store whatever lease the hub reports, so a change on YouTube's side doesn't break renewals.
 - **Renewal:** an hourly job renews every lease that ends within about 2 days. With 5-day leases, each channel renews about every 3 days, and because channels were added at different times, renewals are spread across the day. A failed renewal is retried the next hour, with about 2 days to spare.
 - **Channel details:** each hourly run also refreshes the YouTube title, @handle and logo URL of the channels it renewed, with one `channels.list` call per 50 channels (1 unit each). Stored YouTube data is therefore never more than about 3 days old, well within the 30 days YouTube's developer policies allow before it must be refreshed or deleted.
-- **First read:** WebSub only reports future uploads, so a channel that is added, or re-subscribed after its subscription lapsed or failed, also has its RSS feed read once straight away; those videos join the next `videos.list` batch.
+- **First read:** WebSub only reports future uploads, so a channel that is added or restored, or re-subscribed after its subscription lapsed or failed, also has its RSS feed read once straight away; those videos join the next `videos.list` batch.
 - **RSS backup:** every channel's feed is read every 10 minutes, with requests spread evenly across the window; a 404 is retried next run.
 
 ## Budget

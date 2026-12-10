@@ -17,11 +17,11 @@ This repository holds the analysis and design. Code comes later.
 | --- | --- |
 | [Functional requirements](docs/functional-requirements.md) | FR-1 to FR-34: user app, admin and backend |
 | [Non-functional requirements](docs/non-functional-requirements.md) | NFR-1 to NFR-30: elderly-friendly UI, performance, reliability, cost, security and rate limits |
-| [Tech stack](docs/tech-stack.md) | The tools only: React Native (Expo), Supabase, Firebase Cloud Messaging, Cloudflare Pages, LocationIQ |
+| [Tech stack](docs/tech-stack.md) | The tools only: React Native (Expo), Supabase, Firebase Cloud Messaging, Cloudflare Pages, MapLibre with OpenFreeMap (admin map), and a place list from GeoNames and OpenStreetMap |
 | [Use case diagram](docs/use-case-diagram.md) | Actors and use cases |
 | [Live status checking](docs/live-status-checking.md) | How YouTube is watched within the daily API quota, and when go-live alerts are sent |
 | [Conceptual ERD](docs/conceptual-erd.md) | Entities, relationships and design decisions (Chen notation) |
-| [Wireframes](https://claude.ai/artifact/SdHcbwAWUsSitDkjbDxesX) | Every screen of the apps and website in English and Punjabi, with notes beside each set (design canvas, view only) |
+| [Wireframes](https://claude.ai/artifact/SdHcbwAWUsSitDkjbDxesX) | The screens of the apps and website in English and Punjabi, with notes beside each set (design canvas, view only) |
 
 ## Diagrams
 
@@ -35,6 +35,12 @@ The diagrams in [`diagrams/`](diagrams/) are `.drawio.svg` files: they show as n
 > **Punjabi wording is a draft.** Many of the words on the Punjabi screens are still to be reviewed and will change; the layouts and the English screens are the reference until then.
 
 They are kept only on the [design canvas](https://claude.ai/artifact/SdHcbwAWUsSitDkjbDxesX), not in this repository.
+
+The desktop website uses the tablet layouts, only wider (NFR-30): the same labelled side rail, one channel per row, and the place and search controls in a column beside the list. The canvas draws only the desktop screens that differ from the tablet ones.
+
+## Data credits
+
+Place names come from [GeoNames](https://www.geonames.org/) (CC BY 4.0) and © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL). The place list built from them is shared under the [Open Database License](https://opendatacommons.org/licenses/odbl/). The admin's map uses [MapLibre](https://maplibre.org/) with tiles from [OpenFreeMap](https://openfreemap.org/), also built from OpenStreetMap data; the map shows its own credits.
 
 ## Status
 
