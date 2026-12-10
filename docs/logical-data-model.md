@@ -6,6 +6,12 @@ The logical model turns the [Conceptual ERD](conceptual-erd.md) into relations (
 
 The result is 17 tables. [Normalization](normalization.md) checks every one of them up to Third Normal Form (3NF).
 
+## Diagram
+
+![Logical diagram: the relational schema and integrity rules in yellow panels on the left, and the 17 tables with arrows from each foreign key to the key it refers to](../diagrams/logical-data-model.drawio.svg)
+
+The editable source is [logical-data-model.drawio.svg](../diagrams/logical-data-model.drawio.svg); open it in draw.io to change it. Its tables show the column names with two empty rows; the sample rows are below.
+
 ## Notation
 
 As in the lectures:

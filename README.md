@@ -31,6 +31,7 @@ The diagrams in [`diagrams/`](diagrams/) are `.drawio.svg` files: they show as n
 
 - [conceptual-erd.drawio.svg](diagrams/conceptual-erd.drawio.svg)
 - [use-case-diagram.drawio.svg](diagrams/use-case-diagram.drawio.svg)
+- [logical-data-model.drawio.svg](diagrams/logical-data-model.drawio.svg)
 
 ## Wireframes
 
