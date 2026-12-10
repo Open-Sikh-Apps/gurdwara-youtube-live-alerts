@@ -15,6 +15,7 @@ This page lists the tools only. What the app does is in the [functional](functio
 | Push | @react-native-firebase/messaging in the apps; Firebase JS SDK on the website |
 | Location | expo-location in the apps (device position only); the browser Geolocation API on the website |
 | Place search and place names | Our own place list in Supabase, from GeoNames and OpenStreetMap; see [Place list](#place-list) |
+| Map (admin's Gurdwara pin only) | MapLibre: @maplibre/maplibre-react-native in the apps, MapLibre GL JS on the website, with free OpenFreeMap tiles (OpenStreetMap data, no API key) |
 | Languages | i18next and react-i18next, with English and Punjabi translation files; Noto Sans Gurmukhi font |
 | Links | Universal links (iOS) and app links (Android) |
 | Admin screens | Part of the same app and website, shown only to admin accounts |
@@ -64,4 +65,5 @@ Typing a place (FR-3) and naming the device's location (FR-2) both use our own l
 - **Neon:** Postgres only; the every-minute checks would use up its free compute each month.
 - **Free Oracle VM:** free ARM limits were halved in 2026, idle VMs can be reclaimed, and we'd run the server ourselves.
 - **EAS Update:** costs more; our own update server with expo-updates does the same job.
+- **Google Maps or Apple Maps for the admin's map pin:** Google's map needs an API key in the app and billing turned on, and neither covers the website; MapLibre with OpenFreeMap uses one free setup everywhere with no key. OpenFreeMap gives no uptime promise, so pasting coordinates stays available.
 - **LocationIQ, Geoapify, Mapbox, Google Places for place search:** all have request limits (LocationIQ 5,000 a day, Geoapify 3,000 a day, Google 10,000 a month) or results that can't be stored for free (Mapbox), and need an API key. Our own place list has none of these; it doesn't cover street addresses, which the app doesn't need.
