@@ -16,11 +16,13 @@ This repository holds the analysis and design. Code comes later.
 | Document | What it covers |
 | --- | --- |
 | [Functional requirements](docs/functional-requirements.md) | FR-1 to FR-34: user app, admin and backend |
-| [Non-functional requirements](docs/non-functional-requirements.md) | NFR-1 to NFR-30: elderly-friendly UI, performance, reliability, cost, security and rate limits |
+| [Non-functional requirements](docs/non-functional-requirements.md) | NFR-1 to NFR-31: elderly-friendly UI, performance, reliability, cost, security, privacy and rate limits |
 | [Tech stack](docs/tech-stack.md) | The tools only: React Native (Expo), Supabase, Firebase Cloud Messaging, Cloudflare Pages, MapLibre with OpenFreeMap (admin map), and a place list from GeoNames and OpenStreetMap |
 | [Use case diagram](docs/use-case-diagram.md) | Actors and use cases |
 | [Live status checking](docs/live-status-checking.md) | How YouTube is watched within the daily API quota, and when go-live alerts are sent |
 | [Conceptual ERD](docs/conceptual-erd.md) | Entities, relationships and design decisions (Chen notation) |
+| [Logical data model](docs/logical-data-model.md) | The ERD mapped to 17 tables: relational schema with domains, a diagram of the tables with sample rows, integrity rules |
+| [Normalization](docs/normalization.md) | Every table checked up to 3NF, with a worked example |
 | [Wireframes](https://claude.ai/artifact/SdHcbwAWUsSitDkjbDxesX) | The screens of the apps and website in English and Punjabi, with notes beside each set (design canvas, view only) |
 
 ## Diagrams
@@ -29,6 +31,7 @@ The diagrams in [`diagrams/`](diagrams/) are `.drawio.svg` files: they show as n
 
 - [conceptual-erd.drawio.svg](diagrams/conceptual-erd.drawio.svg)
 - [use-case-diagram.drawio.svg](diagrams/use-case-diagram.drawio.svg)
+- [logical-data-model.drawio.svg](diagrams/logical-data-model.drawio.svg)
 
 ## Wireframes
 
@@ -44,5 +47,5 @@ Place names come from [GeoNames](https://www.geonames.org/) (CC BY 4.0) and © [
 
 ## Status
 
-Done: requirements, tech stack, use case diagram, live status checking, the conceptual ERD and low-fidelity wireframes.
-Next: high-fidelity screens, then the logical data model, physical database and implementation.
+Done: requirements, tech stack, use case diagram, live status checking, the conceptual ERD, low-fidelity wireframes and the logical data model (normalized to 3NF).
+Next: the physical database (Supabase migrations), then implementation.
