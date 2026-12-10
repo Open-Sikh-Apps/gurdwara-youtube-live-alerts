@@ -21,7 +21,7 @@ This repository holds the analysis and design. Code comes later.
 | [Use case diagram](docs/use-case-diagram.md) | Actors and use cases |
 | [Live status checking](docs/live-status-checking.md) | How YouTube is watched within the daily API quota, and when go-live alerts are sent |
 | [Conceptual ERD](docs/conceptual-erd.md) | Entities, relationships and design decisions (Chen notation) |
-| [Logical data model](docs/logical-data-model.md) | The ERD mapped to 17 tables: relational schema with domains, tabular representation with sample rows, integrity rules |
+| [Logical data model](docs/logical-data-model.md) | The ERD mapped to 17 tables: relational schema with domains, a diagram of the tables with sample rows, integrity rules |
 | [Normalization](docs/normalization.md) | Every table checked up to 3NF, with a worked example |
 | [Wireframes](https://claude.ai/artifact/SdHcbwAWUsSitDkjbDxesX) | The screens of the apps and website in English and Punjabi, with notes beside each set (design canvas, view only) |
 

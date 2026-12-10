@@ -6,12 +6,6 @@ The logical model turns the [Conceptual ERD](conceptual-erd.md) into relations (
 
 The result is 17 tables. [Normalization](normalization.md) checks every one of them up to Third Normal Form (3NF).
 
-## Diagram
-
-![Logical diagram: the relational schema and integrity rules in yellow panels on the left, and the 17 tables with arrows from each foreign key to the key it refers to](../diagrams/logical-data-model.drawio.svg)
-
-The editable source is [logical-data-model.drawio.svg](../diagrams/logical-data-model.drawio.svg); open it in draw.io to change it. Its tables show the column names with two empty rows; the sample rows are below.
-
 ## Notation
 
 As in the lectures:
@@ -265,156 +259,25 @@ LIVE_STATUS (<ins>ID</ins>, Version)
 
 ## Tabular representation
 
-The same 17 relations with sample rows. They describe one small world: two accounts in Calgary and Edmonton, an admin, two Gurdwaras with four channels, and the streams, saves, suggestions and log rows between them.
+The same 17 relations drawn as tables with sample rows, with an arrow from each foreign key to the key it refers to. The rows describe one small world: two accounts in Calgary and Edmonton, an admin, two Gurdwaras with four channels, and the streams, saves, suggestions and log rows between them.
 
-### ACCOUNT
+![Logical diagram: the 17 tables with sample rows, and arrows from each foreign key to the key it refers to](../diagrams/logical-data-model.drawio.svg)
 
-| <ins>Account_ID</ins> | Language |
-| --- | --- |
-| u-01 | pa |
-| u-02 | en |
-| u-03 | en |
+The editable source is [logical-data-model.drawio.svg](../diagrams/logical-data-model.drawio.svg); open it in draw.io to change it.
 
-### USER
+What the sample rows show:
 
-| <ins>Account_ID#</ins> | Search_Latitude | Search_Longitude | Search_Radius | Place_ID# |
-| --- | --- | --- | --- | --- |
-| u-01 | 51.080210 | −113.983400 | 25 | 5913490 |
-| u-02 | 53.550140 | −113.468710 | 50 | 5946768 |
-| u-03 | | | 25 | |
-
-u-01 used the phone's location (FR-2), so the place is just the nearest town. u-02 picked Edmonton by name (FR-3), so the search location is Edmonton's own position.
-
-### ADMIN
-
-| <ins>Account_ID#</ins> |
-| --- |
-| u-03 |
-
-u-03 is both a user and an admin (overlapping).
-
-### CLIENT
-
-| <ins>Client_ID</ins> | Push_Token | Platform | Account_ID# |
-| --- | --- | --- | --- |
-| c-01 | fGx…91 | ios | u-01 |
-| c-02 | | android | u-01 |
-| c-03 | eK2…7Q | android | u-03 |
-
-### PLACE
-
-| <ins>Place_ID</ins> | Latitude | Longitude | Population |
-| --- | --- | --- | --- |
-| 5913490 | 51.050110 | −114.085290 | 1019942 |
-| 5946768 | 53.550140 | −113.468710 | 712391 |
-
-### PLACE_DETAILS
-
-| <ins>Place_ID#</ins> | <ins>Language</ins> | Place_Name | Region | Country |
-| --- | --- | --- | --- | --- |
-| 5913490 | en | Calgary | Alberta | Canada |
-| 5913490 | pa | ਕੈਲਗਰੀ | ਅਲਬਰਟਾ | ਕੈਨੇਡਾ |
-| 5946768 | en | Edmonton | Alberta | Canada |
-
-Edmonton has no Punjabi row in this sample, so the app shows its English name.
-
-### GURDWARA
-
-| <ins>Gurdwara_ID</ins> | Latitude | Longitude |
-| --- | --- | --- |
-| 1 | 51.100500 | −113.960200 |
-| 2 | 53.470300 | −113.410800 |
-
-### GURDWARA_DETAILS
-
-| <ins>Gurdwara_ID#</ins> | <ins>Language</ins> | Gurdwara_Name | Street_Address | City | Region | Country |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1 | en | Gurdwara Sahib North East | 100 Sample Way NE | Calgary | Alberta | Canada |
-| 1 | pa | ਗੁਰਦੁਆਰਾ ਸਾਹਿਬ ਨੌਰਥ ਈਸਟ | 100 ਸੈਂਪਲ ਵੇ NE | ਕੈਲਗਰੀ | ਅਲਬਰਟਾ | ਕੈਨੇਡਾ |
-| 2 | en | Gurdwara Sahib South Side | 200 Example Rd SW | Edmonton | Alberta | Canada |
-
-### CHANNEL
-
-| <ins>Channel_ID</ins> | YouTube_Title | YouTube_Handle | Logo_URL | Status | Gurdwara_ID# |
-| --- | --- | --- | --- | --- | --- |
-| UC…A | Gurdwara Sahib North East Calgary LIVE | @gsnortheast | yt3.ggpht.com/…A | active | 1 |
-| UC…B | GS North East Hall 2 | @gsnortheasthall2 | yt3.ggpht.com/…B | active | 1 |
-| UC…C | Daily Kirtan Live | @dailykirtanlive | yt3.ggpht.com/…C | active | |
-| UC…D | Gurdwara South Side Edmonton | @gssouthside | yt3.ggpht.com/…D | removed | 2 |
-
-Gurdwara 1 has two channels; UC…C belongs to no Gurdwara, so it is not in nearby lists but is in the full list and search (FR-5).
-
-### CHANNEL_DISPLAY_NAME
-
-| <ins>Channel_ID#</ins> | <ins>Language</ins> | Name |
-| --- | --- | --- |
-| UC…A | en | GS North East |
-| UC…A | pa | ਗੁਰਦੁਆਰਾ ਨੌਰਥ ਈਸਟ |
-| UC…B | en | North East Hall 2 |
-
-UC…C and UC…D have no display names, so the app shows their YouTube titles.
-
-### WEBSUB_SUBSCRIPTION
-
-| <ins>Channel_ID#</ins> | Lease_Expiry | Status |
-| --- | --- | --- |
-| UC…A | 2026-12-13 04:10 | active |
-| UC…B | 2026-12-14 19:45 | active |
-| UC…C | | pending |
-
-UC…D was removed, so its subscription was deleted.
-
-### SAVED_CHANNEL
-
-| <ins>Account_ID#</ins> | <ins>Channel_ID#</ins> | Notify | Saved_At |
-| --- | --- | --- | --- |
-| u-01 | UC…A | true | 2026-12-01 18:02 |
-| u-01 | UC…D | true | 2026-11-20 09:15 |
-| u-02 | UC…C | false | 2026-12-05 21:40 |
-
-u-01 still has UC…D saved: it shows greyed out with "No longer tracked" until the admin restores it.
-
-### STREAM
-
-| <ins>Video_ID</ins> | Title | Stop_Reason | Notified_At | Scheduled_Start | Actual_Start | Actual_End | Priority | Next_Check_At | Channel_ID# |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| a1B2c3D4e5F | Sukhmani Sahib Path | | 2026-12-10 06:00 | 2026-12-10 06:00 | 2026-12-10 05:59 | | 3 | 2026-12-10 06:20 | UC…A |
-| g6H7i8J9k0L | Rehras Sahib | | | 2026-12-10 17:30 | | | 4 | 2026-12-10 06:25 | UC…A |
-| m1N2o3P4q5R | Asa Di Vaar | | 2026-12-09 05:01 | | 2026-12-09 05:00 | 2026-12-09 08:10 | 3 | | UC…C |
-| s6T7u8V9w0X | Evening Kirtan | never_started | | 2026-12-08 19:00 | | | 1 | | UC…B |
-
-Derived states: the first is live, the second upcoming, the third ended and the fourth stopped.
-
-### SUGGESTION
-
-| <ins>Suggestion_ID</ins> | Channel_Key | Gurdwara_Location | Note | Submitted_At | Review_Status | Account_ID# | Channel_ID# |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | @gssouthside | Gurdwara South Side, Edmonton | Daily Nitnem live | 2026-11-18 10:30 | approved | u-01 | UC…D |
-| 2 | @gsnortheast | | | 2026-12-04 16:12 | duplicate | u-02 | UC…A |
-| 3 | @newgurdwarayyc | Gurdwara in Airdrie | | 2026-12-09 20:05 | pending | u-02 | |
-
-### ADMIN_ACTION
-
-| <ins>Action_ID</ins> | Action_Type | Performed_At | Details | Admin_ID# | Channel_ID# | Gurdwara_ID# | Suggestion_ID# |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | add_gurdwara | 2026-11-19 08:00 | Added Gurdwara Sahib South Side (en) | u-03 | | 2 | |
-| 2 | approve_suggestion | 2026-11-19 08:02 | Approved @gssouthside, added channel, Gurdwara 2 | u-03 | UC…D | | 1 |
-| 3 | remove_channel | 2026-12-08 12:30 | Removed: channel no longer streams | u-03 | UC…D | | |
-
-### NOTIFICATION
-
-| <ins>Notification_ID</ins> | Type | Topic | Sent_At | Result | Account_ID# | Video_ID# |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1 | suggestion_approved | | 2026-11-19 08:02 | sent | u-01 | |
-| 2 | go_live | ch_UC…A_en | 2026-12-10 06:00 | sent | | a1B2c3D4e5F |
-| 3 | go_live | ch_UC…A_pa | 2026-12-10 06:00 | sent | | a1B2c3D4e5F |
-| 4 | new_suggestion | admins | 2026-12-09 20:05 | sent | | |
-
-### LIVE_STATUS
-
-| <ins>ID</ins> | Version |
-| --- | --- |
-| 1 | 4187 |
+- **USER:** u-01 used the phone's location (FR-2), so its place is just the nearest town. u-02 picked Edmonton by name (FR-3), so its search location is Edmonton's own position. u-03 has set no location yet.
+- **ADMIN:** u-03 is both a user and an admin (overlapping).
+- **CLIENT:** c-02 has no push token because alerts aren't allowed on that phone yet.
+- **PLACE_DETAILS:** Edmonton has no Punjabi row, so the app shows its English name.
+- **CHANNEL:** Gurdwara 1 has two channels. UC…C belongs to no Gurdwara, so it isn't in nearby lists but is in the full list and search (FR-5).
+- **CHANNEL_DISPLAY_NAME:** UC…C and UC…D have no display names, so the app shows their YouTube titles.
+- **WEBSUB_SUBSCRIPTION:** UC…D was removed, so it has no subscription.
+- **SAVED_CHANNEL:** u-01 still has UC…D saved: it shows greyed out with "No longer tracked" until the admin restores it.
+- **STREAM:** the derived states are live, upcoming, ended and stopped, in that order.
+- **SUGGESTION:** one approved, one duplicate of an active channel, one pending.
+- **NOTIFICATION:** one go-live alert writes one row per language topic.
 
 ## Integrity rules
 
