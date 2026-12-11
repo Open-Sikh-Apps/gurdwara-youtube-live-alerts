@@ -1,6 +1,6 @@
 # Conceptual ER diagram
 
-Dec 5, 2026 · @Jasdeep Singh
+Dec 5, 2026
 
 The data model has eight strong entities, one weak entity and one specialization. A channel can belong to a Gurdwara. Users save channels through a many-to-many relationship that has its own attributes. Streams and the WebSub subscription belong to a channel, and an approved suggestion results in a channel. Every admin change is recorded as an ADMIN ACTION (the audit log), and every push notification sent is recorded as a NOTIFICATION. ACCOUNT holds what every account has and is specialized into USER and ADMIN: each account is a User, an Admin or both (total, overlapping).
 
