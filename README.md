@@ -1,15 +1,11 @@
 ### ਵਾਹਿਗੁਰੂ ਜੀ ਕਾ ਖ਼ਾਲਸਾ, ਵਾਹਿਗੁਰੂ ਜੀ ਕੀ ਫਤਿਹ 
 ### Waheguru Ji Ka Khalsa, Waheguru Ji Ki Fateh
 ## Gurdwara YouTube Live Alerts
-
-
-An app that tells users when nearby Gurdwaras go live on YouTube. Users find Gurdwara channels near them, save the ones they care about, and turn on a bell to get a push notification the moment a stream starts. It runs as iOS and Android apps for phones and tablets and a website for desktop browsers, in English and Punjabi.
-
 App idea and guidance from [Gurbani Sewa](https://www.gurbanisewa.org/).
 
-This repository holds the analysis and design. Code comes later.
+By Waheguru ji’s grace, we are making an app that lets the Sangat know when nearby Gurdwaras go live on YouTube. Users can find the YouTube channels of nearby Gurdwaras and tap the bell to receive a push notification as soon as a livestream starts on one of those channels. The app will be available on iOS and Android phones and tablets, as well as on desktop browsers. It will be available in both English and Punjabi.
 
-![Conceptual ERD](diagrams/conceptual-erd.drawio.svg)
+This repository currently holds the analysis and design. Code shall come later.
 
 ## Design documents
 
@@ -45,4 +41,4 @@ Place names come from [GeoNames](https://www.geonames.org/) (CC BY 4.0) and © [
 ## Status
 
 Done: requirements, tech stack, use case diagram, live status checking, the conceptual ERD and low-fidelity wireframes.
-Next: high-fidelity screens, then the logical data model, physical database and implementation.
+Next: manual review, then the logical data model, physical database, high-fidelity screens, and implementation.
