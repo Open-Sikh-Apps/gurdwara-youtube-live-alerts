@@ -1,6 +1,6 @@
 # Functional requirements
 
-Dec 5, 2026
+Dec 11, 2026
 
 **Actors:** User · Admin (curates Gurdwara channels and their locations) · YouTube (WebSub hub, RSS, Data API) · Firebase Cloud Messaging.
 
