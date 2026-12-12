@@ -1,6 +1,6 @@
 # Live status checking strategy
 
-Dec 3, 2026 · @Jasdeep Singh
+Dec 3, 2026
 
 Go-live alerts are checked every minute, and everything else is checked as often as the daily quota allows. The scheduler spends about 6 batched `videos.list` calls per minute and slows down low-priority checks first when demand is high.
 
