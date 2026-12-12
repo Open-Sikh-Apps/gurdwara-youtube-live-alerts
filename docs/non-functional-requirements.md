@@ -21,6 +21,7 @@ Many users are elderly with little tech experience, so every screen is designed 
 - **NFR-8** No stream from a tracked channel is missed: WebSub plus the RSS backup together.
 - **NFR-9** Each stream's alert is sent at most once: the stream is marked as notified before sending, and the mark is cleared only if FCM clearly rejects the send, so it can be retried. When an alert is due is set in [Live status checking](live-status-checking.md).
 - **NFR-10** If a scheduled check fails or is skipped, the next run catches up without manual action.
+- **NFR-22** Without an internet connection, the app says so plainly instead of showing an empty or out-of-date list, and loads again by itself when the connection comes back.
 
 ## Scalability and cost
 
@@ -50,7 +51,6 @@ Many users are elderly with little tech experience, so every screen is designed 
 ## Platforms and cost-safe design
 
 - **NFR-21** Native apps for iOS and Android phones and tablets. The website targets desktop browsers and works in current Chrome, Safari, Edge and Firefox; on phones and tablets it still shows channels and plays streams, and offers the app for alerts (FR-18).
-- **NFR-22** After the first launch, the app opens and shows the last-known channel list even when offline.
 - **NFR-23** The app never calls YouTube directly; live status always comes from our own database.
 - **NFR-24** The database is written only on user actions (first-launch setup, saving, bell changes, settings, suggestions, account changes and deletion), never just because the app was opened.
 - **NFR-25** While the app is open in the foreground, each user holds one live-status subscription, paused when the app goes to the background. When it signals a change, the app refreshes the live status of every channel it is showing (nearby, all channels, search results or Saved), not only saved ones. This applies only to the live status shown on screen (the "Live now" list and the Watch live buttons): push notifications always arrive, whether the app is open, in the background or closed.
