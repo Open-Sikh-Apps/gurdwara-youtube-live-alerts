@@ -50,7 +50,7 @@ Cloudflare Pages (free plan: unlimited bandwidth, 500 builds a month).
 
 Typing a place (FR-3) and naming the device's location (FR-2) both use our own list of places in Supabase, so no outside geocoding service is called and there is no request limit or API key.
 
-- **Source:** GeoNames `cities1000` (the places FR-3 covers, about 172,000) with its region names, plus Punjabi place, region and country names (`name:pa`) from OpenStreetMap; places are matched by Wikidata ID or by the same English name within about 10 km. A script in this repository rebuilds the list about once a year, so a Punjabi name anyone adds on OpenStreetMap reaches the app at the next rebuild.
+- **Source:** GeoNames `cities1000` (the places FR-3 covers, about 172,000) with its region names, plus Punjabi place, region and country names (`name:pa`) from OpenStreetMap; places are matched by Wikidata ID or by the same English name within about 10 km. A script in this repository rebuilds the list about once a year, so a Punjabi name anyone adds on OpenStreetMap reaches the app at the next rebuild. The rebuild updates places by GeoNames ID instead of replacing the table, because each Gurdwara points to its place (FR-19); a place that a Gurdwara is in is kept even if it drops out of `cities1000`.
 - **Search:** Postgres `pg_trgm` trigram indexes on the English and Punjabi names, so spelling mistakes still match; results are sorted by closeness, then population. Search runs on a button tap.
 - **Nearest town:** PostGIS finds the closest place to the device's position (about 10 ms in a test).
 - **Size:** measured at 41 MB with indexes (51 MB if every place had a Punjabi name), within Supabase's free 500 MB.
