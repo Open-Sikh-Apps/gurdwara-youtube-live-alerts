@@ -88,7 +88,7 @@ A stopped video keeps its row, like an ended one, so a later ping or feed entry 
 ## Go-live alerts
 
 1. A go-live alert is sent when a **channel** goes from not live to live. That includes a channel that went offline and came back, which YouTube treats as a new video.
-2. Before deciding, the check run rechecks the channel's other live streams in the same `videos.list` call, so a stream that already ended but isn't marked ended yet can't block the alert. The alert's stream title comes from that same call.
+2. A check run decides alerts only after all its calls have returned, so the channel's other live streams count as fresh if any call in the run checked them. Any of the channel's streams still marked live that the run didn't check are checked first, in the run's spare slots or one more call. That way a stream that already ended but isn't marked ended yet can't block the alert. The alert's stream title comes from the call that saw the stream go live.
 3. A second stream going live while another on the same channel is live sends no alert; followers already know the channel is live, and the app shows both streams.
 4. Each stream alerts at most once: its Notified At is set before the alert is sent, and cleared only if FCM clearly rejects the send (NFR-9).
 5. A video first seen after it has ended is stored as ended and never alerts. One first seen already live alerts only if it started in the last 30 minutes.
