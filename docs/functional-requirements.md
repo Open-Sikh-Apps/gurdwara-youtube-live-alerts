@@ -40,7 +40,7 @@ When a location is set, the user can change the search radius from a few preset 
 
 When a location is set, the home screen shows every Gurdwara channel within the search radius, says clearly which place the list is for, and lets the user switch between the nearby list and every channel (FR-28). Live channels come first, nearest first, then the channels that are not live, nearest first. Channels not linked to a Gurdwara don't appear in the nearby list but do appear in the full list (FR-28) and in search (FR-13). In the full list and in search, a channel's distance is shown only when it is within 100 km (60 miles in countries that use miles).
 
-#### FR-28 - Every channel (M)
+#### FR-28 - All channels (M)
 
 When no location is set (the user hasn't shared their location or typed a place) and nothing is being searched, the home screen shows every channel in the community list, so it is never empty and the user can browse without knowing what to search for. Live channels come first; the rest are grouped by country and city and sorted by name, with channels not linked to a Gurdwara in their own group at the end. The list loads about 20 to 30 channels at a time, on request, rather than scrolling endlessly.
 
@@ -72,7 +72,7 @@ A channel linked to a Gurdwara offers directions to it, using the map apps on th
 
 The user can save any channel in the community channel list as a favorite and turn its alerts on or off. Turning the bell on also saves the channel; unsaving a channel also turns its bell off. An account can save up to 200 channels (NFR-27).
 
-#### FR-10 - Nothing on by default (M)
+#### FR-10 - Notification Permissions (M)
 
 Nothing is saved or set to notify by default; the user picks which Gurdwaras they want alerts for. The first time they turn alerts on for a channel, the app asks for notification permission (in the iOS and Android apps, or in a desktop browser); in a phone's or tablet's web browser it offers the app instead (FR-18). Before the system's own prompt, the app explains in plain words what is about to be asked and lets the user decline for now without seeing the system prompt, so an accidental refusal doesn't block alerts for good (iPhones show that prompt only once per app).
 
@@ -94,7 +94,7 @@ Alerts play one of our own tones by default in native apps, and the user can cha
 
 The user can suggest a new channel by pasting its YouTube channel link, with an optional short note. The app explains in simple steps how to copy the link from YouTube, and shows the channel's @handle before sending. Only channel links are accepted: an @handle link (`youtube.com/@name`, with or without `www.`, `m.` or `?si=`), a bare `@name`, or a `youtube.com/channel/UC…` link. Video links (`watch?v=`, `youtu.be/`, `/live/`, `/shorts/`) and old `/c/` or `/user/` links are refused, with a short explanation of how to get the channel's own link. The Gurdwara's name and location are asked for, but can be left empty for channels that don't belong to one place. Sending a suggestion never calls YouTube: the app tidies the link into a handle and matches it against active channels and other suggestions. If the channel is already in the app and active, the user is told so straight away and shown the channel, so they can save it or turn on its alerts. If someone has already suggested it and that suggestion is still pending, the new suggestion joins it. Otherwise it stays pending until an admin reviews it (FR-20). A channel that was rejected before can be suggested again, by anyone, and so can a channel the admin has removed; approving it restores the channel (FR-38). Each account can send up to 5 suggestions a day, and can't suggest a channel while its own suggestion for that channel is still pending; past the daily limit, the app tells them kindly that they can try again tomorrow (NFR-27).
 
-#### FR-15 - Alerts when a suggested or removed channel is added back (S)
+#### FR-15 - Alerts when a suggested channel is added or a removed channel is added back (S)
 
 When the admin approves or restores a channel, everyone whose pending suggestion was for it gets a push notification in their own language saying it is now in the app; tapping it opens the channel. This includes suggestions that joined an earlier one and those marked duplicate at approval (FR-20). When a removed channel is restored, everyone who still has it saved also gets a short alert in their own language that it is back in the app; their bells keep the setting they had before it was removed. Admin channel rejections send no alert.
 
