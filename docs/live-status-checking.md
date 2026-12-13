@@ -80,6 +80,7 @@ A stopped video keeps its row, like an ended one, so a later ping or feed entry 
 5. A video first seen after it has ended is stored as ended and never alerts. One first seen already live alerts only if it started in the last 30 minutes.
 6. Ended and stopped streams are kept about 30 days, then deleted. Until then the row marks the video as already seen, because WebSub can ping late or twice and a channel's RSS feed keeps listing its last 15 videos for weeks.
 7. One alert is sent per language topic of the channel. Tapping it opens the stream that triggered it, by its video ID.
+8. The scheduler run that sees the change does the sending itself, in this order: first one live update for open apps covering every channel whose live state changed in that run (NFR-25), then the go-live alerts. Sending the live update first means screens usually show the channel as live before the alert arrives. A run in which nothing changed sends nothing.
 
 ## Adapting to load
 
