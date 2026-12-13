@@ -42,7 +42,7 @@ Checking videos one at a time (one `videos.list` call per video) would cost 1,00
 
 | Video state | Check every | Priority (1 = highest) |
 | --- | --- | --- |
-| Just discovered (WebSub or RSS) | Early batch \~15 s after the ping if under budget; otherwise the next minute's batch | 1 |
+| Just discovered (WebSub or RSS) | Early batch \~15 s after the ping if under budget; otherwise the next minute run | 1 |
 | Upcoming, scheduled start has passed, not live yet | 1 min | 1 |
 | Upcoming, starts within \~2 h | 1 min | 2 |
 | Live now | 5 min | 3 |
