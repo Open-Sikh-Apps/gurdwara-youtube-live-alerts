@@ -101,7 +101,7 @@ The scheduler compares the units used so far today with how much of the quota da
 
 ## Edge cases
 
-- **Streams that never start:** a stream still not live 2 h after its scheduled start is checked every 15 min instead of every minute, and 24 h after its scheduled start it is no longer watched (Stop Reason: never started). A stream the channel cancels without deleting it ends up here too.
+- **Streams that never start:** a stream that isn't live after its scheduled start is checked less often as time passes (see [Check intervals by state](#check-intervals-by-state)), and 24 h after its scheduled start it is no longer watched (Stop Reason: never started). A stream the channel cancels without deleting it ends up here too.
 - **Duplicate pings:** WebSub can ping more than once for the same video; add a video only if its ID isn't already tracked.
 - **Peaks:** Gurdwara streams cluster around the morning programme (Nitnem and Asa di Var, early morning) and the evening programme (Rehras Sahib, around sunset), in each Gurdwara's own time zone. In those hours many streams are about to start or live at once, so a peak minute can need more calls than the per-minute average. That is fine because [Adapting to load](#adapting-to-load) compares units used with time passed: quiet hours run under budget and leave room for the peaks. The [worst-case example](#worst-case-example) is a peak minute.
 - **Early starts:** a stream can go live hours before its scheduled time. The spare slots in step 3 recheck far-off upcoming streams for free, so at today's scale every upcoming stream is still checked about once a minute; the 60-minute interval only bites when the quota is tight.
