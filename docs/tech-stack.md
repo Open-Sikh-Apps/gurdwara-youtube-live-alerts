@@ -31,7 +31,7 @@ This page lists the tools only. What the app does is in the [functional](functio
 | Database | Supabase Postgres, with TypeScript types generated from the schema and row-level security for access rules |
 | Live updates on screen | Supabase Realtime Broadcast (not Postgres Changes): a shared `live` topic and a private `user:<Account ID>` topic per account; see NFR-25 and [Live status checking](live-status-checking.md) |
 | Server code | Supabase Edge Functions (TypeScript on Deno), with plain `fetch` for YouTube, the WebSub hub and FCM, and fast-xml-parser for Atom/RSS |
-| Scheduled jobs | pg\_cron calling Edge Functions: `checkStreams` every minute, `rssBackup` every 10 minutes, `renewSubscriptions` hourly |
+| Scheduled jobs | pg\_cron calling Edge Functions: `checkStreams` every minute, `rssBackup` every 10 minutes, `syncSubscriptions` hourly (and right away for one channel after an admin change) |
 | Secrets | Supabase secrets: YouTube API key, WebSub secret, Firebase service account |
 | Plan | Free plan to start (500 MB database, 5 GB egress a month, no automatic backups); Pro at $25 a month once the app outgrows it |
 | Backups | A weekly GitHub Actions job that exports the database with pg\_dump |

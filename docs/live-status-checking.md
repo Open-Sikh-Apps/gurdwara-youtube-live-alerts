@@ -6,7 +6,7 @@ Go-live alerts are checked every minute, and everything else is checked as often
 
 This page is the one place for how YouTube is watched and when a go-live alert is sent. The requirements (FR-21 to FR-27) and the [Conceptual ERD](conceptual-erd.md) point here rather than repeating these rules.
 
-![Live status checking: rssBackup, the WebSub callback and renewSubscriptions keep the tracked videos up to date; checkStreams checks them with videos.list, then sends a live update over Realtime Broadcast and go-live alerts through FCM](../diagrams/live-status-checking.drawio.svg)
+![Live status checking: rssBackup, the WebSub callback and syncSubscriptions keep the tracked videos up to date; checkStreams checks them with videos.list, then sends a live update over Realtime Broadcast and go-live alerts through FCM](../diagrams/live-status-checking.drawio.svg)
 
 The editable source is [live-status-checking.drawio.svg](../diagrams/live-status-checking.drawio.svg); open it in draw.io to change it.
 
@@ -24,9 +24,9 @@ WebSub and RSS find video IDs. Only `videos.list` gives the real status: `actual
 ## WebSub subscriptions and channel details
 
 - **Lease:** YouTube's hub (`pubsubhubbub.appspot.com`) grants 5-day leases (432,000 seconds) and reports the lease it granted in its verification request. We ask for 5 days and store whatever lease the hub reports, so a change on YouTube's side doesn't break renewals.
-- **Renewal:** an hourly job renews every lease that ends within about 2 days. With 5-day leases, each channel renews about every 3 days, and because channels were added at different times, renewals are spread across the day. A failed renewal is retried the next hour, with about 2 days to spare.
-- **Channel details:** each hourly run also refreshes the YouTube title, @handle and logo URL of the channels it renewed, with one `channels.list` call per 50 channels (1 unit each, added to the quota counter like every other call; see [Adapting to load](#adapting-to-load)). Stored YouTube data is therefore never more than about 3 days old, well within the 30 days YouTube's developer policies allow before it must be refreshed or deleted.
-- **First read:** WebSub only reports future uploads, so a channel that is added or restored, or re-subscribed after its subscription lapsed or failed, also has its RSS feed read once straight away by `rssBackup`, for just that channel; those videos are checked like any other newly found video: in an early batch if under budget, otherwise in the next minute run (see [Check intervals by state](#check-intervals-by-state)).
+- **Subscriptions:** `syncSubscriptions` sends every request to the hub. Each hourly run subscribes channels with no active lease (added, restored, or whose lease lapsed or failed), renews every lease that ends within about 2 days, and unsubscribes removed channels that are still subscribed. When the admin adds, restores or removes a channel (approving a suggestion included), it also runs straight away for just that channel. With 5-day leases, each channel renews about every 3 days, and because channels were added at different times, renewals are spread across the day. A failed request is retried the next hour; a failed renewal still has about 2 days to spare.
+- **Channel details:** each run also refreshes the YouTube title, @handle and logo URL of the channels it subscribed or renewed, with one `channels.list` call per 50 channels (1 unit each, added to the quota counter like every other call; see [Adapting to load](#adapting-to-load)). Stored YouTube data is therefore never more than about 3 days old, well within the 30 days YouTube's developer policies allow before it must be refreshed or deleted.
+- **First read:** WebSub only reports future uploads, so a channel that is added or restored, or re-subscribed after its subscription lapsed or failed, also has its RSS feed read once straight away: `syncSubscriptions` has `rssBackup` read just that channel's feed; those videos are checked like any other newly found video: in an early batch if under budget, otherwise in the next minute run (see [Check intervals by state](#check-intervals-by-state)).
 - **RSS backup:** every channel's feed is read every 10 minutes, with requests spread evenly across the window; a 404 is retried next run. Entries for unknown videos published more than 30 days ago are skipped ([Go-live alerts](#go-live-alerts), rule 6).
 
 ## Budget
@@ -90,7 +90,7 @@ A stopped video keeps its row, like an ended one, so a later ping or feed entry 
 
 ## Adapting to load
 
-The scheduler compares the units used so far today with how much of the quota day has passed. Usage is tracked with our own counter in the database: +1 per YouTube Data API call, whoever makes it (`videos.list` in `checkStreams` and the early batch, `channels.list` in `renewSubscriptions` and channel lookups), reset at midnight Pacific, because YouTube gives no quick live reading of quota used. Example: at 6 a.m. Pacific, a quarter of the day has passed, so about 2,500 units is on budget; 1,800 used is under budget, 3,000 is ahead.
+The scheduler compares the units used so far today with how much of the quota day has passed. Usage is tracked with our own counter in the database: +1 per YouTube Data API call, whoever makes it (`videos.list` in `checkStreams` and the early batch, `channels.list` in `syncSubscriptions` and channel lookups), reset at midnight Pacific, because YouTube gives no quick live reading of quota used. Example: at 6 a.m. Pacific, a quarter of the day has passed, so about 2,500 units is on budget; 1,800 used is under budget, 3,000 is ahead.
 
 - **Ahead of budget:** stretch low-priority intervals in this order: far-off upcoming (60 → 120 min), then live (5 → 10 → 15 min).
 - **Under budget:** tighten them again; live can drop to 2–3 min so ended streams leave "Live now" sooner.
