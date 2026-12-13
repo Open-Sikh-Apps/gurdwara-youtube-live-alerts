@@ -43,10 +43,11 @@ Checking videos one at a time (one `videos.list` call per video) would cost 1,00
 | Video state | Check every | Priority (1 = highest) |
 | --- | --- | --- |
 | Just discovered (WebSub or RSS) | Early batch \~15 s after the ping if under budget; otherwise the next minute run | 1 |
-| Upcoming, scheduled start has passed, not live yet | 1 min | 1 |
+| Upcoming, scheduled start passed less than 2 h ago, not live yet | 1 min | 1 |
 | Upcoming, starts within \~2 h | 1 min | 2 |
 | Live now | 5 min | 3 |
 | Upcoming, starts in 2–24 h | 10–15 min | 4 |
+| Upcoming, scheduled start passed 2–24 h ago, not live yet | 15 min | 4 |
 | Upcoming, starts in more than 24 h | 60 min | 5 |
 
 The go-live moment drives the notification, so priorities 1–2 come first. Detecting the end only takes the channel out of "Live now" and removes its Watch live button, so a few minutes' delay is acceptable.
@@ -100,9 +101,9 @@ The scheduler compares the units used so far today with how much of the quota da
 
 ## Edge cases
 
-- **Streams that never start:** if a stream is still not live several hours after its scheduled time, back off to every 15 min, then stop watching it after about 24 h (Stop Reason: never started). A stream the channel cancels without deleting it ends up here too.
+- **Streams that never start:** a stream still not live 2 h after its scheduled start is checked every 15 min instead of every minute, and 24 h after its scheduled start it is no longer watched (Stop Reason: never started). A stream the channel cancels without deleting it ends up here too.
 - **Duplicate pings:** WebSub can ping more than once for the same video; add a video only if its ID isn't already tracked.
-- **Peaks:** Gurdwara streams cluster around Nitnem and Rehras times, so plan for those peaks, not the daily average.
+- **Peaks:** Gurdwara streams cluster around the morning programme (Nitnem and Asa di Var, early morning) and the evening programme (Rehras Sahib, around sunset), in each Gurdwara's own time zone. In those hours many streams are about to start or live at once, so a peak minute can need more calls than the per-minute average. That is fine because [Adapting to load](#adapting-to-load) compares units used with time passed: quiet hours run under budget and leave room for the peaks. The [worst-case example](#worst-case-example) is a peak minute.
 - **Early starts:** a stream can go live hours before its scheduled time. The spare slots in step 3 recheck far-off upcoming streams for free, so at today's scale every upcoming stream is still checked about once a minute; the 60-minute interval only bites when the quota is tight.
 
 ## Worst-case example
