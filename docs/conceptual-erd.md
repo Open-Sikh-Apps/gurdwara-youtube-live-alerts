@@ -48,7 +48,7 @@ Push Topics is a multivalued derived attribute of CHANNEL: one topic per app lan
 | ADMIN ACTION DECIDES SUGGESTION | An Admin Action decides 0 or 1 Suggestion (approve or reject). A Suggestion is decided by 0 or 1 Admin Action (none while pending). Approving a new channel is one action that decides the suggestion and adds the channel. | FR-20, FR-38 |
 | CHANNEL HAS WEBSUB SUBSCRIPTION | A Channel has 0 or 1 WebSub Subscription. Each subscription belongs to exactly 1 Channel (identifying relationship). | FR-21 |
 | CHANNEL BROADCASTS STREAM | A Channel broadcasts 0 to N Streams, including several at once. Each Stream is broadcast by exactly 1 Channel. | FR-24 |
-| CHANNEL BELONGS TO GURDWARA | A Channel belongs to 0 or 1 Gurdwara (none for channels not tied to one place). A Gurdwara has 1 to N Channels. | FR-5, FR-35 |
+| CHANNEL BELONGS TO GURDWARA | A Channel belongs to 0 or 1 Gurdwara (none for channels not tied to one place). A Gurdwara has 1 to N Channels. | FR-5, FR-35, FR-37 |
 | GURDWARA IS IN PLACE | A Gurdwara is in exactly 1 Place (its town or city). A Place has 0 to N Gurdwaras. | FR-13, FR-28, FR-35 |
 | NOTIFICATION ANNOUNCES STREAM | A Notification announces 0 or 1 Stream (go-live alerts announce one; suggestion alerts none). A Stream is announced by 0 to N Notifications, one per language topic. | FR-12, FR-32 |
 
