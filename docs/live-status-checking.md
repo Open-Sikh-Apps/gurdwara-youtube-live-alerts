@@ -54,7 +54,7 @@ The go-live moment drives the notification, so priorities 1–2 come first. Dete
 **New videos from WebSub or RSS** never get a separate call each. Many Gurdwaras go live without scheduling, and then the ping arrives at about the moment the stream starts, so these get a faster path:
 
 1. The first ping queues one early batch for about 15 seconds later (a delayed job, since the regular check runs only once a minute). Pings in the meantime join that same batch.
-2. When it runs, the early batch checks every new ID at once, plus spare slots as in step 3 of [What each check run does](#what-each-check-run-does).
+2. When it runs, the early batch checks every new ID at once and fills the spare slots in its calls as in [What each check run does](#what-each-check-run-does).
 3. It runs only if today's quota is under budget (see Adapting to load). Otherwise the new IDs wait for the next minute run.
 4. Only one early batch is queued at a time, and IDs it checked are skipped by the next minute run.
 
@@ -64,8 +64,8 @@ For an unscheduled stream this cuts the alert delay from up to about a minute to
 
 `checkStreams` runs every minute, and an early batch (above) runs the same steps for newly found videos. Only step 1 differs.
 
-1. Pick the videos to check. The minute run takes every tracked video whose `nextCheckAt` is now or earlier, sorted by priority; an early batch takes the newly found IDs.
-2. Split them into `videos.list` calls of up to 50 IDs; the minute run stops at this minute's budget. Each call adds 1 to the quota counter (see [Adapting to load](#adapting-to-load)).
+1. Pick the videos to check. The minute run takes every tracked video whose `nextCheckAt` is now or earlier, sorted by priority. An early batch takes the newly found IDs, then those same due videos by priority, but only as many as fit in the calls its new IDs need.
+2. Split them into `videos.list` calls of up to 50 IDs. The minute run stops at this minute's budget; an early batch makes only the calls its new IDs need. Each call adds 1 to the quota counter (see [Adapting to load](#adapting-to-load)).
 3. Fill the empty slots in the last call with the upcoming videos checked longest ago, whatever their priority. A call costs 1 unit whether it holds 3 IDs or 50, so these checks are free.
 4. Update each video from the response:
    - No `liveStreamingDetails` → an ordinary upload: stop watching it (Stop Reason: not a live stream).
