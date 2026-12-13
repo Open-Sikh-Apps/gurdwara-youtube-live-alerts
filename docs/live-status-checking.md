@@ -94,7 +94,7 @@ A stopped video keeps its row, like an ended one, so a later ping or feed entry 
 
 The scheduler compares the units used so far today with how much of the quota day has passed. Usage is tracked with our own counter in the database: +1 per YouTube Data API call, whoever makes it (`videos.list` in `checkStreams` and the early batch, `channels.list` in `syncSubscriptions` and channel lookups), reset at midnight Pacific, because YouTube gives no quick live reading of quota used. Example: at 6 a.m. Pacific, a quarter of the day has passed, so about 2,500 units is on budget; 1,800 used is under budget, 3,000 is ahead.
 
-- **Ahead of budget:** stretch low-priority intervals in this order: far-off upcoming (60 → 120 min), then live (5 → 10 → 15 min).
+- **Ahead of budget:** stretch low-priority intervals in this order: far-off upcoming (60 → 120 min), then live (5 → 10 → 15 min). No early batches run: newly found videos wait for the next minute run, still within a minute.
 - **Under budget:** tighten them again; live can drop to 2–3 min so ended streams leave "Live now" sooner.
 - **Never stretched:** priorities 1–2, the go-live checks.
 
