@@ -31,12 +31,12 @@ WebSub and RSS find video IDs. Only `videos.list` gives the real status: `actual
 
 ## Budget
 
-- Default quota: 10,000 units/day, reset at midnight Pacific (1 a.m. Edmonton time).
+- Default quota: 10,000 units/day, reset at midnight Pacific (1 a.m. Edmonton time). Every YouTube Data API call we make costs 1 unit: `videos.list` for status checks and `channels.list` for channel details and lookups.
 - 10,000 ÷ 1,440 minutes ≈ 6.9 units/minute.
-- About 10–15% is kept in reserve for ping-triggered checks, retries, channel lookups and the channel-details refresh.
-- Working budget: about 6 calls/minute, or 300 video checks/minute.
+- About 10–15% is kept in reserve for ping-triggered checks (early `videos.list` batches), retries, channel lookups and the channel-details refresh (both `channels.list`).
+- Working budget for the minute checks: about 6 `videos.list` calls/minute of up to 50 IDs each, or 300 video checks/minute.
 
-Checking videos one at a time would cost 1,000 units/minute with 1,000 live videos (1.44 million/day), so every check is batched.
+Checking videos one at a time (one `videos.list` call per video) would cost 1,000 units/minute with 1,000 live videos (1.44 million/day), so every check is batched.
 
 ## Check intervals by state
 
