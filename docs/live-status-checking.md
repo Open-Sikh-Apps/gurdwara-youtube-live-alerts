@@ -6,6 +6,10 @@ Go-live alerts are checked every minute, and everything else is checked as often
 
 This page is the one place for how YouTube is watched and when a go-live alert is sent. The requirements (FR-21 to FR-27) and the [Conceptual ERD](conceptual-erd.md) point here rather than repeating these rules.
 
+![Live status checking: rssBackup, the WebSub callback and renewSubscriptions keep the tracked videos up to date; checkStreams checks them with videos.list, then sends a live update over Realtime Broadcast and go-live alerts through FCM](../diagrams/live-status-checking.drawio.svg)
+
+The editable source is [live-status-checking.drawio.svg](../diagrams/live-status-checking.drawio.svg); open it in draw.io to change it.
+
 ## What each YouTube source can tell us
 
 | Source | Quota cost | Tells us | Can't tell us |
