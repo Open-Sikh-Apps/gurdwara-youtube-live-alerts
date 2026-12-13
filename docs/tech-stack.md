@@ -9,7 +9,7 @@ This page lists the tools only. What the app does is in the [functional](functio
 | Part | Tool |
 | --- | --- |
 | Framework | React Native with Expo and TypeScript; React Native Web for the website; Expo Router for navigation and links |
-| Builds and store releases | EAS Build and EAS Submit |
+| Builds and store releases | EAS Build in local mode (`eas build --local`) on GitHub Actions runners (Linux for Android, macOS for iOS), run only from tags or by hand, with signing credentials managed by EAS; EAS Submit uploads the built files to the stores |
 | Over-the-air updates | Our own update server, using the open-source expo-updates library: a Supabase Edge Function serves the manifest and Cloudflare Pages serves the bundles; updates are code-signed |
 | Sign-in | Supabase Auth (supabase-js): anonymous, Google and Apple, with manual identity linking turned on so an anonymous account can be linked to Google or Apple; Cloudflare Turnstile against bots. On iOS, Apple uses expo-apple-authentication and Google uses @react-native-google-signin/google-signin (also on Android), both passing the ID token to Supabase. Apple has no native sign-in on Android, so Android and the website use Apple's browser sign-in (OAuth), whose secret key must be renewed every 6 months. An Edge Function merges an anonymous account into an existing one at sign-in (FR-1) |
 | Push | @react-native-firebase/messaging in the apps; Firebase JS SDK on the website |
@@ -45,7 +45,7 @@ Cloudflare Pages (free plan: unlimited bandwidth, 500 builds a month).
 ## Quality and operations
 
 - **Testing:** Supabase CLI local stack for the backend; Jest and React Native Testing Library for the app; Maestro for end-to-end flows in the native apps and Playwright for the website.
-- **CI and deploys:** GitHub Actions for lint, tests, database migrations, Edge Functions and the website.
+- **CI and deploys:** GitHub Actions for lint, tests, database migrations, Edge Functions, the website and the app builds.
 - **Monitoring:** Supabase logs for Edge Functions and scheduled jobs; Supabase usage and a Google Cloud budget alert from day one.
 
 ## Place list
@@ -69,6 +69,7 @@ Typing a place (FR-3) and naming the device's location (FR-2) both use our own l
 - **NativeWind for styling:** the same Tailwind classes, but slower than Uniwind on iOS and Android in both Uniwind's benchmark (about 2.4× when rendering 2,000 views) and Tamagui's; its Tailwind v4 version (v5) is still a preview.
 - **AniUI as the main component library:** a larger set of components (about 150), but it is built and tested for iOS and Android only. In our website test (Expo 58, Uniwind, Chrome) its components worked, but its tabs had no arrow-key support and couldn't be set from code, its switch took two Tab presses, and its dialog content has the "alert" role, so screen readers may read it as an alert. React Native Reusables passed the same checks.
 - **TV apps (Android TV, Apple TV):** not in the first release; possible later from the same codebase as separate builds with react-native-tvos and its Expo config plugin, without admin screens.
+- **EAS Build on Expo's servers:** the free plan allows 30 builds a month (at most 15 for iOS) in a low-priority queue, and stops until the next month once they are used; local builds on GitHub Actions have no such limit.
 - **EAS Update:** costs more; our own update server with expo-updates does the same job.
 - **Google Maps or Apple Maps for the admin's map pin:** Google's map needs an API key in the app and billing turned on, and neither covers the website; MapLibre with OpenFreeMap uses one free setup everywhere with no key. OpenFreeMap gives no uptime promise, so pasting coordinates stays available.
 - **LocationIQ, Geoapify, Mapbox, Google Places for place search:** all have request limits (LocationIQ 5,000 a day, Geoapify 3,000 a day, Google 10,000 a month) or results that can't be stored for free (Mapbox), and need an API key. Our own place list has none of these; it doesn't cover street addresses, which the app doesn't need.
