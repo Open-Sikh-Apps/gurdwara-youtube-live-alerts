@@ -27,7 +27,7 @@ This page lists the tools only. What the app does is in the [functional](functio
 | Part | Tool |
 | --- | --- |
 | Database | Supabase Postgres, with TypeScript types generated from the schema and row-level security for access rules |
-| Live status on screen | Supabase Realtime |
+| Live updates on screen | Supabase Realtime Broadcast (not Postgres Changes): a shared `live` topic and a private `user:<Account ID>` topic per account; see NFR-25 and [Live status checking](live-status-checking.md) |
 | Server code | Supabase Edge Functions (TypeScript on Deno), with plain `fetch` for YouTube, the WebSub hub and FCM, and fast-xml-parser for Atom/RSS |
 | Scheduled jobs | pg\_cron calling Edge Functions: `checkStreams` every minute, `rssBackup` every 10 minutes, `renewSubscriptions` hourly |
 | Secrets | Supabase secrets: YouTube API key, WebSub secret, Firebase service account |
@@ -61,6 +61,7 @@ Typing a place (FR-3) and naming the device's location (FR-2) both use our own l
 ## Options considered
 
 - **PWA only:** Push on iPhone needs the app added to the home screen first, which elderly users find hard; native apps need one system prompt.
+- **Realtime Postgres Changes:** each change is checked against every listener's access rules, which limits how many people can listen at once.
 - **Firestore:** free to start and very flexible realtime, but no joins or enforced schema, which the relational ER model needs.
 - **Firebase SQL Connect:** Its smallest Postgres server (0.6 GB memory) costs about $8 to $10 a month after a 3-month trial, and $25 doesn't reach the next size up (1.7 GB, about $26 on its own). Supabase starts free, and its $25 Pro plan includes 1 GB memory, 8 GB disk, 250 GB egress and daily backups.
 - **Firebase Hosting:** 10 GB a month of free data transfer, then $0.15 per GB; Cloudflare Pages has unlimited bandwidth on its free plan.

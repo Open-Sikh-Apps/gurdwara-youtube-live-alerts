@@ -82,5 +82,3 @@ The model allows this: a CHANNEL broadcasts 0 to N STREAMS, and Is Live is deriv
 ## Notes
 
 Notification permission is not stored on CLIENT. The phone's settings are the source of truth and can change without the app knowing. The app checks permission each time it opens and shows "Alerts are off on this phone" if bells are on but permission is off. The alert tone (FR-33) isn't stored either: it stays on each device.
-
-The LiveStatus version row is left out here. It only exists as the Supabase Realtime refresh signal, so it belongs in the logical model.
