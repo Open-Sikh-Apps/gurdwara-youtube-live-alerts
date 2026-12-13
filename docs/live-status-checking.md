@@ -72,8 +72,8 @@ For an unscheduled stream this cuts the alert delay from up to about a minute to
 
 `checkStreams` runs every minute, and an early batch (above) runs the same steps for newly found videos. Only steps 1 and 2 differ.
 
-1. Pick the videos to check. The minute run takes every tracked video whose `nextCheckAt` is now or earlier, sorted by priority. An early batch takes the newly found IDs, then those same due videos by priority, but only as many as fit in the calls its new IDs need.
-2. Split them into `videos.list` calls of up to 50 IDs. The minute run stops at this minute's budget; an early batch makes only the calls its new IDs need. Each call adds 1 to the quota counter (see [Adapting to load](#adapting-to-load)).
+1. Pick the videos to check. The minute run takes every tracked video whose `nextCheckAt` is now or earlier, sorted by priority. An early batch takes the newly found IDs, then those same due videos by priority, but only as many as fit in the calls its new IDs need. Either run also adds, for every channel with an upcoming stream in the run, that channel's streams marked live that aren't in it yet, so the go-live decision has their fresh status ([Go-live alerts](#go-live-alerts), rule 2).
+2. Split them into `videos.list` calls of up to 50 IDs. The minute run stops at this minute's budget; an early batch makes only the calls its new IDs need. The live streams added in step 1 go into empty slots first and need a call of their own only when every call is full. Each call adds 1 to the quota counter (see [Adapting to load](#adapting-to-load)).
 3. Fill the empty slots in the last call with the upcoming videos checked longest ago, whatever their priority. A call costs 1 unit whether it holds 3 IDs or 50, so these checks are free.
 4. Update each video from the response:
    - No `liveStreamingDetails` → an ordinary upload: stop watching it (Stop Reason: not a live stream).
@@ -88,7 +88,7 @@ A stopped video keeps its row, like an ended one, so a later ping or feed entry 
 ## Go-live alerts
 
 1. A go-live alert is sent when a **channel** goes from not live to live. That includes a channel that went offline and came back, which YouTube treats as a new video.
-2. A check run decides alerts only after all its calls have returned, so the channel's other live streams count as fresh if any call in the run checked them. Any of the channel's streams still marked live that the run didn't check are checked first, in the run's spare slots or one more call. That way a stream that already ended but isn't marked ended yet can't block the alert. The alert's stream title comes from the call that saw the stream go live.
+2. A check run decides alerts only after all its calls have returned. The channel's other streams marked live were checked in the same run (step 1 of [What each check run does](#what-each-check-run-does)), so a stream that already ended but isn't marked ended yet can't block the alert. The alert's stream title comes from the call that saw the stream go live.
 3. A second stream going live while another on the same channel is live sends no alert; followers already know the channel is live, and the app shows both streams.
 4. Each stream alerts at most once: its Notified At is set before the alert is sent, and cleared only if FCM clearly rejects the send (NFR-9).
 5. A video first seen after it has ended is stored as ended and never alerts. One first seen already live alerts only if it started in the last 30 minutes.
