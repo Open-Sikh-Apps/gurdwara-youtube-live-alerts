@@ -1,5 +1,7 @@
 # Use case diagram
 
+Dec 13, 2026
+
 ![Use case diagram: 7 actors, 30 use cases](../diagrams/use-case-diagram.drawio.svg)
 
 The four views (nearby, search, saved, all channels) are kinds of Browse channels, so Save channel and Turn on bell extend all four at once. Turning on a bell always saves the channel («include»); allowing notifications happens only the first time («extend»). Link channel to a Gurdwara (picking an existing Gurdwara or adding a new one, FR-35) is optional for channels that don't belong to one place. Edit Gurdwara details is its own admin use case, done from the Gurdwara list, and also extends Manage channels because a channel's Gurdwara can be edited from that channel (FR-36). Manage channels extends Review suggestions because approving a suggestion adds a channel or restores a removed one (FR-38). Pick a place from the list searches the app's own place list (FR-3), which a script rebuilds outside the app, so the list needs no use case or actor of its own. The editable source is [diagrams/use-case-diagram.drawio.svg](../diagrams/use-case-diagram.drawio.svg); open it in draw.io to change it.

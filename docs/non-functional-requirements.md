@@ -1,5 +1,7 @@
 # Non-functional requirements
 
+Dec 13, 2026
+
 ## Elderly-friendly UI
 
 Many users are elderly with little tech experience, so every screen is designed for them first: large, clear and simple.
