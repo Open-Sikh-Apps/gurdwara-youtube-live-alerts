@@ -26,8 +26,8 @@ WebSub and RSS find video IDs. Only `videos.list` gives the real status: `actual
 - **Lease:** YouTube's hub (`pubsubhubbub.appspot.com`) grants 5-day leases (432,000 seconds) and reports the lease it granted in its verification request. We ask for 5 days and store whatever lease the hub reports, so a change on YouTube's side doesn't break renewals.
 - **Renewal:** an hourly job renews every lease that ends within about 2 days. With 5-day leases, each channel renews about every 3 days, and because channels were added at different times, renewals are spread across the day. A failed renewal is retried the next hour, with about 2 days to spare.
 - **Channel details:** each hourly run also refreshes the YouTube title, @handle and logo URL of the channels it renewed, with one `channels.list` call per 50 channels (1 unit each, added to the quota counter like every other call; see [Adapting to load](#adapting-to-load)). Stored YouTube data is therefore never more than about 3 days old, well within the 30 days YouTube's developer policies allow before it must be refreshed or deleted.
-- **First read:** WebSub only reports future uploads, so a channel that is added or restored, or re-subscribed after its subscription lapsed or failed, also has its RSS feed read once straight away by `rssBackup`, for just that channel; those videos join the next `videos.list` batch.
-- **RSS backup:** every channel's feed is read every 10 minutes, with requests spread evenly across the window; a 404 is retried next run.
+- **First read:** WebSub only reports future uploads, so a channel that is added or restored, or re-subscribed after its subscription lapsed or failed, also has its RSS feed read once straight away by `rssBackup`, for just that channel; those videos join the next minute run.
+- **RSS backup:** every channel's feed is read every 10 minutes, with requests spread evenly across the window; a 404 is retried next run. Entries for unknown videos published more than 30 days ago are skipped ([Go-live alerts](#go-live-alerts), rule 6).
 
 ## Budget
 
@@ -84,7 +84,7 @@ A stopped video keeps its row, like an ended one, so a later ping or feed entry 
 3. A second stream going live while another on the same channel is live sends no alert; followers already know the channel is live, and the app shows both streams.
 4. Each stream alerts at most once: its Notified At is set before the alert is sent, and cleared only if FCM clearly rejects the send (NFR-9).
 5. A video first seen after it has ended is stored as ended and never alerts. One first seen already live alerts only if it started in the last 30 minutes.
-6. Ended and stopped streams are kept about 30 days, then deleted. Until then the row marks the video as already seen, because WebSub can ping late or twice and a channel's RSS feed keeps listing its last 15 videos for weeks.
+6. Ended and stopped streams are kept 30 days, then deleted. Until then the row marks the video as already seen, because WebSub can ping late or twice and a channel's RSS feed always lists its latest 15 videos, however old. A WebSub ping or RSS entry for a video with no row is ignored if it was published more than 30 days ago (the same 30 days), so a video whose row was deleted isn't checked again every month. A channel's first read is the exception: it checks every entry, because an upcoming stream scheduled long ago may be among them. If an old video is checked anyway, rule 5 keeps it from alerting.
 7. One alert is sent per language topic of the channel. Tapping it opens the stream that triggered it, by its video ID.
 8. The check run (minute run or early batch) that sees the change does the sending itself, in this order: first one live update for open apps covering every channel whose live state changed in that run (NFR-25), then the go-live alerts. Sending the live update first means screens usually show the channel as live before the alert arrives. A run in which nothing changed sends nothing.
 
