@@ -160,7 +160,7 @@ Every admin action (adding, editing, removing or restoring a channel; adding or 
 
 #### FR-21 - WebSub subscriptions (M)
 
-Subscribe a channel to WebSub when added or restored, unsubscribe when removed, and renew each subscription before its lease ends; each renewal also refreshes the channel's YouTube title, @handle and logo URL. WebSub only reports future uploads, so when a channel is added or restored, or re-subscribed after its subscription lapsed or failed, the server also reads its RSS feed once straight away. Lease length and renewal timing are set in [Live status checking](live-status-checking.md).
+Subscribe a channel to WebSub when added or restored, unsubscribe when removed, and renew each subscription before its lease ends; each subscribe and renewal also refreshes the channel's YouTube title, @handle and logo URL. WebSub only reports future uploads, so when a channel is added or restored, or re-subscribed after its subscription lapsed or failed, the server also reads its RSS feed once straight away. Lease length and renewal timing are set in [Live status checking](live-status-checking.md).
 
 #### FR-22 - WebSub pings (M)
 
@@ -168,11 +168,11 @@ Answer WebSub verification challenges and record video IDs from incoming pings.
 
 #### FR-23 - RSS feed backup checks (M)
 
-Check channel RSS feeds every 10 minutes as a backup, with requests spread evenly across the window; a 404 is treated as temporary and retried next run.
+Check channel RSS feeds regularly as a backup to WebSub. How often, retries, and which entries are skipped are set in [Live status checking](live-status-checking.md).
 
 #### FR-24 - Live status checks (M)
 
-Every minute, the scheduler checks tracked streams with batched `videos.list` calls and detects when a stream goes live and when it ends; scheduled streams are always tracked. Batching, intervals and priorities are set in [Live status checking](live-status-checking.md).
+Every minute, and soon after a new video is found, the scheduler checks tracked streams with batched `videos.list` calls and detects when a stream goes live and when it ends; scheduled streams are always tracked. Batching, intervals and priorities are set in [Live status checking](live-status-checking.md).
 
 #### FR-27 - Stop watching videos that are not live streams (M)
 
@@ -186,7 +186,7 @@ Keep each channel's live status in our own database so the app never calls YouTu
 
 #### FR-26 - Send go-live alerts (M)
 
-Send a go-live alert when a channel goes from not live to live, and never more than one per stream (NFR-9). The full rules, including several streams on one channel, restarts and videos first seen late, are in [Live status checking](live-status-checking.md). Ended streams are deleted about 30 days later.
+Send a go-live alert when a channel goes from not live to live, and never more than one per stream (NFR-9). The full rules, including several streams on one channel, restarts and videos first seen late, are in [Live status checking](live-status-checking.md), along with how long ended and stopped streams are kept.
 
 #### FR-32 - Push notification log (M)
 
