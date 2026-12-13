@@ -62,7 +62,7 @@ For an unscheduled stream this cuts the alert delay from up to about a minute to
 
 ## What each check run does
 
-`checkStreams` runs every minute, and an early batch (above) runs the same steps for newly found videos. Only step 1 differs.
+`checkStreams` runs every minute, and an early batch (above) runs the same steps for newly found videos. Only steps 1 and 2 differ.
 
 1. Pick the videos to check. The minute run takes every tracked video whose `nextCheckAt` is now or earlier, sorted by priority. An early batch takes the newly found IDs, then those same due videos by priority, but only as many as fit in the calls its new IDs need.
 2. Split them into `videos.list` calls of up to 50 IDs. The minute run stops at this minute's budget; an early batch makes only the calls its new IDs need. Each call adds 1 to the quota counter (see [Adapting to load](#adapting-to-load)).
