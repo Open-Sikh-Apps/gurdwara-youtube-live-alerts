@@ -22,7 +22,7 @@ Registered users can sign out, and every user, anonymous or registered, can dele
 
 ### Location
 
-#### FR-2 - Find Gurdwaras nearby (M)
+#### FR-2 - Save user GPS location (M)
 
 On first launch, the app's main action is to find Gurdwaras near the user. The app never asks for the device's location on its own; it asks only when the user chooses to find Gurdwaras near them. As for alerts (FR-10), the app first explains in plain words what is about to be asked and lets the user decline for now without seeing the system prompt, so an accidental refusal doesn't block it for good. The device's location becomes the user's search location, named after the nearest town in the app's place list (FR-3). If location was blocked earlier, the app explains how to allow it again, or lets the user type a place instead (FR-3).
 
