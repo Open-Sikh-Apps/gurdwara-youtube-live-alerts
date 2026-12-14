@@ -36,7 +36,7 @@ When a location is set, the user can change the search radius from a few preset 
 
 ### Finding channels
 
-#### FR-5 - Nearby channels (M)
+#### FR-5 - Home screen (M)
 
 When a location is set, the home screen shows every Gurdwara channel within the search radius, says clearly which place the list is for, and lets the user switch between the nearby list and every channel (FR-28). Live channels come first, nearest first, then the channels that are not live, nearest first. Channels not linked to a Gurdwara don't appear in the nearby list but do appear in the full list (FR-28) and in search (FR-13). In the full list and in search, a channel's distance is shown only when it is within 100 km (60 miles in countries that use miles).
 
