@@ -76,7 +76,7 @@ The user can save any channel in the community channel list as a favorite and tu
 
 Nothing is saved or set to notify by default; the user picks which Gurdwaras they want alerts for. Each device asks for notification permission, and registers for alerts, only while it needs them, as follows.
 
-**When:** each time the app starts or comes back to the foreground, after signing in, when the user turns alerts on or off for a channel (FR-9) or sends a suggestion (FR-14), and when they sign out or delete their account (FR-34).
+**When:** each time the app starts or comes back to the foreground (including when it is opened from one of its alerts), after signing in, when the user turns alerts on or off for a channel (FR-9) or sends a suggestion (FR-14), and when they sign out or delete their account (FR-34).
 
 **Check:** whether this device needs alerts. It does if the account has alerts on for at least one channel, has a pending suggestion (FR-14, FR-15), or is an admin (FR-31).
 
