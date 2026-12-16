@@ -2,7 +2,7 @@
 
 Dec 13, 2026
 
-The data model has nine strong entities, one weak entity and one specialization. A channel can belong to a Gurdwara, and a Gurdwara is in a place from the app's place list. Users save channels through a many-to-many relationship that has its own attributes. Streams and the WebSub subscription belong to a channel, and an approved suggestion results in a channel. Every admin change is recorded as an ADMIN_ACTION (the audit log), and every push notification sent is recorded as a NOTIFICATION, linked to what it was about. ACCOUNT holds what every account has and is specialized into USER and ADMIN: each account is a User, an Admin or both (total, overlapping).
+The data model has 12 entities: nine strong entities (ACCOUNT among them), one weak entity (WEBSUB_SUBSCRIPTION), and two subclasses of ACCOUNT (USER and ADMIN) in one specialization. A channel can belong to a Gurdwara, and a Gurdwara is in a place from the app's place list. Users save channels through a many-to-many relationship that has its own attributes. Streams and the WebSub subscription belong to a channel, and an approved suggestion results in a channel. Every admin change is recorded as an ADMIN_ACTION (the audit log), and every push notification sent is recorded as a NOTIFICATION, linked to what it was about. ACCOUNT holds what every account has and is specialized into USER and ADMIN: each account is a User, an Admin or both (total, overlapping).
 
 ## Diagram
 
