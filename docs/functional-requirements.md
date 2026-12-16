@@ -18,7 +18,7 @@ User starts using the app with no account setup; the device is registered anonym
 
 #### FR-34 - Sign out and delete an account (M)
 
-Registered users can sign out, and every user, anonymous or registered, can delete their account. Deleting asks for one clear confirmation, then removes the account and everything linked to it (saved channels, bells, settings, devices and suggestions), stops its devices' alerts and starts the app fresh. Channels already added from the user's suggestions stay. Signing out first takes this device off the account: it stops getting the account's alerts, including admin alerts (FR-31), while the account's other devices keep theirs. The account stays intact and the device starts as a new anonymous user. Signing out needs an internet connection; without one, the app says so and stays signed in. An account with admin rights can't be deleted in the app; the owner removes its admin rights first.
+Registered users can sign out, and every user, anonymous or registered, can delete their account. Deleting asks for one clear confirmation, then removes the account and everything linked to it (saved channels, bells, settings, devices and suggestions), stops its devices' alerts and starts the app fresh. Channels already added from the user's suggestions stay. Signing out first takes this device off the account: it is unregistered (FR-10) and stops getting the account's alerts, including admin alerts (FR-31), while the account's other devices keep theirs. The account stays intact and the device starts as a new anonymous user. Signing out needs an internet connection; without one, the app says so and stays signed in. An account with admin rights can't be deleted in the app; the owner removes its admin rights first.
 
 ### Location
 
@@ -76,7 +76,7 @@ The user can save any channel in the community channel list as a favorite and tu
 
 Nothing is saved or set to notify by default; the user picks which Gurdwaras they want alerts for. Each device asks for notification permission, and registers for alerts, only while it needs them, as follows.
 
-**When:** each time the app starts or comes back to the foreground, after signing in, and when the user turns alerts on or off for a channel (FR-9) or sends a suggestion (FR-14).
+**When:** each time the app starts or comes back to the foreground, after signing in, when the user turns alerts on or off for a channel (FR-9) or sends a suggestion (FR-14), and when they sign out or delete their account (FR-34).
 
 **Check:** whether this device needs alerts. It does if the account has alerts on for at least one channel, has a pending suggestion (FR-14, FR-15), or is an admin (FR-31).
 
@@ -87,6 +87,10 @@ Nothing is saved or set to notify by default; the user picks which Gurdwaras the
 - **Permission off:** the app shows "Alerts are off on this phone" with a button that opens this app's notification settings (on the website, short steps for the browser instead, since a web page can't open them), and the device is unregistered.
 
 **On a device that no longer needs alerts:** the app asks nothing, and unregisters the device if it is registered.
+
+**On signing out or deleting the account:** the device is always unregistered first, whatever else the account needs.
+
+**Unregistering** a device takes its push ID off all of its topics and off the server, and the app forgets the push ID it last sent, so that registering again later is always sent to the server (see CLIENT in the [Conceptual ERD](conceptual-erd.md)).
 
 In a phone's or tablet's web browser the app never asks for notification permission; FR-18 says what happens there instead.
 
