@@ -88,7 +88,9 @@ Nothing is saved or set to notify by default; the user picks which Gurdwaras the
 
 **On a device that no longer needs alerts:** the app asks nothing, and unregisters the device if it is registered.
 
-**On signing out or deleting the account:** on signing out, this device is always unregistered first, even if the account still has alerts on, a pending suggestion or admin rights, since this device is leaving the account. After signing out it starts as a new anonymous user, which needs no alerts until the user turns some on. Deleting the account unregisters all of its devices (FR-34).
+**On signing out:** this device is always unregistered first, even if the account still has alerts on, a pending suggestion or admin rights, since this device is leaving the account. It then starts as a new anonymous user, which needs no alerts until the user turns some on.
+
+**On deleting the account:** all of the account's devices are unregistered (FR-34). This device then starts as a new anonymous user, which needs no alerts until the user turns some on, and the account's other devices do the same the next time they open.
 
 **Unregistering** a device takes its push ID off all of its topics and off the server, and the app forgets the push ID it last sent, so that registering again later is always sent to the server (see CLIENT in the [Conceptual ERD](conceptual-erd.md)).
 
