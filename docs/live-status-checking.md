@@ -1,6 +1,6 @@
 # Live status checking strategy
 
-Dec 16, 2026
+Dec 17, 2026
 
 Go-live alerts are checked every minute, and everything else is checked as often as the daily quota allows. The scheduler spends about 6 batched `videos.list` calls per minute and slows down low-priority checks first when demand is high.
 
@@ -99,7 +99,7 @@ A stopped video keeps its row, like an ended one, so a later ping or feed entry 
 
 ## Adapting to load
 
-The scheduler compares the units used so far today with how much of the quota day has passed. Usage is tracked with our own counter in the database: +1 per YouTube Data API call, whoever makes it (`videos.list` in `checkStreams` and the early batch, `channels.list` in `syncSubscriptions` and channel lookups), reset at midnight Pacific, because YouTube gives no quick live reading of quota used. Example: at 6 a.m. Pacific, a quarter of the day has passed, so about 2,500 units is on budget; 1,800 used is under budget, 3,000 is ahead.
+The scheduler compares the units used so far today with how much of the quota day has passed. Usage is tracked with our own counter in the database ([Physical data model](physical-data-model.md#a-table-outside-the-logical-model)): +1 per YouTube Data API call, whoever makes it (`videos.list` in `checkStreams` and the early batch, `channels.list` in `syncSubscriptions` and channel lookups), reset at midnight Pacific, because YouTube gives no quick live reading of quota used. Example: at 6 a.m. Pacific, a quarter of the day has passed, so about 2,500 units is on budget; 1,800 used is under budget, 3,000 is ahead.
 
 - **Ahead of budget:** stretch lower-priority intervals, lowest priority first: far-off upcoming (priority 5, 60 → 120 min), then priority 4 (15 → 30 min), then live (priority 3, 5 → 10 → 15 min). No early batches run: newly found videos wait for the next minute run, still within a minute.
 - **Under budget:** tighten them again; live can drop to 2–3 min so ended streams leave "Live now" sooner.

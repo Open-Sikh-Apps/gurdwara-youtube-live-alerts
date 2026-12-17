@@ -1,0 +1,184 @@
+-- The 16 tables of docs/logical-data-model.md, and the YouTube quota counter.
+-- USER is a reserved word in Postgres, so its table is app_user.
+
+create table public.account (
+  account_id uuid primary key references auth.users (id) on delete cascade,
+  language public.app_language not null default 'en'
+);
+
+create table public.place (
+  place_id int primary key, -- GeoNames ID
+  latitude numeric(9, 6) not null check (latitude between -90 and 90),
+  longitude numeric(9, 6) not null check (longitude between -180 and 180),
+  population int not null check (population >= 0)
+);
+
+create table public.place_details (
+  place_id int not null references public.place on delete cascade,
+  language public.app_language not null,
+  place_name text not null,
+  region text,
+  country text not null,
+  primary key (place_id, language)
+);
+
+create table public.app_user (
+  account_id uuid primary key references public.account on delete cascade,
+  gps_latitude numeric(5, 3) check (gps_latitude between -90 and 90),
+  gps_longitude numeric(6, 3) check (gps_longitude between -180 and 180),
+  search_radius smallint not null default 25 check (search_radius in (10, 25, 50)), -- km
+  place_id int references public.place,
+  constraint app_user_gps_set_together
+    check ((gps_latitude is null) = (gps_longitude is null)),
+  constraint app_user_gps_or_place
+    check (gps_latitude is null or place_id is null)
+);
+
+-- No "on delete" here on purpose: an account with admin rights can't be deleted (FR-34).
+create table public.admin (
+  account_id uuid primary key references public.account
+);
+
+create table public.client (
+  client_id uuid primary key, -- made by the app
+  push_id text unique check (push_id <> ''),
+  registered_at timestamptz,
+  platform public.client_platform not null,
+  account_id uuid not null references public.account on delete cascade,
+  constraint client_registered_with_push_id
+    check ((push_id is null) = (registered_at is null))
+);
+
+create table public.gurdwara (
+  gurdwara_id int generated always as identity primary key,
+  latitude numeric(9, 6) not null check (latitude between -90 and 90),
+  longitude numeric(9, 6) not null check (longitude between -180 and 180),
+  place_id int not null references public.place
+);
+
+create table public.gurdwara_details (
+  gurdwara_id int not null references public.gurdwara on delete cascade,
+  language public.app_language not null,
+  gurdwara_name varchar(150) not null check (gurdwara_name <> ''),
+  street_address varchar(200) not null check (street_address <> ''),
+  primary key (gurdwara_id, language)
+);
+
+create table public.channel (
+  channel_id text primary key check (channel_id like 'UC%'),
+  youtube_title text not null,
+  youtube_handle varchar(30) not null unique
+    check (youtube_handle = lower(youtube_handle) and youtube_handle not like '@%' and youtube_handle <> ''),
+  logo_url text not null check (logo_url like 'https://%'),
+  status public.channel_status not null default 'active',
+  gurdwara_id int references public.gurdwara
+);
+
+create table public.channel_display_name (
+  channel_id text not null references public.channel,
+  language public.app_language not null,
+  name varchar(100) not null check (name <> ''),
+  primary key (channel_id, language)
+);
+
+-- Server only.
+create table public.websub_subscription (
+  channel_id text primary key references public.channel,
+  lease_expiry timestamptz,
+  status public.websub_status not null default 'pending',
+  constraint websub_active_has_lease
+    check (status <> 'active' or lease_expiry is not null)
+);
+
+create table public.saved_channel (
+  account_id uuid not null references public.app_user on delete cascade,
+  channel_id text not null references public.channel,
+  notify boolean not null default false,
+  saved_at timestamptz not null default now(),
+  primary key (account_id, channel_id)
+);
+
+create table public.stream (
+  video_id char(11) primary key check (video_id ~ '^[A-Za-z0-9_-]{11}$'),
+  title text not null,
+  stop_reason public.stream_stop_reason,
+  notified_at timestamptz,
+  scheduled_start timestamptz,
+  actual_start timestamptz,
+  actual_end timestamptz,
+  priority smallint not null default 1 check (priority between 1 and 5),
+  next_check_at timestamptz default now(),
+  last_checked_at timestamptz,
+  channel_id text not null references public.channel,
+  constraint stream_end_after_start
+    check (actual_end is null or (actual_start is not null and actual_end >= actual_start)),
+  -- A stream still being watched always has a next check, so none is forgotten (NFR-8).
+  constraint stream_next_check_while_watched
+    check ((next_check_at is not null) = (stop_reason is null and actual_end is null)),
+  -- The daily cleanup counts its 30 days from the last check.
+  constraint stream_finished_was_checked
+    check (next_check_at is not null or last_checked_at is not null)
+);
+
+create table public.admin_action (
+  action_id bigint generated always as identity primary key,
+  action_type public.admin_action_type not null,
+  performed_at timestamptz not null default now(),
+  details text not null,
+  admin_id uuid references public.admin on delete set null,
+  channel_id text references public.channel,
+  gurdwara_id int references public.gurdwara on delete set null,
+  constraint admin_action_channel_linked check (
+    action_type not in ('add_channel', 'edit_channel', 'remove_channel', 'restore_channel')
+    or channel_id is not null
+  )
+);
+
+create table public.suggestion (
+  suggestion_id bigint generated always as identity primary key,
+  channel_key text not null check (channel_key <> '' and channel_key not like '@%'),
+  gurdwara_location_name varchar(150),
+  gurdwara_location_address varchar(200),
+  note varchar(300),
+  submitted_at timestamptz not null default now(),
+  review_status public.review_status not null default 'pending',
+  account_id uuid not null references public.app_user on delete cascade,
+  channel_id text references public.channel,
+  action_id bigint references public.admin_action,
+  constraint suggestion_links_match_status check (
+    case review_status
+      when 'pending' then channel_id is null and action_id is null
+      when 'approved' then channel_id is not null and action_id is not null
+      when 'rejected' then action_id is not null
+      when 'duplicate' then channel_id is not null
+    end
+  )
+);
+
+create table public.notification (
+  notification_id bigint generated always as identity primary key,
+  type public.notification_type not null,
+  topic varchar(100),
+  sent_at timestamptz not null default now(),
+  result public.notification_result not null,
+  account_id uuid references public.account on delete set null,
+  video_id char(11) references public.stream on delete set null,
+  suggestion_id bigint references public.suggestion on delete set null,
+  channel_id text references public.channel,
+  -- A link that belongs to a type may be empty, because it is emptied when its row is deleted.
+  constraint notification_stores_what_its_type_records check (
+    case type
+      when 'go_live' then topic is not null and num_nonnulls(account_id, suggestion_id, channel_id) = 0
+      when 'new_suggestion' then topic is not null and num_nonnulls(account_id, video_id, channel_id) = 0
+      when 'suggestion_approved' then num_nonnulls(topic, account_id, video_id, channel_id) = 0
+      when 'channel_restored' then channel_id is not null and num_nonnulls(topic, video_id, suggestion_id) = 0
+    end
+  )
+);
+
+-- Server only. YouTube Data API units used per quota day, which starts at midnight
+-- Pacific (docs/live-status-checking.md, "Adapting to load").
+create table public.youtube_quota_usage (
+  quota_date date primary key,
+  units_used int not null default 0 check (units_used >= 0)
+);

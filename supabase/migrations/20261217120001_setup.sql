@@ -1,0 +1,40 @@
+-- Extensions, the private schema and the fixed-value types.
+
+create schema if not exists extensions;
+create extension if not exists postgis with schema extensions;
+create extension if not exists pg_trgm with schema extensions;
+create extension if not exists pg_cron with schema pg_catalog;
+
+-- Helper and trigger functions live here. The Data API doesn't expose this schema.
+create schema private;
+
+create type public.app_language as enum ('en', 'pa');
+create type public.client_platform as enum ('ios', 'android', 'web');
+create type public.location_source as enum ('gps', 'place');
+create type public.channel_status as enum ('active', 'removed');
+create type public.websub_status as enum ('pending', 'active', 'unsubscribing', 'failed');
+create type public.stream_stop_reason as enum ('not_live', 'unavailable', 'never_started');
+create type public.stream_state as enum ('upcoming', 'live', 'ended', 'stopped');
+create type public.review_status as enum ('pending', 'approved', 'rejected', 'duplicate');
+create type public.admin_action_type as enum (
+  'add_channel', 'edit_channel', 'remove_channel', 'restore_channel',
+  'add_gurdwara_record', 'edit_gurdwara_record', 'delete_gurdwara_record',
+  'approve_suggestion', 'reject_suggestion'
+);
+create type public.notification_type as enum (
+  'go_live', 'suggestion_approved', 'channel_restored', 'new_suggestion'
+);
+create type public.notification_result as enum ('sent', 'failed');
+
+-- The map point PostGIS needs, worked out from a latitude and longitude. The place
+-- and Gurdwara location indexes are built on this function, so every distance query
+-- must use it too. It has no "set search_path", which would stop Postgres from
+-- inlining it; every name in it is schema-qualified instead.
+create function private.map_point(latitude numeric, longitude numeric)
+returns extensions.geography
+language sql immutable parallel safe
+as $$
+  select extensions.st_setsrid(
+    extensions.st_makepoint(longitude::double precision, latitude::double precision), 4326
+  )::extensions.geography
+$$;

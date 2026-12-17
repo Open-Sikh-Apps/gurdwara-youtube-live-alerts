@@ -292,6 +292,7 @@ Domains above cover each attribute's own values. These rules involve more than o
 | A place that a Gurdwara record is in or a user chose is never deleted, so every Place_ID# keeps its PLACE. How the yearly rebuild keeps them is in [Tech stack: Place list](tech-stack.md#place-list) | PLACE, GURDWARA, USER | Tech stack |
 | A WebSub subscription exists while its channel is active, and after removal until the hub confirms the unsubscribe (Status `unsubscribing`). When subscribing and unsubscribing happen is in [Live status checking](live-status-checking.md#websub-subscriptions-and-channel-details) | WEBSUB_SUBSCRIPTION, CHANNEL | FR-21 |
 | A bell exists only on a saved channel: Notify is a column of SAVED_CHANNEL, so unsaving removes the bell with the row. The rule as users see it is in FR-9 | SAVED_CHANNEL | FR-9 |
+| An account has at most one pending suggestion for a channel (the same Channel_Key). What a merge does when both accounts have one is in FR-1 | SUGGESTION | FR-14, FR-1 |
 | NFR-27's limits on saved channels and suggestions are checked in the database, on SAVED_CHANNEL and SUGGESTION rows; the numbers, which suggestions count and the limit after an account merge are in NFR-27 | SAVED_CHANNEL, SUGGESTION | NFR-27 |
 | An approved or duplicate suggestion has a Channel_ID#; an approved or rejected one has an Action_ID#; a pending one has neither | SUGGESTION | [Conceptual ERD](conceptual-erd.md): SUGGESTION, DECIDES |
 | State is derived, not stored: the rule is in the [Conceptual ERD](conceptual-erd.md#decisions) ("Is Stream State stored?") | STREAM | Conceptual ERD |
@@ -301,17 +302,6 @@ Domains above cover each attribute's own values. These rules involve more than o
 | GPS_Latitude and GPS_Longitude are set together, and a user has a GPS point or a Place_ID#, never both. How each replaces the other is in FR-2 and FR-3 | USER | FR-2, FR-3 |
 | An account merge keeps one location as a whole, a GPS point or a chosen place, never a mix of the two accounts'. Which account's location wins is in FR-1 | USER | FR-1 |
 
-## Notes for the physical model
+## Physical model
 
-- `USER` is a reserved word in PostgreSQL, so the physical table needs another name (for example `app_user`) or quoting.
-- **User location view:** a view over USER and PLACE gives each user's
-  - Location_Source: `gps` when GPS_Latitude is set, `place` when Place_ID# is set;
-  - distance origin: the GPS point, or else the chosen PLACE's Latitude and Longitude;
-  - town name: the chosen PLACE, or else the PLACE nearest the GPS point, found with the PostGIS index from [Tech stack: Place list](tech-stack.md#place-list).
-
-  The apps read these from the view and never work them out themselves.
-- Derived values (Is_Live, State, Next_Scheduled_Start) become SQL views or query expressions, backed by indexes on STREAM such as a partial index for live streams and one on Next_Check_At for the every-minute check.
-- The `pg_trgm` and PostGIS indexes for place and channel search are in [Tech stack: Place list](tech-stack.md#place-list).
-- Live updates on screen (NFR-25) need no table: they use Supabase Realtime Broadcast, with topics, access policies and triggers as planned in [Implementation notes: Live updates on screen](implementation-notes.md#live-updates-on-screen).
-- A trigger on ADMIN calls an Edge Function through pg_net to subscribe or unsubscribe that account's push IDs from the `admins` topic; this and the other topic changes are in [Implementation notes: Topic subscriptions](implementation-notes.md#topic-subscriptions).
-- The daily `cleanup` job deletes old streams and notifications and clears stale push IDs ([Tech stack](tech-stack.md#backend-supabase)).
+How these tables are built in Postgres (names, types, views for the derived values, indexes, access rules and the daily cleanup) is in the [Physical data model](physical-data-model.md). Live updates on screen (NFR-25) need no table; they are in [Implementation notes: Live updates on screen](implementation-notes.md#live-updates-on-screen).

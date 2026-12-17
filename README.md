@@ -20,6 +20,7 @@ This repository currently holds the analysis and design. Code shall come later. 
 | [Conceptual ERD](docs/conceptual-erd.md) | Entities, relationships and design decisions (Chen notation) |
 | [Logical data model](docs/logical-data-model.md) | The ERD mapped to 16 tables: relational schema with domains, a diagram of the tables with sample rows, integrity rules |
 | [Normalization](docs/normalization.md) | Every table checked up to 3NF, with a worked example |
+| [Physical data model](docs/physical-data-model.md) | How the tables are built in Supabase Postgres: types, views, access rules; the schema is in [supabase](supabase/README.md) |
 | [Wireframes](https://claude.ai/artifact/SdHcbwAWUsSitDkjbDxesX) | The screens of the apps and website in English and Punjabi, with notes beside each set (design canvas, view only) |
 
 ## Diagrams
@@ -45,5 +46,5 @@ Place names come from [GeoNames](https://www.geonames.org/) (CC BY 4.0) and © [
 
 ## Status
 
-Done: requirements, tech stack, use case diagram, live status checking, the conceptual ERD and low-fidelity wireframes, with a manual review of them all; the logical data model, normalized to 3NF.
+Done: requirements, tech stack, use case diagram, live status checking, the conceptual ERD and low-fidelity wireframes, with a manual review of them all; the logical data model, normalized to 3NF; the database schema, with tests.
 Next: the physical database, high-fidelity screens, and implementation.

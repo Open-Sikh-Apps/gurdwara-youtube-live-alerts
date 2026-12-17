@@ -28,10 +28,10 @@ This page lists the tools only. What the app does is in the [functional](functio
 
 | Part | Tool |
 | --- | --- |
-| Database | Supabase Postgres, with TypeScript types generated from the schema and row-level security for access rules |
+| Database | Supabase Postgres, with TypeScript types generated from the schema and row-level security for access rules; the schema is described in the [Physical data model](physical-data-model.md) |
 | Live updates on screen | Supabase Realtime Broadcast (not Postgres Changes); for NFR-25. The topics, access policies and triggers are in [Implementation notes: Live updates on screen](implementation-notes.md#live-updates-on-screen), and when `checkStreams` sends its update is in [Live status checking](live-status-checking.md#go-live-alerts) |
 | Server code | Supabase Edge Functions (TypeScript on Deno), with plain `fetch` for YouTube, the WebSub hub and FCM, and fast-xml-parser for Atom/RSS |
-| Scheduled jobs | pg\_cron calling Edge Functions: `checkStreams` every minute, `rssBackup` every 10 minutes, `syncSubscriptions` hourly (and right away for one channel after an admin change); and a daily `cleanup` (pg\_cron running SQL) that deletes ended and stopped streams after about 30 days and notification log entries after about 7 days, and clears push IDs not registered again for about 3 months, taking them off their topics ([Conceptual ERD](conceptual-erd.md)) |
+| Scheduled jobs | pg\_cron calling Edge Functions: `checkStreams` every minute, `rssBackup` every 10 minutes, `syncSubscriptions` hourly (and right away for one channel after an admin change); and a daily `cleanup`: pg\_cron running SQL deletes ended and stopped streams after about 30 days and notification log entries after about 7 days, and an Edge Function clears push IDs not registered again for about 3 months, since taking them off their topics needs a call to FCM ([Conceptual ERD](conceptual-erd.md)) |
 | Database triggers | Postgres triggers calling Edge Functions through pg\_net (Supabase database webhooks), for example subscribing or unsubscribing an account's push IDs on the `admins` topic when an ADMIN row is added or deleted ([Implementation notes](implementation-notes.md#topic-subscriptions)) |
 | Secrets | Supabase secrets: YouTube API key, WebSub secret, Firebase service account |
 | Plan | Free plan to start (500 MB database, 5 GB egress a month, no automatic backups); Pro at $25 a month once the app outgrows it |
