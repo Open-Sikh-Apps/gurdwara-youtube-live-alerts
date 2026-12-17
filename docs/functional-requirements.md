@@ -1,6 +1,6 @@
 # Functional requirements
 
-Dec 16, 2026
+Dec 17, 2026
 
 **Actors:** User · Admin (curates Gurdwara channels and their locations) · YouTube (WebSub hub, RSS, Data API) · Firebase Cloud Messaging.
 
@@ -14,17 +14,21 @@ Each rule is written down in one place. Requirements here say what the app does;
 
 #### FR-1 - Use the app without an account, sign in optionally (M)
 
-User starts using the app with no account setup; the device is registered anonymously. Optionally, the user can sign in with Google or Apple to keep their saved channels and settings across devices; everything set up while anonymous carries over to the account. If that Google or Apple sign-in already belongs to an account (for example, from another phone), the app signs in to that account and merges this device's anonymous data into it: both lists of saved channels are kept, and a channel saved in both has its bell on if it was on in either; the account's settings (language, location and distance) win, with the location taken as a whole (a device position or a chosen town, never a mix of the account's and the device's); suggestions move to the account and still count towards the daily limit (FR-14); and if the merged list would pass 200 channels (FR-9), the account's own channels are kept first and the user is told how many couldn't be added. This device moves to the account, so it isn't deleted along with the anonymous account, and every device of the account then gets alerts for every channel whose bell is on after the merge, in the account's language. The anonymous account is then deleted. After signing in, the app checks whether this device needs alerts (FR-10). The alert tone stays on each device (FR-33).
+User starts using the app with no account setup; the device is registered anonymously. Optionally, the user can sign in with Google or Apple to keep their saved channels and settings across devices; everything set up while anonymous carries over to the account. If that Google or Apple sign-in already belongs to an account (for example, from another phone), the app signs in to that account and merges this device's anonymous data into it: both lists of saved channels are kept, and a channel saved in both has its bell on if it was on in either; the account's settings (language, location and distance) win, with the location taken as a whole (a device position or a chosen town, never a mix of the account's and the device's); suggestions move to the account and still count towards the daily limit (FR-14), except that when both accounts have a pending suggestion for the same channel, the account's own is kept and the device's is deleted; and if the merged list would pass 200 channels (FR-9), the account's own channels are kept first and the user is told how many couldn't be added. This device moves to the account, so it isn't deleted along with the anonymous account, and every device of the account then gets alerts for every channel whose bell is on after the merge, in the account's language. The anonymous account is then deleted. After signing in, the app checks whether this device needs alerts (FR-10). The alert tone stays on each device (FR-33).
 
 #### FR-34 - Sign out and delete an account (M)
 
-Registered users can sign out, and every user, anonymous or registered, can delete their account. Deleting asks for one clear confirmation, then removes the account and everything linked to it (saved channels, bells, settings, devices and suggestions), stops its devices' alerts and starts the app fresh. Channels already added from the user's suggestions stay. Signing out first takes this device off the account: it is unregistered (FR-10) and stops getting the account's alerts, including admin alerts (FR-31), while the account's other devices keep theirs. The account stays intact and the device starts as a new anonymous user. Signing out needs an internet connection; without one, the app says so and stays signed in. An account with admin rights can't be deleted in the app; the owner removes its admin rights first.
+Registered users can sign out, and every user, anonymous or registered, can delete their account. Both need an internet connection; without one, the app says so and nothing changes. Either way, a device taken off the account starts fresh as a new anonymous user, with nothing saved and no alerts, as on first launch (FR-2).
+
+**Signing out** takes only this device off the account: it is unregistered (FR-10), so it stops getting the account's alerts, including admin alerts (FR-31). The account and its other devices are not affected.
+
+**Deleting** asks for one clear confirmation, then removes the account and everything linked to it (saved channels, bells, settings, devices and suggestions) and takes every device off it, each unregistered first (FR-10): this device at once, and the account's other devices as soon as they are open. Channels already added from the user's suggestions stay. An account with admin rights can't be deleted in the app; the owner removes its admin rights first.
 
 ### Location
 
 #### FR-2 - Save user GPS location (M)
 
-On first launch, the app's main action is to find Gurdwaras near the user. The app never asks for the device's location on its own; it asks only when the user chooses to find Gurdwaras near them. As for alerts (FR-10), the app first explains in plain words what is about to be asked and lets the user decline for now without seeing the system prompt, so an accidental refusal doesn't block it for good. The device's position, rounded to about 100 m (NFR-31), becomes the user's location, replacing any town chosen earlier (FR-3). Distances are measured from that position, and the list is named after the nearest town in the app's place list. If location was blocked earlier, the app explains how to allow it again, or lets the user type a place instead (FR-3).
+On first launch, and when a device starts fresh after signing out or deleting the account (FR-34), the app's main action is to find Gurdwaras near the user. The app never asks for the device's location on its own; it asks only when the user chooses to find Gurdwaras near them. As for alerts (FR-10), the app first explains in plain words what is about to be asked and lets the user decline for now without seeing the system prompt, so an accidental refusal doesn't block it for good. The device's position, rounded to about 100 m (NFR-31), becomes the user's location, replacing any town chosen earlier (FR-3). Distances are measured from that position, and the list is named after the nearest town in the app's place list. If location was blocked earlier, the app explains how to allow it again, or lets the user type a place instead (FR-3).
 
 #### FR-3 - Choose a place by name (M)
 
@@ -38,15 +42,15 @@ When a location is set, the user can change the search radius from a few preset 
 
 #### FR-5 - Home screen (M)
 
-When a location is set, the home screen shows every Gurdwara channel within the search radius, says clearly which place the list is for and whether it is around the user's own position (FR-2) or around a chosen town (FR-3), and lets the user switch between the nearby list and every channel (FR-28). Live channels come first, nearest first, then the channels that are not live, nearest first. Channels not linked to a Gurdwara don't appear in the nearby list but do appear in the full list (FR-28) and in search (FR-13). In the full list and in search, a channel's distance is shown only when it is within 100 km (60 miles in countries that use miles).
+When a location is set, the home screen shows every Gurdwara channel within the search radius, says clearly which place the list is for and whether it is around the user's own position (FR-2) or around a chosen town (FR-3), and lets the user switch between the nearby list and every channel (FR-28). Live channels come first, nearest first, then the channels that are not live, nearest first. Channels not linked to a Gurdwara don't appear in the nearby list but do appear in the full list (FR-28) and in search (FR-13). Channels the admin has removed don't appear in any of them (FR-37). In the full list and in search, a channel's distance is shown only when it is within 100 km (60 miles in countries that use miles).
 
 #### FR-28 - All channels (M)
 
-When no location is set (the user hasn't shared their location or typed a place) and nothing is being searched, the home screen shows every channel in the community list, so it is never empty and the user can browse without knowing what to search for. Live channels come first; the rest are grouped by country and city and sorted by name, with channels not linked to a Gurdwara in their own group at the end. The list loads about 20 to 30 channels at a time, on request, rather than scrolling endlessly.
+When no location is set (the user hasn't shared their location or typed a place) and nothing is being searched, the home screen shows every channel in the community list, except those the admin has removed (FR-37), so it is never empty and the user can browse without knowing what to search for. Live channels come first; the rest are grouped by country and city and sorted by name, with channels not linked to a Gurdwara in their own group at the end. The list loads about 20 to 30 channels at a time, on request, rather than scrolling endlessly.
 
 #### FR-13 - Search channels (M)
 
-The user can find channels by channel name (display name or YouTube title), Gurdwara name or city (the Gurdwara's place, FR-35), in English or Punjabi, allowing for common spelling variants. Search covers all channels, not only nearby ones. Results show live channels first, then the rest, each sorted by name. If the search matches a city, the app offers to make it the user's place (FR-3); if nothing matches, it offers to suggest a channel (FR-14).
+The user can find channels by channel name (display name or YouTube title), Gurdwara name or city (the Gurdwara's place, FR-35), in English or Punjabi, allowing for common spelling variants. Search covers all channels, not only nearby ones, except those the admin has removed (FR-37). Results show live channels first, then the rest, each sorted by name. If the search matches a city, the app offers to make it the user's place (FR-3); if nothing matches, it offers to suggest a channel (FR-14).
 
 #### FR-6 - Channels in a list (M)
 
@@ -88,21 +92,21 @@ Nothing is saved or set to notify by default; the user picks which Gurdwaras the
 
 **On a device that no longer needs alerts:** the app asks nothing, and unregisters the device if it is registered.
 
-**On signing out:** this device is always unregistered first, even if the account still has alerts on, a pending suggestion or admin rights, since this device is leaving the account. It then starts as a new anonymous user, which needs no alerts until the user turns some on.
+**On signing out:** this device is always unregistered first, even if the account still has alerts on, a pending suggestion or admin rights, since this device is leaving the account (FR-34).
 
-**On deleting the account:** all of the account's devices are unregistered (FR-34). This device then starts as a new anonymous user, which needs no alerts until the user turns some on, and the account's other devices do the same the next time they open.
+**On deleting the account:** every device of the account is unregistered (FR-34).
 
-**Unregistering** a device takes its push ID off all of its topics and off the server, and the app forgets the push ID it last sent, so that registering again later is always sent to the server (see CLIENT in the [Conceptual ERD](conceptual-erd.md)).
+**Unregistering** a device takes its push ID off all of its topics and off the server, and the app forgets the push ID it last sent, so that registering again later is always sent to the server ([Implementation notes](implementation-notes.md#alerts-and-push-ids)).
 
 In a phone's or tablet's web browser the app never asks for notification permission; FR-18 says what happens there instead.
 
 #### FR-11 - Saved channels list (M)
 
-A Saved page lists all saved channels. The user can switch between all of them and only the ones with alerts on, and sees the number of channels in each. Live channels come first, then the channels that are not live, each sorted by name. A channel the admin has removed stays at the end of the list, marked as no longer tracked, until the user removes it.
+A Saved page lists all saved channels. The user can switch between all of them and only the ones with alerts on, and sees the number of channels in each. Live channels come first, then the channels that are not live, each sorted by name. A channel the admin has removed (FR-37) stays at the end of the list, marked as no longer tracked, until the user removes it.
 
 #### FR-12 - Go-live alerts (M)
 
-The user gets a push notification when a channel with its bell on goes live; tapping it opens the stream.
+The user gets a push notification when a channel with its bell on goes live; tapping it opens the stream. If the stream has ended by then, the app opens the channel instead and says the stream has ended, showing any stream that is live now.
 
 #### FR-33 - Alert tone (S)
 
@@ -112,11 +116,11 @@ Alerts play one of our own tones by default in native apps, and the user can cha
 
 #### FR-14 - Suggest a channel (S)
 
-The user can suggest a new channel by pasting its YouTube channel link, with an optional short note. The app explains in simple steps how to copy the link from YouTube, and shows the channel's @handle before sending. Only channel links are accepted: an @handle link (`youtube.com/@name`, with or without `www.`, `m.` or `?si=`), a bare `@name`, or a `youtube.com/channel/UC…` link. Video links (`watch?v=`, `youtu.be/`, `/live/`, `/shorts/`) and old `/c/` or `/user/` links are refused, with a short explanation of how to get the channel's own link. The Gurdwara's name and location are asked for, but can be left empty for channels that don't belong to one place. Sending a suggestion may ask for notification permission (FR-10), so the user can be told when the channel is added (FR-15). Sending a suggestion never calls YouTube: the app tidies the link into a handle and matches it against active channels and other suggestions. If the channel is already in the app and active, the user is told so straight away and shown the channel, so they can save it or turn on its alerts. If someone has already suggested it and that suggestion is still pending, the new suggestion joins it. Otherwise it stays pending until an admin reviews it (FR-20). A channel that was rejected before can be suggested again, by anyone, and so can a channel the admin has removed; approving it restores the channel (FR-38). Each account can send up to 5 suggestions a day, and can't suggest a channel while its own suggestion for that channel is still pending; past the daily limit, the app tells them kindly that they can try again tomorrow (NFR-27).
+The user can suggest a new channel by pasting its YouTube channel link, with an optional short note. The app explains in simple steps how to copy the link from YouTube, and shows the channel's @handle before sending. Only channel links are accepted: an @handle link (`youtube.com/@name`, with or without `www.`, `m.` or `?si=`), a bare `@name`, or a `youtube.com/channel/UC…` link. Video links (`watch?v=`, `youtu.be/`, `/live/`, `/shorts/`) and old `/c/` or `/user/` links are refused, with a short explanation of how to get the channel's own link. The Gurdwara's name and location are asked for, but can be left empty for channels that don't belong to one place. Sending a suggestion may ask for notification permission (FR-10), so the user can be told when the channel is added (FR-15). Sending a suggestion never calls YouTube: the app tidies the link into a handle and matches it against active channels and other suggestions. If the channel is already in the app and active, the user is told so straight away and shown the channel, so they can save it or turn on its alerts. If someone has already suggested it and that suggestion is still pending, the new suggestion joins it. Otherwise it stays pending until an admin reviews it (FR-20). A channel that was rejected before can be suggested again, by anyone, and so can a channel the admin has removed; approving it restores the channel (FR-38). Each account can send up to 5 suggestions a day, and can't suggest a channel while its own suggestion for that channel is still pending (what a merge at sign-in does with two is in FR-1); past the daily limit, the app tells them kindly that they can try again tomorrow (NFR-27).
 
 #### FR-15 - Alerts when a channel is added or restored (S)
 
-When the admin approves or restores a channel, everyone whose pending suggestion was for it gets a push notification in their own language saying it is now in the app; tapping it opens the channel. This includes suggestions that joined an earlier one and those marked duplicate at approval (FR-20). When a removed channel is restored, everyone who still has it saved also gets a short alert in their own language that it is back in the app; their bells keep the setting they had before it was removed. Admin channel rejections send no alert.
+When the admin approves or restores a channel, everyone whose pending suggestion was for it gets a push notification in their own language saying it is now in the app; tapping it opens the channel, which shows as no longer tracked if it has since been removed (FR-37). This includes suggestions that joined an earlier one and those marked duplicate at approval (FR-20). When a removed channel is restored, everyone who still has it saved also gets a short alert in their own language that it is back in the app; their bells keep the setting they had before it was removed. Admin channel rejections send no alert.
 
 ### Language and platforms
 
@@ -140,7 +144,7 @@ Admin screens are part of the iOS and Android apps and of the website, built fro
 
 #### FR-19 - Add a channel (M)
 
-Admin adds a channel by pasting its YouTube URL or channel ID; the system turns the URL into the channel ID, which is what it stores, and fetches the channel's YouTube title, @handle and logo. The admin can also give the channel a short display name in English and optionally Punjabi, shown instead of the YouTube title. When the channel belongs to a Gurdwara, the admin links it to one (FR-35); channels that don't belong to one place have none. Pasting a removed channel's link or ID offers to restore it instead (FR-37).
+Admin adds a channel by pasting its YouTube URL or channel ID; the system turns the URL into the channel ID, which is what it stores, and fetches the channel's YouTube title, @handle and logo. The admin can also give the channel a display name in English and optionally Punjabi, shown instead of the YouTube title. When the channel belongs to a Gurdwara, the admin links it to one (FR-35); channels that don't belong to one place have none. Pasting a removed channel's link or ID offers to restore it instead (FR-37).
 
 #### FR-35 - Link a channel to a Gurdwara (M)
 
@@ -152,7 +156,7 @@ Admin edits a Gurdwara's details (FR-35) by finding it in the list of Gurdwaras,
 
 #### FR-37 - Edit, remove and restore channels (M)
 
-Admin edits or removes a channel by finding it in the list. A removed channel stays in the channel list, where the admin can restore it. Restoring makes the channel active again with its earlier display names and Gurdwara, looks its details up on YouTube again, and sends the alerts in FR-15. When an edit takes a channel off a Gurdwara that has no other channel, the admin is warned that the Gurdwara record will be deleted, and it is deleted when the edit is saved.
+Admin edits or removes a channel by finding it in the list. A removed channel stays in the admin's channel list, where the admin can restore it. For users it no longer appears on the home screen, in the full list or in search (FR-5, FR-28, FR-13), and saved lists show it as no longer tracked (FR-11); its videos stop being checked ([Live status checking](live-status-checking.md#websub-subscriptions-and-channel-details)). Restoring makes the channel active again with its earlier display names and Gurdwara, looks its details up on YouTube again, and sends the alerts in FR-15. When an edit takes a channel off a Gurdwara that has no other channel, the admin is warned that the Gurdwara record will be deleted, and it is deleted when the edit is saved.
 
 ### Suggestions
 
@@ -166,7 +170,7 @@ Approving a suggestion has two steps. First the admin looks the handle up on You
 
 #### FR-31 - New suggestion alerts (C)
 
-Admins get a push notification for every new suggestion; one that joins a pending suggestion for the same channel says so, with how many people have now asked; tapping it opens the suggestion for review in the app, or on the website on a desktop.
+Admins get a push notification for every new suggestion; one that joins a pending suggestion for the same channel says so, with how many people have now asked; tapping it opens the suggestion for review in the app, or on the website on a desktop. If the suggestion has since been decided, or deleted with its account (FR-34), the app opens the review queue and says so. A device that signs out of an admin account stops getting them (FR-34).
 
 ### Activity log
 

@@ -1,6 +1,6 @@
 # Live status checking strategy
 
-Dec 16, 2026
+Dec 17, 2026
 
 Go-live alerts are checked every minute, and everything else is checked as often as the daily quota allows. The scheduler spends about 6 batched `videos.list` calls per minute and slows down low-priority checks first when demand is high.
 
@@ -26,8 +26,9 @@ WebSub and RSS find video IDs. Only `videos.list` gives the real status: `actual
 - **Lease:** YouTube's hub (`pubsubhubbub.appspot.com`) grants 5-day leases (432,000 seconds) and reports the lease it granted in its verification request. We ask for 5 days and store whatever lease the hub reports, so a change on YouTube's side doesn't break renewals.
 - **Subscriptions:** `syncSubscriptions` sends every request to the hub. Each hourly run subscribes channels with no active lease (added, restored, or whose lease lapsed or failed), renews every lease that ends within about 2 days, and unsubscribes removed channels that are still subscribed. When the admin adds, restores or removes a channel (approving a suggestion included), it also runs straight away for just that channel. With 5-day leases, each channel renews about every 3 days, and because channels were added at different times, renewals are spread across the day. A failed request is retried the next hour; a failed renewal still has about 2 days to spare.
 - **Channel details:** each run also refreshes the YouTube title, @handle and logo URL of the channels it subscribed or renewed, with one `channels.list` call per 50 channels (1 unit each, added to the quota counter like every other call; see [Adapting to load](#adapting-to-load)). Stored YouTube data is therefore never more than about 3 days old, well within the 30 days YouTube's developer policies allow before it must be refreshed or deleted.
+- **Removed channels:** a removed channel (FR-37) is unsubscribed as above, its feed is no longer read and its videos are no longer checked. Restoring it subscribes it again, with a first read.
 - **First read:** WebSub only reports future uploads, so a channel that is added or restored, or re-subscribed after its subscription lapsed or failed, also has its RSS feed read once straight away: `syncSubscriptions` has `rssBackup` read just that channel's feed; those videos are checked like any other newly found video: in an early batch unless today's quota is ahead of budget, otherwise in the next minute run (see [Check intervals by state](#check-intervals-by-state)).
-- **RSS backup:** every channel's feed is read every 10 minutes, with requests spread evenly across the window; a 404 is retried next run. Entries for unknown videos published more than 30 days ago are skipped (see [Check intervals by state](#check-intervals-by-state)).
+- **RSS backup:** every active channel's feed is read every 10 minutes, with requests spread evenly across the window; a 404 is retried next run. Entries for unknown videos published more than 30 days ago are skipped (see [Check intervals by state](#check-intervals-by-state)).
 
 ## Budget
 
@@ -74,14 +75,14 @@ For an unscheduled stream this cuts the alert delay from up to about a minute to
 
 1. Pick the videos to check. The minute run takes every tracked video whose Next_Check_At is now or earlier, sorted by priority. An early batch takes the newly found IDs, then those same due videos by priority, but only as many as fit in the calls its new IDs need. Either run also adds, for every channel with a stream in the run that could go live (upcoming or newly found), that channel's streams marked live that aren't in it yet, so the go-live decision has their fresh status ([Go-live alerts](#go-live-alerts), rule 2).
 2. Split them into `videos.list` calls of up to 50 IDs. The minute run stops at this minute's budget; an early batch makes only the calls its new IDs need. The live streams added in step 1 go into empty slots first and need a call of their own only when every call is full. Each call adds 1 to the quota counter (see [Adapting to load](#adapting-to-load)).
-3. Fill the empty slots in the last call with the upcoming videos checked longest ago, whatever their priority. A call costs 1 unit whether it holds 3 IDs or 50, so these checks are free.
+3. Fill the empty slots in the last call with the upcoming videos checked longest ago (by Last_Checked_At), whatever their priority. A call costs 1 unit whether it holds 3 IDs or 50, so these checks are free.
 4. Update each video from the response:
    - No `liveStreamingDetails` → an ordinary upload: stop watching it (Stop_Reason: not a live stream).
    - `actualStartTime` appears → it is live; decide whether to alert by the rules in [Go-live alerts](#go-live-alerts).
    - `actualEndTime` appears → mark it ended and stop checking it.
    - Video missing from the response → deleted or made private (YouTube doesn't say which): stop watching it (Stop_Reason: unavailable).
    - `scheduledStartTime` changed → reschedule it.
-5. Set each checked video's next Next_Check_At from its new state.
+5. Set each checked video's Last_Checked_At to now, and its next Next_Check_At from its new state.
 
 A stopped video keeps its row, like an ended one, so a later ping or feed entry for it is recognised and not checked again.
 
@@ -98,7 +99,7 @@ A stopped video keeps its row, like an ended one, so a later ping or feed entry 
 
 ## Adapting to load
 
-The scheduler compares the units used so far today with how much of the quota day has passed. Usage is tracked with our own counter in the database: +1 per YouTube Data API call, whoever makes it (`videos.list` in `checkStreams` and the early batch, `channels.list` in `syncSubscriptions` and channel lookups), reset at midnight Pacific, because YouTube gives no quick live reading of quota used. Example: at 6 a.m. Pacific, a quarter of the day has passed, so about 2,500 units is on budget; 1,800 used is under budget, 3,000 is ahead.
+The scheduler compares the units used so far today with how much of the quota day has passed. Usage is tracked with our own counter in the database ([Physical data model](physical-data-model.md#a-table-outside-the-logical-model)): +1 per YouTube Data API call, whoever makes it (`videos.list` in `checkStreams` and the early batch, `channels.list` in `syncSubscriptions` and channel lookups), reset at midnight Pacific, because YouTube gives no quick live reading of quota used. Example: at 6 a.m. Pacific, a quarter of the day has passed, so about 2,500 units is on budget; 1,800 used is under budget, 3,000 is ahead.
 
 - **Ahead of budget:** stretch lower-priority intervals, lowest priority first: far-off upcoming (priority 5, 60 → 120 min), then priority 4 (15 → 30 min), then live (priority 3, 5 → 10 → 15 min). No early batches run: newly found videos wait for the next minute run, still within a minute.
 - **Under budget:** tighten them again; live can drop to 2–3 min so ended streams leave "Live now" sooner.

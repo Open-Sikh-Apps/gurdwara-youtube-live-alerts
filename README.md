@@ -18,6 +18,9 @@ This repository currently holds the analysis and design. Code shall come later. 
 | [Use case diagram](docs/use-case-diagram.md) | Actors and use cases |
 | [Live status checking](docs/live-status-checking.md) | How YouTube is watched within the daily API quota, and when go-live alerts are sent |
 | [Conceptual ERD](docs/conceptual-erd.md) | Entities, relationships and design decisions (Chen notation) |
+| [Logical data model](docs/logical-data-model.md) | The ERD mapped to 16 tables: relational schema with domains, a diagram of the tables with sample rows, integrity rules |
+| [Normalization](docs/normalization.md) | Every table checked up to 3NF, with a worked example |
+| [Physical data model](docs/physical-data-model.md) | How the tables are built in Supabase Postgres: types, views, access rules; the schema is in [supabase](supabase/README.md) |
 | [Wireframes](https://claude.ai/artifact/SdHcbwAWUsSitDkjbDxesX) | The screens of the apps and website in English and Punjabi, with notes beside each set (design canvas, view only) |
 
 ## Diagrams
@@ -27,6 +30,7 @@ The diagrams in [`diagrams/`](diagrams/) are `.drawio.svg` files: they show as n
 - [conceptual-erd.drawio.svg](diagrams/conceptual-erd.drawio.svg)
 - [use-case-diagram.drawio.svg](diagrams/use-case-diagram.drawio.svg)
 - [live-status-checking.drawio.svg](diagrams/live-status-checking.drawio.svg)
+- [logical-data-model.drawio.svg](diagrams/logical-data-model.drawio.svg)
 
 ## Wireframes
 
@@ -42,5 +46,5 @@ Place names come from [GeoNames](https://www.geonames.org/) (CC BY 4.0) and © [
 
 ## Status
 
-Done: requirements, tech stack, use case diagram, live status checking, the conceptual ERD and low-fidelity wireframes, with a manual review of them all.
-Next: the logical data model, physical database, high-fidelity screens, and implementation.
+Done: requirements, tech stack, use case diagram, live status checking, the conceptual ERD and low-fidelity wireframes, with a manual review of them all; the logical data model, normalized to 3NF; the database schema, with tests.
+Next: high-fidelity screens and implementation.
