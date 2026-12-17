@@ -1,0 +1,54 @@
+# CLAUDE.md
+
+Rules for AI assistants (such as Claude) working in this repository. People reading the project should start with the [README](README.md).
+
+## Where things live
+
+Each fact has one home. Other files link to it instead of repeating it.
+
+| What | Where |
+| --- | --- |
+| What the app must do | [Functional requirements](docs/functional-requirements.md) |
+| How well it must do it (accessibility, cost, privacy, limits) | [Non-functional requirements](docs/non-functional-requirements.md) |
+| Which tools we use, and what we ruled out | [Tech stack](docs/tech-stack.md) |
+| How we plan to build things that aren't requirements | [Implementation notes](docs/implementation-notes.md) |
+| WebSub, check timing and go-live alert rules | [Live status checking](docs/live-status-checking.md) |
+| Data model | [Conceptual ERD](docs/conceptual-erd.md) |
+| Actors and use cases | [Use case diagram](docs/use-case-diagram.md) |
+| Screens and their wording | The design canvas linked from the README (not in this repository) |
+
+## Writing the docs
+
+- Describe the current design only. Don't write what changed or what an earlier version said.
+- When one requirement points to another, add a pointer back.
+- FR and NFR numbers are never renumbered. A new one takes the next free number and goes in its topic's section, so the numbers aren't in order.
+- When the docs name an ERD attribute, write it as the ERD does, with underscores (for example, Next_Check_At).
+- Treat the term Gurdwara with respect. What the app adds, edits or deletes is a Gurdwara *record* or a Gurdwara's *details*, never the Gurdwara itself (for example, "the Gurdwara record will be deleted", "Edit Gurdwara details").
+- No course, lecture or assignment references.
+- Don't write the app's final name until the maintainer confirms it.
+- Check every claim about an outside service (YouTube, Firebase, Supabase, Expo, hosting plans and limits) against that service's own documentation before writing it.
+- Update the date line at the top of a doc when you change it.
+
+## Diagrams
+
+The files in `diagrams/` are `.drawio.svg`: an SVG picture with the draw.io source inside it (the source may be compressed). Open them in draw.io, edit, and save back as `.drawio.svg` so the picture and the source stay together. After changing a diagram:
+
+- update the counts and descriptions in its doc (for example, "12 entities, 17 relationships");
+- look at the rendered picture before committing.
+
+## Git and pull requests
+
+- Work on a branch and open a pull request to `main`. Pull requests are squash merged.
+- Only the maintainer merges into `main`. Never merge, even when asked; leave the pull request ready for review.
+- Never force-push `main`.
+- The maintainer also pushes to pull request branches, so fetch the branch before editing it.
+- Propose changes and wait for an okay before applying them, unless the maintainer has already said to go ahead.
+- Run the lint and build before a code change is merged.
+- End every commit message with these lines:
+
+```
+Co-authored-by: Gurbani Sewa <noreply@gurbanisewa.org>
+Co-authored-by: Jasdeep Singh <5167015+cingh-jasdeep@users.noreply.github.com>
+```
+
+followed by a `Co-Authored-By:` line for the AI assistant that made the commit, if any.
