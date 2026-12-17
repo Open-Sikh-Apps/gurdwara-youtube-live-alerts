@@ -29,13 +29,21 @@ Go-live and new-suggestion alerts go to FCM topics (Push_Topics and `admins` in 
 - **Admin rights added or removed:** when the owner adds or deletes an ADMIN row, a database trigger calls an Edge Function through pg\_net that subscribes or unsubscribes every push ID of that account on `admins` ([Tech stack](tech-stack.md#backend-supabase)).
 - **Unregistering** (FR-10), including signing out (FR-34): the device's push ID is taken off all of its topics. Deleting an account does this for every device first, as below.
 
+## Live updates on screen
+
+Live updates on screen (NFR-25) use Supabase Realtime Broadcast ([Tech stack](tech-stack.md)), so no table is needed for them:
+
+- Every app joins a shared private `live` topic, open to any signed-in account, anonymous included, and its account's private `user:<Account ID>` topic. Policies on `realtime.messages` allow this and let an account join only its own `user:` topic.
+- Each `checkStreams` run that finds channels going live or going offline sends one message on `live` covering all of them, then the go-live alerts; a run with no changes sends nothing. Why in that order is in [Live status checking](live-status-checking.md#go-live-alerts), rule 8.
+- Triggers on CHANNEL, CHANNEL_DISPLAY_NAME, GURDWARA and GURDWARA_DETAILS send admin edits to `live`, and triggers on SAVED_CHANNEL, USER and ACCOUNT send the account's own changes to its `user:` topic, with `realtime.send`. After an account merge (FR-1), the server sends one reload message to the account's topic.
+
 ## Deleting an account
 
 Deleting an account (FR-34) is one server function, because FCM keeps topic subscriptions on its side and deleting rows doesn't remove them:
 
 1. Unsubscribe every Client's Push_ID from all of its topics.
 2. Delete the account and everything linked to it.
-3. Tell the account's open devices on its private `user:<Account ID>` live-updates topic, so they reset at once.
+3. Tell the account's open devices on its private `user:<Account ID>` topic ([Live updates on screen](#live-updates-on-screen)), so they reset at once.
 
 A device that was closed finds out the next time it opens, when its sign-in fails; it then resets and calls the FCM SDK's own unregister as a safety net. Push IDs that are never cleaned up this way are cleared by the daily `cleanup` job (Tech stack).
 
