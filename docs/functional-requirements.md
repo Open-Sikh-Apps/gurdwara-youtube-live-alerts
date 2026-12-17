@@ -144,7 +144,7 @@ Admin screens are part of the iOS and Android apps and of the website, built fro
 
 #### FR-19 - Add a channel (M)
 
-Admin adds a channel by pasting its YouTube URL or channel ID; the system turns the URL into the channel ID, which is what it stores, and fetches the channel's YouTube title, @handle and logo. The admin can also give the channel a short display name in English and optionally Punjabi, shown instead of the YouTube title. When the channel belongs to a Gurdwara, the admin links it to one (FR-35); channels that don't belong to one place have none. Pasting a removed channel's link or ID offers to restore it instead (FR-37).
+Admin adds a channel by pasting its YouTube URL or channel ID; the system turns the URL into the channel ID, which is what it stores, and fetches the channel's YouTube title, @handle and logo. The admin can also give the channel a display name in English and optionally Punjabi, shown instead of the YouTube title. When the channel belongs to a Gurdwara, the admin links it to one (FR-35); channels that don't belong to one place have none. Pasting a removed channel's link or ID offers to restore it instead (FR-37).
 
 #### FR-35 - Link a channel to a Gurdwara (M)
 

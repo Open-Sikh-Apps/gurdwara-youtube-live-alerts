@@ -174,7 +174,7 @@ CHANNEL_DISPLAY_NAME (<ins>Channel_ID#</ins>, <ins>Language</ins>, Name)
 
 - Channel_ID# → text, refers to Channel_ID in CHANNEL
 - Language → char(2), `en` or `pa`
-- Name → varchar(60), the short name the admin chose
+- Name → varchar(100), the display name the admin chose
 
 ### WEBSUB_SUBSCRIPTION
 
