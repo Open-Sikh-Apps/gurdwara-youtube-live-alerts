@@ -1,5 +1,7 @@
 # Non-functional requirements
 
+Dec 16, 2026
+
 ## Elderly-friendly UI
 
 Many users are elderly with little tech experience, so every screen is designed for them first: large, clear and simple.
@@ -21,6 +23,7 @@ Many users are elderly with little tech experience, so every screen is designed 
 - **NFR-8** No stream from a tracked channel is missed: WebSub plus the RSS backup together.
 - **NFR-9** Each stream's alert is sent at most once: the stream is marked as notified before sending, and the mark is cleared only if FCM clearly rejects the send, so it can be retried. When an alert is due is set in [Live status checking](live-status-checking.md).
 - **NFR-10** If a scheduled check fails or is skipped, the next run catches up without manual action.
+- **NFR-22** Without an internet connection, the app says so plainly instead of showing an empty or out-of-date list, and loads again by itself when the connection comes back.
 
 ## Scalability and cost
 
@@ -33,9 +36,10 @@ Many users are elderly with little tech experience, so every screen is designed 
 - **NFR-14** Users can read and change only their own data; only admins can edit locations and channels.
 - **NFR-15** API keys live only on the server, never in the app.
 - **NFR-16** WebSub pings are verified with a shared secret so fake pings are ignored.
-- **NFR-27** Limits on user actions are enforced in the database (Postgres triggers or row-level security), not only in the app: at most 5 channel suggestions per account per day, and at most 200 saved channels per account. Links the app refuses (FR-14) are never sent and don't count. Merging accounts at sign-in (FR-1) keeps to the 200-channel limit too.
+- **NFR-27** Limits on user actions are enforced in the database (Postgres triggers or row-level security), not only in the app: at most 5 channel suggestions per account per day, and at most 200 saved channels per account. If the suggested channel is already in the app and active, the user is shown the channel (FR-14) and they don't count towards the limit. Merging accounts at sign-in (FR-1) keeps to the 200-channel limit too.
 - **NFR-28** Account creation and sign-in are protected by Supabase Auth's rate limits (anonymous and Google or Apple sign-ins) and a Cloudflare Turnstile check, so bots can't create accounts in bulk to get around NFR-27.
-- **NFR-29** No user action calls the YouTube API. Suggestions are checked and matched by handle without YouTube (FR-14); handles are looked up only when an admin adds, approves or restores a channel, and refreshed at each lease renewal (FR-19 to FR-21). The number of YouTube API lookups therefore depends only on how many channels the admin adds, approves or restores and how many channels are tracked, never on how many people use the app. Channel logos and stream cover images load straight from Google's image servers (the logo URL saved from the admin's lookup, and `https://i.ytimg.com/vi/<Video ID>/hqdefault.jpg` for a stream), which are image downloads, not API calls. Images are never downloaded and re-hosted by us.
+- **NFR-29** No user action calls the YouTube API. Suggestions are checked and matched by handle without YouTube (FR-14); handles are looked up only when an admin adds, approves or restores a channel, and refreshed at each lease renewal (FR-19, FR-21, FR-37, FR-38). The number of YouTube API lookups therefore depends only on how many channels the admin adds, approves or restores and how many channels are tracked, never on how many people use the app. Channel logos and stream cover images load straight from Google's image servers (the logo URL saved from the admin's lookup, and `https://i.ytimg.com/vi/<Video ID>/hqdefault.jpg` for a stream), which are image downloads, not API calls. Images are never downloaded and re-hosted by us.
+- **NFR-31** The device's position is rounded to 3 decimal places of latitude and longitude (about 100 m) on the device, before it is saved or sent, so the exact position never leaves the phone or browser. Only the user can read their position (NFR-14), and it is deleted with the account (FR-34).
 
 ## Compliance
 
@@ -50,8 +54,7 @@ Many users are elderly with little tech experience, so every screen is designed 
 ## Platforms and cost-safe design
 
 - **NFR-21** Native apps for iOS and Android phones and tablets. The website targets desktop browsers and works in current Chrome, Safari, Edge and Firefox; on phones and tablets it still shows channels and plays streams, and offers the app for alerts (FR-18).
-- **NFR-22** After the first launch, the app opens and shows the last-known channel list even when offline.
 - **NFR-23** The app never calls YouTube directly; live status always comes from our own database.
-- **NFR-24** The database is written only on user actions (first-launch setup, saving, bell changes, settings, suggestions, account changes and deletion), never just because the app was opened.
-- **NFR-25** While the app is open in the foreground, each user holds one live-status subscription, paused when the app goes to the background. When it signals a change, the app refreshes the live status of every channel it is showing (nearby, all channels, search results or Saved), not only saved ones. This applies only to the live status shown on screen (the "Live now" list and the Watch live buttons): push notifications always arrive, whether the app is open, in the background or closed.
+- **NFR-24** The database is written only on user actions (first-launch setup, saving, bell changes, settings, suggestions, account changes and deletion), never just because the app was opened. The one exception is the device's alert registration (FR-10): it is sent when the device's push ID changes, and at least once a week while the device needs alerts, so stale devices can be told apart from active ones.
+- **NFR-25** While the app is open in the foreground, it holds one live-update connection, paused when the app goes to the background. Everything shown on screen updates by itself when its data changes: live status, channel and Gurdwara details, and the user's own saved channels, bells and settings when they change on another device. Each update says what changed, so the app updates only what it is showing instead of reloading whole lists. Live-status updates go out with each live-status check ([Live status checking](live-status-checking.md)): one update for all the channels that changed in that check, and none when nothing changed. Push notifications are separate and always arrive, whether the app is open, in the background or closed.
 - **NFR-26** Cost alerts are set from day one: Supabase usage is checked against the plan limits, and a Google Cloud budget alert covers the project that holds the YouTube API key and Firebase push.
