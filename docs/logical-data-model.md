@@ -249,7 +249,7 @@ NOTIFICATION (<ins>Notification_ID</ins>, Type, Topic, Sent_At, Result, Account_
 - Topic → varchar(100), the FCM topic sent to, for `go_live` and `new_suggestion`; otherwise empty
 - Sent_At → timestamptz
 - Result → varchar(6), `sent` or `failed`
-- Account_ID# → uuid, refers to Account_ID in ACCOUNT (SENT_TO), for `suggestion_approved` and `channel_restored`; otherwise empty; emptied if the account is deleted
+- Account_ID# → uuid, refers to Account_ID in ACCOUNT (SENT_TO), for `channel_restored`; otherwise empty (a `suggestion_approved` row's account is the sender of its Suggestion_ID#); emptied if the account is deleted
 - Video_ID# → char(11), refers to Video_ID in STREAM (ANNOUNCES), for `go_live`; emptied when the stream is purged
 - Suggestion_ID# → bigint, refers to Suggestion_ID in SUGGESTION (CONCERNS), for `new_suggestion` and `suggestion_approved`; emptied when the suggestion is deleted with its account
 - Channel_ID# → text, refers to Channel_ID in CHANNEL (REFERS_TO), for `channel_restored`
@@ -275,7 +275,7 @@ What the sample rows show:
 - **SAVED_CHANNEL:** u-01 still has UC…D saved: it shows greyed out with "No longer tracked" until the admin restores it.
 - **STREAM:** the derived states are live, upcoming, ended and stopped, in that order.
 - **SUGGESTION:** suggestion 1 was approved by action 2; suggestion 2 was a duplicate of an active channel when it was sent, so no action decided it; suggestion 3 is pending.
-- **NOTIFICATION:** one go-live alert writes one row per language topic, each linked to its stream; the approved alert is sent to u-01 and linked to its suggestion; the new-suggestion alert goes to the `admins` topic and is linked to suggestion 3.
+- **NOTIFICATION:** one go-live alert writes one row per language topic, each linked to its stream; the approved alert is linked to suggestion 1, whose sender u-01 is the account it went to, so it stores no Account_ID#; the new-suggestion alert goes to the `admins` topic and is linked to suggestion 3.
 
 ## Integrity rules
 
@@ -297,7 +297,7 @@ Domains above cover each attribute's own values. These rules involve more than o
 | State is derived, not stored: the rule is in the [Conceptual ERD](conceptual-erd.md#decisions) ("Is Stream State stored?") | STREAM | Conceptual ERD |
 | Ended and stopped streams, and notifications, are deleted after a while, which empties the links to them in NOTIFICATION. How long is in [Live status checking](live-status-checking.md#go-live-alerts) (rule 6) and FR-32, and the cleanup job in the [Tech stack](tech-stack.md#backend-supabase) | STREAM, NOTIFICATION | FR-32 |
 | Admin actions and notifications are only ever added, never edited, apart from emptied links | ADMIN_ACTION, NOTIFICATION | FR-29, FR-32 |
-| A notification has a Topic or an Account_ID#, never both, and links to at most one of Video_ID#, Suggestion_ID# and Channel_ID#, the one its Type uses | NOTIFICATION | FR-32 |
+| A notification stores only what its Type records: a Topic, an Account_ID#, and one of Video_ID#, Suggestion_ID# and Channel_ID#, as listed in the [Conceptual ERD](conceptual-erd.md#what-each-notification-row-records) | NOTIFICATION | Conceptual ERD, FR-32 |
 | GPS_Latitude and GPS_Longitude are set together, and a user has a GPS point or a Place_ID#, never both. How each replaces the other is in FR-2 and FR-3 | USER | FR-2, FR-3 |
 | An account merge keeps one location as a whole, a GPS point or a chosen place, never a mix of the two accounts'. Which account's location wins is in FR-1 | USER | FR-1 |
 

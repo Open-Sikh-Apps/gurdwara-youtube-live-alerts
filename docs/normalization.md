@@ -1,10 +1,10 @@
 # Normalization
 
-Dec 16, 2026
+Dec 17, 2026
 
 This page checks the [Logical data model](logical-data-model.md) against the first three normal forms, so that each fact is stored once and no insert, update or delete can leave copies that disagree. It first works through one example from an unnormalized table to 3NF, then checks every one of the 16 tables, then lists the cases that look like problems but aren't. It stops at 3NF; BCNF, 4NF and 5NF are not covered.
 
-Every table is in 3NF, with one deliberate exception in the notification log ([below](#3nf-transitive-dependencies)). Four values would break 3NF if they were stored, so none is: a stream's State, whether a user's location came from GPS, the town named for a user's GPS point, and the link a user pasted for a suggestion.
+Every table is in 3NF. Five values would break 3NF if they were stored, so none is: a stream's State, whether a user's location came from GPS, the town named for a user's GPS point, the link a user pasted for a suggestion, and the account of a suggestion-approved notification ([below](#3nf-transitive-dependencies)).
 
 ## The normal forms
 
@@ -106,7 +106,7 @@ For each table: its primary key, the dependencies that hold, and the result. "Si
 | STREAM | Video_ID | Video_ID → Title, Stop_Reason, Notified_At, Scheduled_Start, Actual_Start, Actual_End, Priority, Next_Check_At, Last_Checked_At, Channel_ID | ✓ times split into atomic parts | ✓ single key | ✓ only because State is not stored ([below](#3nf-transitive-dependencies)) |
 | SUGGESTION | Suggestion_ID | Suggestion_ID → Channel_Key, Gurdwara_Location_Name, Gurdwara_Location_Address, Note, Submitted_At, Review_Status, Account_ID, Channel_ID, Action_ID | ✓ Gurdwara_Location split into its parts | ✓ single key | ✓ only because the pasted link is not stored ([below](#3nf-transitive-dependencies)); see also [Review_Status](#looks-like-a-problem-but-isnt) |
 | ADMIN_ACTION | Action_ID | Action_ID → Action_Type, Performed_At, Details, Admin_ID, Channel_ID, Gurdwara_ID | ✓ (see [Details](#looks-like-a-problem-but-isnt)) | ✓ single key | ✓ |
-| NOTIFICATION | Notification_ID | Notification_ID → Type, Topic, Sent_At, Result, Account_ID, Video_ID, Suggestion_ID, Channel_ID; for approved alerts, Type, Suggestion_ID → Account_ID | ✓ | ✓ single key | The one exception ([below](#3nf-transitive-dependencies)); see also [Topic](#looks-like-a-problem-but-isnt) |
+| NOTIFICATION | Notification_ID | Notification_ID → Type, Topic, Sent_At, Result, Account_ID, Video_ID, Suggestion_ID, Channel_ID | ✓ | ✓ single key | ✓ only because a suggestion-approved row doesn't store its account ([below](#3nf-transitive-dependencies)); see also [Topic](#looks-like-a-problem-but-isnt) |
 
 A determinant that is a candidate key (YouTube_Handle, or Push_ID when it is set) is not a transitive dependency: it identifies the same row as the primary key, so its dependents still depend on the key.
 
@@ -133,7 +133,7 @@ Only four tables have composite primary keys, so only these could have partial d
 
 ### 3NF: transitive dependencies
 
-Four values on the conceptual ERD would break 3NF if they were stored, so none is:
+Five values on the conceptual ERD would break 3NF if they were stored, so none is:
 
 **STREAM State.** State follows from other non-key attributes, by the rule in the [Conceptual ERD](conceptual-erd.md#decisions): Stop_Reason set means stopped, else Actual_End means ended, else Actual_Start means live, else upcoming. Stored, it would give Video_ID → (Stop_Reason, Actual_Start, Actual_End) → State, and a check that updates Actual_Start but not State would show a live stream as upcoming. The ERD already makes State derived; the logical model keeps it that way and computes it in a view. The every-minute check doesn't need it: it reads Next_Check_At and Priority, and a partial index on live streams covers Home's "live now" query.
 
@@ -143,7 +143,7 @@ Four values on the conceptual ERD would break 3NF if they were stored, so none i
 
 **SUGGESTION's pasted link and Channel_Key.** Channel_Key is worked out from the pasted link by a fixed rule (take the @handle and lowercase it, or take the channel ID from a `/channel/` link; see SUGGESTION in the [Conceptual ERD](conceptual-erd.md) and FR-14). Storing the link too would give Suggestion_ID → Link → Channel_Key and allow a row whose key doesn't match its link. So SUGGESTION stores only Channel_Key, which duplicate matching uses. Nothing the app needs is lost: links are only accepted in a form the key fully describes (FR-14), and the admin's "Look up on YouTube" link is rebuilt from the key (`youtube.com/@handle` or `youtube.com/channel/UC…`).
 
-**The one exception: NOTIFICATION's account for approved alerts.** A suggestion-approved row is linked both to the suggestion (CONCERNS) and to the account it was sent to (SENT_TO), and that account is always the suggestion's sender. So for those rows, Type and Suggestion_ID determine Account_ID, two non-key attributes determining a third. It is kept on purpose, as the conceptual ERD decides: every alert sent to one account records that account the same way, so "a row has a Topic or an account, never both" holds for every type. The update anomaly 3NF guards against can't happen here, because log rows are written once and never edited (FR-32), and both links are emptied together when the account is deleted with its suggestions.
+**The account of a suggestion-approved notification.** A suggestion-approved alert goes to the sender of the suggestion it concerns. Storing the account as well would give Notification_ID → Suggestion_ID → Account_ID, since the suggestion's sender follows from the suggestion, and allow a row whose account isn't the sender. So the row keeps only its Suggestion_ID (CONCERNS), and the account is reached through it; what each type of row records is in the [Conceptual ERD](conceptual-erd.md#what-each-notification-row-records).
 
 ## Looks like a problem but isn't
 
@@ -159,4 +159,4 @@ Four values on the conceptual ERD would break 3NF if they were stored, so none i
 
 ## Result
 
-The final model is the one in the [Logical data model](logical-data-model.md): 16 tables, all in 3NF apart from the deliberate exception in NOTIFICATION. Every other non-key attribute depends on the key, the whole key, and nothing but the key.
+The final model is the one in the [Logical data model](logical-data-model.md): 16 tables, all in 3NF. Every non-key attribute depends on the key, the whole key, and nothing but the key.
