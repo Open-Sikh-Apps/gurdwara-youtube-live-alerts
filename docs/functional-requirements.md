@@ -1,6 +1,6 @@
 # Functional requirements
 
-Dec 13, 2026
+Dec 16, 2026
 
 **Actors:** User · Admin (curates Gurdwara channels and their locations) · YouTube (WebSub hub, RSS, Data API) · Firebase Cloud Messaging.
 
@@ -14,7 +14,7 @@ Each rule is written down in one place. Requirements here say what the app does;
 
 #### FR-1 - Use the app without an account, sign in optionally (M)
 
-User starts using the app with no account setup; the device is registered anonymously. Optionally, the user can sign in with Google or Apple to keep their saved channels and settings across devices; everything set up while anonymous carries over to the account. If that Google or Apple sign-in already belongs to an account (for example, from another phone), the app signs in to that account and merges this device's anonymous data into it: both lists of saved channels are kept, and a channel saved in both has its bell on if it was on in either; the account's settings (language, location and distance) win, with the location taken as a whole (a device position or a chosen town, never a mix of the account's and the device's); suggestions move to the account and still count towards the daily limit (FR-14); and if the merged list would pass 200 channels (FR-9), the account's own channels are kept first and the user is told how many couldn't be added. This device moves to the account, so it isn't deleted along with the anonymous account, and every device of the account then gets alerts for every channel whose bell is on after the merge, in the account's language. The anonymous account is then deleted. After signing in, if the account has bells on but this device doesn't allow notifications yet, the app asks the same way as for a first bell (FR-10). The alert tone stays on each device (FR-33).
+User starts using the app with no account setup; the device is registered anonymously. Optionally, the user can sign in with Google or Apple to keep their saved channels and settings across devices; everything set up while anonymous carries over to the account. If that Google or Apple sign-in already belongs to an account (for example, from another phone), the app signs in to that account and merges this device's anonymous data into it: both lists of saved channels are kept, and a channel saved in both has its bell on if it was on in either; the account's settings (language, location and distance) win, with the location taken as a whole (a device position or a chosen town, never a mix of the account's and the device's); suggestions move to the account and still count towards the daily limit (FR-14); and if the merged list would pass 200 channels (FR-9), the account's own channels are kept first and the user is told how many couldn't be added. This device moves to the account, so it isn't deleted along with the anonymous account, and every device of the account then gets alerts for every channel whose bell is on after the merge, in the account's language. The anonymous account is then deleted. After signing in, the app checks whether this device needs alerts (FR-10). The alert tone stays on each device (FR-33).
 
 #### FR-34 - Sign out and delete an account (M)
 
@@ -172,7 +172,7 @@ Admins get a push notification for every new suggestion; one that joins a pendin
 
 #### FR-29 - Admin activity log (C)
 
-Every admin action (adding, editing, removing or restoring a channel; adding or editing a Gurdwara, or deleting one when its last channel leaves it; approving or rejecting a suggestion) is recorded with who did it, when, and what changed. Admins can view this log.
+Every admin action (adding, editing, removing or restoring a channel; adding or editing a Gurdwara's details, or deleting a Gurdwara record when its last channel leaves it; approving or rejecting a suggestion) is recorded with who did it, when, and what changed. Admins can view this log.
 
 ## Backend
 

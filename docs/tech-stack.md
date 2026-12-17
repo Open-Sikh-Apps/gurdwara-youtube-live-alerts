@@ -1,6 +1,6 @@
 # Tech stack
 
-Dec 13, 2026
+Dec 16, 2026
 
 TypeScript end to end: one React Native (Expo) codebase for the iOS app, the Android app and the website, with Supabase for the database, sign-in and backend functions, Firebase Cloud Messaging for push notifications, and Cloudflare Pages for the website.
 
@@ -39,7 +39,7 @@ This page lists the tools only. What the app does is in the [functional](functio
 
 ## Push notifications
 
-Firebase Cloud Messaging (HTTP v1 API) for every platform. FCM reaches iPhones through APNs, so an APNs key is added in Firebase.
+Firebase Cloud Messaging (HTTP v1 API) for every platform. FCM reaches iPhones through APNs, so an APNs key is added in Firebase. Devices are subscribed to and unsubscribed from topics through FCM's topic subscription API, which takes a Firebase installation ID or a registration token; the older Instance ID endpoints (`iid/v1:batchAdd` and `batchRemove`) shut down on September 29, 2027, so they are never used.
 
 ## Website hosting
 
@@ -74,7 +74,7 @@ Typing a place (FR-3) and naming the device's location (FR-2) both use our own l
 - **AniUI as the main component library:** a larger set of components (about 150), but it is built and tested for iOS and Android only. In our website test (Expo 58, Uniwind, Chrome) its components worked, but its tabs had no arrow-key support and couldn't be set from code, its switch took two Tab presses, and its dialog content has the "alert" role, so screen readers may read it as an alert. React Native Reusables passed the same checks.
 - **TV apps (Android TV, Apple TV):** not in the first release; possible later from the same codebase as separate builds with react-native-tvos and its Expo config plugin, without admin screens.
 - **@react-native-google-signin/google-signin:** its free version uses Android's legacy Google Sign-In, which Google has deprecated and will remove; the version built on Credential Manager is paid.
-- **EAS Build on Expo's servers:** the free plan allows 30 builds a month (at most 15 for iOS) in a low-priority queue, and stops until the next month once they are used; local builds on GitHub Actions have no such limit.
+- **EAS Build on Expo's servers:** the free plan allows 15 Android and 15 iOS builds a month in a low-priority queue, and stops until the next month once they are used; local builds on GitHub Actions have no such limit.
 - **EAS Update:** costs more; our own update server with expo-updates does the same job.
 - **Google Maps or Apple Maps for the admin's map pin:** Google's map needs an API key in the app and billing turned on, and neither covers the website; MapLibre with OpenFreeMap uses one free setup everywhere with no key. OpenFreeMap gives no uptime promise, so pasting coordinates stays available.
 - **LocationIQ, Geoapify, Mapbox, Google Places for place search:** all have request limits (LocationIQ 5,000 a day, Geoapify 3,000 a day, Google 10,000 a month) or results that can't be stored for free (Mapbox), and need an API key. Our own place list has none of these; it doesn't cover street addresses, which the app doesn't need.

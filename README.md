@@ -41,5 +41,5 @@ Place names come from [GeoNames](https://www.geonames.org/) (CC BY 4.0) and © [
 
 ## Status
 
-Done: requirements, tech stack, use case diagram, live status checking, the conceptual ERD and low-fidelity wireframes.
-Next: manual review, then the logical data model, physical database, high-fidelity screens, and implementation.
+Done: requirements, tech stack, use case diagram, live status checking, the conceptual ERD and low-fidelity wireframes, with a manual review of them all.
+Next: the logical data model, physical database, high-fidelity screens, and implementation.

@@ -1,6 +1,6 @@
 # Live status checking strategy
 
-Dec 13, 2026
+Dec 16, 2026
 
 Go-live alerts are checked every minute, and everything else is checked as often as the daily quota allows. The scheduler spends about 6 batched `videos.list` calls per minute and slows down low-priority checks first when demand is high.
 
@@ -54,7 +54,7 @@ The go-live moment drives the notification, so priorities 1–2 come first. Dete
 
 **Which found videos are tracked:** a WebSub ping or RSS entry is handled like this:
 
-- **Deleted (WebSub's deleted-entry ping) for a tracked video:** its `nextCheckAt` is set to now, so the next check run finds it missing and stops watching it (Stop Reason: unavailable). A deleted-entry ping for an unknown video is ignored.
+- **Deleted (WebSub's deleted-entry ping) for a tracked video:** its Next_Check_At is set to now, so the next check run finds it missing and stops watching it (Stop_Reason: unavailable). A deleted-entry ping for an unknown video is ignored.
 - **Already tracked (any other ping or entry):** not added again. WebSub can ping more than once for the same video, and the RSS feed repeats entries the pings already gave.
 - **Unknown, published more than 30 days ago:** ignored. That is the same 30 days that ended and stopped rows are kept ([Go-live alerts](#go-live-alerts), rule 6), so a video whose row was deleted isn't checked again every month. A channel's first read is the exception: it checks every entry, because an upcoming stream scheduled long ago may be among them.
 - **Any other unknown video:** added as just discovered.
@@ -72,16 +72,16 @@ For an unscheduled stream this cuts the alert delay from up to about a minute to
 
 `checkStreams` runs every minute, and an early batch (above) runs the same steps for newly found videos. Only steps 1 and 2 differ.
 
-1. Pick the videos to check. The minute run takes every tracked video whose `nextCheckAt` is now or earlier, sorted by priority. An early batch takes the newly found IDs, then those same due videos by priority, but only as many as fit in the calls its new IDs need. Either run also adds, for every channel with a stream in the run that could go live (upcoming or newly found), that channel's streams marked live that aren't in it yet, so the go-live decision has their fresh status ([Go-live alerts](#go-live-alerts), rule 2).
+1. Pick the videos to check. The minute run takes every tracked video whose Next_Check_At is now or earlier, sorted by priority. An early batch takes the newly found IDs, then those same due videos by priority, but only as many as fit in the calls its new IDs need. Either run also adds, for every channel with a stream in the run that could go live (upcoming or newly found), that channel's streams marked live that aren't in it yet, so the go-live decision has their fresh status ([Go-live alerts](#go-live-alerts), rule 2).
 2. Split them into `videos.list` calls of up to 50 IDs. The minute run stops at this minute's budget; an early batch makes only the calls its new IDs need. The live streams added in step 1 go into empty slots first and need a call of their own only when every call is full. Each call adds 1 to the quota counter (see [Adapting to load](#adapting-to-load)).
 3. Fill the empty slots in the last call with the upcoming videos checked longest ago, whatever their priority. A call costs 1 unit whether it holds 3 IDs or 50, so these checks are free.
 4. Update each video from the response:
-   - No `liveStreamingDetails` → an ordinary upload: stop watching it (Stop Reason: not a live stream).
+   - No `liveStreamingDetails` → an ordinary upload: stop watching it (Stop_Reason: not a live stream).
    - `actualStartTime` appears → it is live; decide whether to alert by the rules in [Go-live alerts](#go-live-alerts).
    - `actualEndTime` appears → mark it ended and stop checking it.
-   - Video missing from the response → deleted or made private (YouTube doesn't say which): stop watching it (Stop Reason: unavailable).
+   - Video missing from the response → deleted or made private (YouTube doesn't say which): stop watching it (Stop_Reason: unavailable).
    - `scheduledStartTime` changed → reschedule it.
-5. Set each checked video's next `nextCheckAt` from its new state.
+5. Set each checked video's next Next_Check_At from its new state.
 
 A stopped video keeps its row, like an ended one, so a later ping or feed entry for it is recognised and not checked again.
 
@@ -90,7 +90,7 @@ A stopped video keeps its row, like an ended one, so a later ping or feed entry 
 1. A go-live alert is sent when a **channel** goes from not live to live. That includes a channel that went offline and came back, which YouTube treats as a new video.
 2. A check run decides alerts only after all its calls have returned. The channel's other streams marked live were checked in the same run (step 1 of [What each check run does](#what-each-check-run-does)), so a stream that already ended but isn't marked ended yet can't block the alert. The alert's stream title comes from the call that saw the stream go live.
 3. A second stream going live while another on the same channel is live sends no alert; followers already know the channel is live, and the app shows both streams.
-4. Each stream alerts at most once: its Notified At is set before the alert is sent, and cleared only if FCM clearly rejects the send (NFR-9).
+4. Each stream alerts at most once: its Notified_At is set before the alert is sent, and cleared only if FCM clearly rejects the send (NFR-9).
 5. A video first seen after it has ended is stored as ended and never alerts. One first seen already live alerts only if it started in the last 30 minutes.
 6. Ended and stopped streams are kept 30 days, then deleted. Until then the row marks the video as already seen, because WebSub can ping late or twice and a channel's RSS feed always lists its latest 15 videos, however old. After that, the age rule in [Check intervals by state](#check-intervals-by-state) keeps the video from being checked again, and rule 5 keeps it from alerting if it is.
 7. One alert is sent per language topic of the channel. Tapping it opens the stream that triggered it, by its video ID.
@@ -106,7 +106,7 @@ The scheduler compares the units used so far today with how much of the quota da
 
 ## Edge cases
 
-- **Streams that never start:** a stream that isn't live after its scheduled start is checked less often as time passes (see [Check intervals by state](#check-intervals-by-state)), and 24 h after its scheduled start it is no longer watched (Stop Reason: never started). A stream the channel cancels without deleting it ends up here too.
+- **Streams that never start:** a stream that isn't live after its scheduled start is checked less often as time passes (see [Check intervals by state](#check-intervals-by-state)), and 24 h after its scheduled start it is no longer watched (Stop_Reason: never started). A stream the channel cancels without deleting it ends up here too.
 - **Peaks:** Gurdwara streams cluster around the morning programme (Nitnem and Asa di Var, early morning) and the evening programme (Rehras Sahib, around sunset), in each Gurdwara's own time zone. In those hours many streams are about to start or live at once, so a peak minute can need more calls than the per-minute average. That is fine because [Adapting to load](#adapting-to-load) compares units used with time passed: quiet hours run under budget and leave room for the peaks. The [worst-case example](#worst-case-example) treats every minute as a peak minute, so its daily total is an upper bound.
 - **Early starts:** a stream can go live hours before its scheduled time. The spare slots in step 3 of [What each check run does](#what-each-check-run-does) recheck upcoming streams for free, longest-checked first. While there are fewer upcoming streams than spare slots each minute, each is still checked about once a minute. With more, the gap grows: in the worst-case example, 200 far-off streams share 10 spare slots, so each is checked about every 20 minutes. It is never longer than its interval in the table (stretched when ahead of budget).
 
