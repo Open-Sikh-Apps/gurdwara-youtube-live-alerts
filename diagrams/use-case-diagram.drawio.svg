@@ -1,117 +1,1544 @@
-<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="1320" height="1724" viewBox="10.0 -24.0 1320.0 1724.0" content="&lt;mxfile host=&quot;app.diagrams.net&quot;&gt;&lt;diagram id=&quot;Use case diagram&quot; name=&quot;Use case diagram&quot;&gt;&lt;mxGraphModel dx=&quot;1600&quot; dy=&quot;1000&quot; grid=&quot;1&quot; gridSize=&quot;10&quot; guides=&quot;1&quot; tooltips=&quot;1&quot; connect=&quot;1&quot; arrows=&quot;1&quot; fold=&quot;1&quot; page=&quot;0&quot; pageScale=&quot;1&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot; /&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot; /&gt;&lt;mxCell id=&quot;SYS&quot; value=&quot;Nearby Gurdwara Live Alerts&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=none;align=left;verticalAlign=top;spacingLeft=10;spacingTop=4;arcSize=2;fontColor=#555555;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;230.0&quot; y=&quot;100.0&quot; width=&quot;850.0&quot; height=&quot;1560.0&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;signin&quot; value=&quot;Sign in (optional)&quot; style=&quot;ellipse;whiteSpace=wrap;html=1;align=center;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;330.0&quot; y=&quot;138.0&quot; width=&quot;240.0&quot; height=&quot;44.0&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;delacct&quot; value=&quot;Delete account&quot; style=&quot;ellipse;whiteSpace=wrap;html=1;align=center;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;330.0&quot; y=&quot;378.0&quot; width=&quot;240.0&quot; height=&quot;44.0&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;select&quot; value=&quot;Select location&quot; style=&quot;ellipse;whiteSpace=wrap;html=1;align=center;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;330.0&quot; y=&quot;438.0&quot; width=&quot;240.0&quot; height=&quot;44.0&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;radius&quot; value=&quot;Set search radius&quot; style=&quot;ellipse;whiteSpace=wrap;html=1;align=center;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;330.0&quot; y=&quot;498.0&quot; width=&quot;240.0&quot; height=&quot;44.0&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;nearby&quot; value=&quot;View nearby channels&quot; style=&quot;ellipse;whiteSpace=wrap;html=1;align=center;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;330.0&quot; y=&quot;558.0&quot; width=&quot;240.0&quot; height=&quot;44.0&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;search&quot; value=&quot;Search channels&quot; style=&quot;ellipse;whiteSpace=wrap;html=1;align=center;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;330.0&quot; y=&quot;618.0&quot; width=&quot;240.0&quot; height=&quot;44.0&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;saved&quot; value=&quot;View saved channels&quot; style=&quot;ellipse;whiteSpace=wrap;html=1;align=center;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;330.0&quot; y=&quot;678.0&quot; width=&quot;240.0&quot; height=&quot;44.0&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;all&quot; value=&quot;View all channels&quot; style=&quot;ellipse;whiteSpace=wrap;html=1;align=center;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;330.0&quot; y=&quot;738.0&quot; width=&quot;240.0&quot; height=&quot;44.0&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;suggest&quot; value=&quot;Suggest a channel&quot; style=&quot;ellipse;whiteSpace=wrap;html=1;align=center;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;330.0&quot; y=&quot;798.0&quot; width=&quot;240.0&quot; height=&quot;44.0&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;lang&quot; value=&quot;Change language&quot; style=&quot;ellipse;whiteSpace=wrap;html=1;align=center;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;330.0&quot; y=&quot;258.0&quot; width=&quot;240.0&quot; height=&quot;44.0&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;tone&quot; value=&quot;Change alert tone&quot; style=&quot;ellipse;whiteSpace=wrap;html=1;align=center;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;330.0&quot; y=&quot;318.0&quot; width=&quot;240.0&quot; height=&quot;44.0&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;open&quot; value=&quot;Open live stream&quot; style=&quot;ellipse;whiteSpace=wrap;html=1;align=center;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;330.0&quot; y=&quot;858.0&quot; width=&quot;240.0&quot; height=&quot;44.0&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;dirs&quot; value=&quot;Open directions to Gurdwara&quot; style=&quot;ellipse;whiteSpace=wrap;html=1;align=center;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;330.0&quot; y=&quot;918.0&quot; width=&quot;240.0&quot; height=&quot;44.0&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;golive&quot; value=&quot;Receive go-live alert&quot; style=&quot;ellipse;whiteSpace=wrap;html=1;align=center;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;330.0&quot; y=&quot;978.0&quot; width=&quot;240.0&quot; height=&quot;44.0&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;approved&quot; value=&quot;Receive channel-added alert&quot; style=&quot;ellipse;whiteSpace=wrap;html=1;align=center;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;330.0&quot; y=&quot;1038.0&quot; width=&quot;240.0&quot; height=&quot;44.0&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;sugalert&quot; value=&quot;Receive new-suggestion alert&quot; style=&quot;ellipse;whiteSpace=wrap;html=1;align=center;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;330.0&quot; y=&quot;1108.0&quot; width=&quot;240.0&quot; height=&quot;44.0&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;review&quot; value=&quot;Review suggestions&quot; style=&quot;ellipse;whiteSpace=wrap;html=1;align=center;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;330.0&quot; y=&quot;1168.0&quot; width=&quot;240.0&quot; height=&quot;44.0&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;manage&quot; value=&quot;Manage channels&quot; style=&quot;ellipse;whiteSpace=wrap;html=1;align=center;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;330.0&quot; y=&quot;1258.0&quot; width=&quot;240.0&quot; height=&quot;44.0&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;setloc&quot; value=&quot;Link channel to a Gurdwara&quot; style=&quot;ellipse;whiteSpace=wrap;html=1;align=center;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;530.0&quot; y=&quot;1348.0&quot; width=&quot;220.0&quot; height=&quot;44.0&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;devloc&quot; value=&quot;Use device location&quot; style=&quot;ellipse;whiteSpace=wrap;html=1;align=center;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;735.0&quot; y=&quot;408.0&quot; width=&quot;230.0&quot; height=&quot;44.0&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;manual&quot; value=&quot;Pick a place from the list&quot; style=&quot;ellipse;whiteSpace=wrap;html=1;align=center;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;735.0&quot; y=&quot;468.0&quot; width=&quot;230.0&quot; height=&quot;44.0&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;save&quot; value=&quot;Save channel&quot; style=&quot;ellipse;whiteSpace=wrap;html=1;align=center;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;735.0&quot; y=&quot;558.0&quot; width=&quot;230.0&quot; height=&quot;44.0&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;browse&quot; value=&quot;Browse channels&quot; style=&quot;ellipse;whiteSpace=wrap;html=1;align=center;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;735.0&quot; y=&quot;648.0&quot; width=&quot;230.0&quot; height=&quot;44.0&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;bell&quot; value=&quot;Turn on bell (Notify me)&quot; style=&quot;ellipse;whiteSpace=wrap;html=1;align=center;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;735.0&quot; y=&quot;738.0&quot; width=&quot;230.0&quot; height=&quot;44.0&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;allow&quot; value=&quot;Allow notifications&quot; style=&quot;ellipse;whiteSpace=wrap;html=1;align=center;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;735.0&quot; y=&quot;818.0&quot; width=&quot;230.0&quot; height=&quot;44.0&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;detect&quot; value=&quot;Detect new streams&quot; style=&quot;ellipse;whiteSpace=wrap;html=1;align=center;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;735.0&quot; y=&quot;1428.0&quot; width=&quot;230.0&quot; height=&quot;44.0&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;rss&quot; value=&quot;Check RSS feeds (backup)&quot; style=&quot;ellipse;whiteSpace=wrap;html=1;align=center;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;735.0&quot; y=&quot;1488.0&quot; width=&quot;230.0&quot; height=&quot;44.0&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;check&quot; value=&quot;Check live status *&quot; style=&quot;ellipse;whiteSpace=wrap;html=1;align=center;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;735.0&quot; y=&quot;1548.0&quot; width=&quot;230.0&quot; height=&quot;44.0&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;renew&quot; value=&quot;Renew expiring leases&quot; style=&quot;ellipse;whiteSpace=wrap;html=1;align=center;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;735.0&quot; y=&quot;1608.0&quot; width=&quot;230.0&quot; height=&quot;44.0&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ACCT&quot; value=&quot;Account holder&quot; style=&quot;shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;85.0&quot; y=&quot;140.0&quot; width=&quot;30.0&quot; height=&quot;60.0&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;g1&quot; value=&quot;&quot; style=&quot;html=1;rounded=0;strokeWidth=1.2;endArrow=block;endFill=0;endSize=12;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;USER&quot; target=&quot;ACCT&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;g2&quot; value=&quot;&quot; style=&quot;html=1;rounded=0;strokeWidth=1.2;endArrow=block;endFill=0;endSize=12;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;ADMIN&quot; target=&quot;ACCT&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;45&quot; y=&quot;1190&quot; /&gt;&lt;mxPoint x=&quot;45&quot; y=&quot;170&quot; /&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;USER&quot; value=&quot;User&quot; style=&quot;shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;85.0&quot; y=&quot;610.0&quot; width=&quot;30.0&quot; height=&quot;60.0&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;ADMIN&quot; value=&quot;Admin&quot; style=&quot;shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;85.0&quot; y=&quot;1160.0&quot; width=&quot;30.0&quot; height=&quot;60.0&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;FCM&quot; value=&quot;&amp;lt;b&amp;gt;FCM&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font color=&amp;quot;#555555&amp;quot; style=&amp;quot;font-size: 11px;&amp;quot;&amp;gt;Push service&amp;lt;/font&amp;gt;&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;align=center;arcSize=12;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;1125.0&quot; y=&quot;1037.0&quot; width=&quot;150.0&quot; height=&quot;56.0&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;YT&quot; value=&quot;YouTube&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;align=center;arcSize=12;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;1125.0&quot; y=&quot;858.0&quot; width=&quot;150.0&quot; height=&quot;44.0&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;S10&quot; value=&quot;&amp;lt;b&amp;gt;Scheduler&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font color=&amp;quot;#555555&amp;quot; style=&amp;quot;font-size: 11px;&amp;quot;&amp;gt;every 10 min&amp;lt;/font&amp;gt;&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;align=center;arcSize=12;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;50.0&quot; y=&quot;1482.0&quot; width=&quot;140.0&quot; height=&quot;56.0&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;S1&quot; value=&quot;&amp;lt;b&amp;gt;Scheduler&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font color=&amp;quot;#555555&amp;quot; style=&amp;quot;font-size: 11px;&amp;quot;&amp;gt;every minute&amp;lt;/font&amp;gt;&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;align=center;arcSize=12;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;50.0&quot; y=&quot;1542.0&quot; width=&quot;140.0&quot; height=&quot;56.0&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;SH&quot; value=&quot;&amp;lt;b&amp;gt;Scheduler&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;font color=&amp;quot;#555555&amp;quot; style=&amp;quot;font-size: 11px;&amp;quot;&amp;gt;hourly&amp;lt;/font&amp;gt;&quot; style=&quot;rounded=1;whiteSpace=wrap;html=1;align=center;arcSize=12;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;50.0&quot; y=&quot;1602.0&quot; width=&quot;140.0&quot; height=&quot;56.0&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e0&quot; value=&quot;&quot; style=&quot;endArrow=none;html=1;rounded=0;strokeWidth=1.2;entryX=0;entryY=0.5;entryDx=0;entryDy=0;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;ACCT&quot; target=&quot;signin&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e1&quot; value=&quot;&quot; style=&quot;endArrow=none;html=1;rounded=0;strokeWidth=1.2;entryX=0;entryY=0.5;entryDx=0;entryDy=0;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;USER&quot; target=&quot;delacct&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e2&quot; value=&quot;&quot; style=&quot;endArrow=none;html=1;rounded=0;strokeWidth=1.2;entryX=0;entryY=0.5;entryDx=0;entryDy=0;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;USER&quot; target=&quot;select&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e3&quot; value=&quot;&quot; style=&quot;endArrow=none;html=1;rounded=0;strokeWidth=1.2;entryX=0;entryY=0.5;entryDx=0;entryDy=0;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;USER&quot; target=&quot;radius&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e4&quot; value=&quot;&quot; style=&quot;endArrow=none;html=1;rounded=0;strokeWidth=1.2;entryX=0;entryY=0.5;entryDx=0;entryDy=0;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;USER&quot; target=&quot;nearby&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e5&quot; value=&quot;&quot; style=&quot;endArrow=none;html=1;rounded=0;strokeWidth=1.2;entryX=0;entryY=0.5;entryDx=0;entryDy=0;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;USER&quot; target=&quot;search&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e6&quot; value=&quot;&quot; style=&quot;endArrow=none;html=1;rounded=0;strokeWidth=1.2;entryX=0;entryY=0.5;entryDx=0;entryDy=0;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;USER&quot; target=&quot;saved&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e7&quot; value=&quot;&quot; style=&quot;endArrow=none;html=1;rounded=0;strokeWidth=1.2;entryX=0;entryY=0.5;entryDx=0;entryDy=0;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;USER&quot; target=&quot;all&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e8&quot; value=&quot;&quot; style=&quot;endArrow=none;html=1;rounded=0;strokeWidth=1.2;entryX=0;entryY=0.5;entryDx=0;entryDy=0;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;USER&quot; target=&quot;suggest&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e9&quot; value=&quot;&quot; style=&quot;endArrow=none;html=1;rounded=0;strokeWidth=1.2;entryX=0;entryY=0.5;entryDx=0;entryDy=0;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;ACCT&quot; target=&quot;lang&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e10&quot; value=&quot;&quot; style=&quot;endArrow=none;html=1;rounded=0;strokeWidth=1.2;entryX=0;entryY=0.5;entryDx=0;entryDy=0;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;ACCT&quot; target=&quot;tone&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e11&quot; value=&quot;&quot; style=&quot;endArrow=none;html=1;rounded=0;strokeWidth=1.2;entryX=0;entryY=0.5;entryDx=0;entryDy=0;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;USER&quot; target=&quot;open&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e12&quot; value=&quot;&quot; style=&quot;endArrow=none;html=1;rounded=0;strokeWidth=1.2;entryX=0;entryY=0.5;entryDx=0;entryDy=0;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;USER&quot; target=&quot;dirs&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e13&quot; value=&quot;&quot; style=&quot;endArrow=none;html=1;rounded=0;strokeWidth=1.2;entryX=0;entryY=0.5;entryDx=0;entryDy=0;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;USER&quot; target=&quot;golive&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e14&quot; value=&quot;&quot; style=&quot;endArrow=none;html=1;rounded=0;strokeWidth=1.2;entryX=0;entryY=0.5;entryDx=0;entryDy=0;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;USER&quot; target=&quot;approved&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e15&quot; value=&quot;&quot; style=&quot;endArrow=none;html=1;rounded=0;strokeWidth=1.2;entryX=0;entryY=0.5;entryDx=0;entryDy=0;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;ADMIN&quot; target=&quot;sugalert&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e16&quot; value=&quot;&quot; style=&quot;endArrow=none;html=1;rounded=0;strokeWidth=1.2;entryX=0;entryY=0.5;entryDx=0;entryDy=0;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;ADMIN&quot; target=&quot;review&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e17&quot; value=&quot;&quot; style=&quot;endArrow=none;html=1;rounded=0;strokeWidth=1.2;entryX=0;entryY=0.5;entryDx=0;entryDy=0;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;ADMIN&quot; target=&quot;manage&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e18&quot; value=&quot;&quot; style=&quot;endArrow=none;html=1;rounded=0;strokeWidth=1.2;entryX=1;entryY=0.5;entryDx=0;entryDy=0;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;FCM&quot; target=&quot;golive&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e19&quot; value=&quot;&quot; style=&quot;endArrow=none;html=1;rounded=0;strokeWidth=1.2;entryX=1;entryY=0.5;entryDx=0;entryDy=0;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;FCM&quot; target=&quot;approved&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e20&quot; value=&quot;&quot; style=&quot;endArrow=none;html=1;rounded=0;strokeWidth=1.2;entryX=1;entryY=0.5;entryDx=0;entryDy=0;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;FCM&quot; target=&quot;sugalert&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e21&quot; value=&quot;&quot; style=&quot;endArrow=none;html=1;rounded=0;strokeWidth=1.2;entryX=1;entryY=0.5;entryDx=0;entryDy=0;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;YT&quot; target=&quot;open&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e22&quot; value=&quot;&quot; style=&quot;endArrow=none;html=1;rounded=0;strokeWidth=1.2;entryX=1;entryY=0.5;entryDx=0;entryDy=0;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;YT&quot; target=&quot;review&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;1310&quot; y=&quot;880.0&quot; /&gt;&lt;mxPoint x=&quot;1310&quot; y=&quot;1190.0&quot; /&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e23&quot; value=&quot;&quot; style=&quot;endArrow=none;html=1;rounded=0;strokeWidth=1.2;entryX=1;entryY=0.5;entryDx=0;entryDy=0;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;YT&quot; target=&quot;manage&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;1310&quot; y=&quot;880.0&quot; /&gt;&lt;mxPoint x=&quot;1310&quot; y=&quot;1280.0&quot; /&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e24&quot; value=&quot;&quot; style=&quot;endArrow=none;html=1;rounded=0;strokeWidth=1.2;entryX=1;entryY=0.5;entryDx=0;entryDy=0;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;YT&quot; target=&quot;detect&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;1310&quot; y=&quot;880.0&quot; /&gt;&lt;mxPoint x=&quot;1310&quot; y=&quot;1450.0&quot; /&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e25&quot; value=&quot;&quot; style=&quot;endArrow=none;html=1;rounded=0;strokeWidth=1.2;entryX=1;entryY=0.5;entryDx=0;entryDy=0;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;YT&quot; target=&quot;rss&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;1310&quot; y=&quot;880.0&quot; /&gt;&lt;mxPoint x=&quot;1310&quot; y=&quot;1510.0&quot; /&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e26&quot; value=&quot;&quot; style=&quot;endArrow=none;html=1;rounded=0;strokeWidth=1.2;entryX=1;entryY=0.5;entryDx=0;entryDy=0;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;YT&quot; target=&quot;check&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;1310&quot; y=&quot;880.0&quot; /&gt;&lt;mxPoint x=&quot;1310&quot; y=&quot;1570.0&quot; /&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e27&quot; value=&quot;&quot; style=&quot;endArrow=none;html=1;rounded=0;strokeWidth=1.2;entryX=1;entryY=0.5;entryDx=0;entryDy=0;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;YT&quot; target=&quot;renew&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;1310&quot; y=&quot;880.0&quot; /&gt;&lt;mxPoint x=&quot;1310&quot; y=&quot;1630.0&quot; /&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e28&quot; value=&quot;&quot; style=&quot;endArrow=none;html=1;rounded=0;strokeWidth=1.2;entryX=0;entryY=0.5;entryDx=0;entryDy=0;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;S10&quot; target=&quot;rss&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e29&quot; value=&quot;&quot; style=&quot;endArrow=none;html=1;rounded=0;strokeWidth=1.2;entryX=0;entryY=0.5;entryDx=0;entryDy=0;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;S1&quot; target=&quot;check&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e30&quot; value=&quot;&quot; style=&quot;endArrow=none;html=1;rounded=0;strokeWidth=1.2;entryX=0;entryY=0.5;entryDx=0;entryDy=0;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;SH&quot; target=&quot;renew&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e31&quot; value=&quot;&quot; style=&quot;html=1;rounded=0;dashed=1;dashPattern=6 4;strokeWidth=1.2;endFill=1;endArrow=open;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;devloc&quot; target=&quot;select&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e31t&quot; value=&quot;«extend»&quot; style=&quot;edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;fontColor=#555555;labelBackgroundColor=#ffffff;&quot; vertex=&quot;1&quot; connectable=&quot;0&quot; parent=&quot;e31&quot;&gt;&lt;mxGeometry x=&quot;0&quot; relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;mxPoint y=&quot;-12&quot; as=&quot;offset&quot; /&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e32&quot; value=&quot;&quot; style=&quot;html=1;rounded=0;dashed=1;dashPattern=6 4;strokeWidth=1.2;endFill=1;endArrow=open;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;manual&quot; target=&quot;select&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e32t&quot; value=&quot;«extend»&quot; style=&quot;edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;fontColor=#555555;labelBackgroundColor=#ffffff;&quot; vertex=&quot;1&quot; connectable=&quot;0&quot; parent=&quot;e32&quot;&gt;&lt;mxGeometry x=&quot;0&quot; relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;mxPoint y=&quot;-12&quot; as=&quot;offset&quot; /&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e33&quot; value=&quot;&quot; style=&quot;html=1;rounded=0;dashed=1;dashPattern=6 4;strokeWidth=1.2;endFill=1;endArrow=open;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;save&quot; target=&quot;browse&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e33t&quot; value=&quot;«extend»&quot; style=&quot;edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;fontColor=#555555;labelBackgroundColor=#ffffff;&quot; vertex=&quot;1&quot; connectable=&quot;0&quot; parent=&quot;e33&quot;&gt;&lt;mxGeometry x=&quot;0&quot; relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;mxPoint y=&quot;-12&quot; as=&quot;offset&quot; /&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e34&quot; value=&quot;&quot; style=&quot;html=1;rounded=0;dashed=1;dashPattern=6 4;strokeWidth=1.2;endFill=1;endArrow=open;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;bell&quot; target=&quot;browse&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e34t&quot; value=&quot;«extend»&quot; style=&quot;edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;fontColor=#555555;labelBackgroundColor=#ffffff;&quot; vertex=&quot;1&quot; connectable=&quot;0&quot; parent=&quot;e34&quot;&gt;&lt;mxGeometry x=&quot;0&quot; relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;mxPoint y=&quot;-12&quot; as=&quot;offset&quot; /&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e35&quot; value=&quot;&quot; style=&quot;html=1;rounded=0;dashed=1;dashPattern=6 4;strokeWidth=1.2;endFill=1;endArrow=open;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;allow&quot; target=&quot;bell&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e35t&quot; value=&quot;«extend» when needed (FR-10)&quot; style=&quot;edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;fontColor=#555555;labelBackgroundColor=#ffffff;&quot; vertex=&quot;1&quot; connectable=&quot;0&quot; parent=&quot;e35&quot;&gt;&lt;mxGeometry x=&quot;0&quot; relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;mxPoint y=&quot;-12&quot; as=&quot;offset&quot; /&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e36&quot; value=&quot;&quot; style=&quot;html=1;rounded=0;dashed=1;dashPattern=6 4;strokeWidth=1.2;endFill=1;endArrow=open;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;setloc&quot; target=&quot;manage&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e36t&quot; value=&quot;«extend»&quot; style=&quot;edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;fontColor=#555555;labelBackgroundColor=#ffffff;&quot; vertex=&quot;1&quot; connectable=&quot;0&quot; parent=&quot;e36&quot;&gt;&lt;mxGeometry x=&quot;0&quot; relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;mxPoint y=&quot;-12&quot; as=&quot;offset&quot; /&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e37&quot; value=&quot;&quot; style=&quot;html=1;rounded=0;dashed=1;dashPattern=6 4;strokeWidth=1.2;endFill=1;endArrow=open;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;bell&quot; target=&quot;save&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;1020&quot; y=&quot;760&quot; /&gt;&lt;mxPoint x=&quot;1020&quot; y=&quot;580&quot; /&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e37t&quot; value=&quot;«include»&quot; style=&quot;edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;fontColor=#555555;labelBackgroundColor=#ffffff;&quot; vertex=&quot;1&quot; connectable=&quot;0&quot; parent=&quot;e37&quot;&gt;&lt;mxGeometry x=&quot;0&quot; relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;mxPoint y=&quot;-12&quot; as=&quot;offset&quot; /&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e38&quot; value=&quot;&quot; style=&quot;html=1;rounded=0;strokeWidth=1.2;endArrow=block;endFill=0;endSize=12;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;nearby&quot; target=&quot;browse&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e39&quot; value=&quot;&quot; style=&quot;html=1;rounded=0;strokeWidth=1.2;endArrow=block;endFill=0;endSize=12;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;search&quot; target=&quot;browse&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e40&quot; value=&quot;&quot; style=&quot;html=1;rounded=0;strokeWidth=1.2;endArrow=block;endFill=0;endSize=12;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;saved&quot; target=&quot;browse&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e41&quot; value=&quot;&quot; style=&quot;html=1;rounded=0;strokeWidth=1.2;endArrow=block;endFill=0;endSize=12;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;all&quot; target=&quot;browse&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;t0&quot; value=&quot;Nearby Gurdwara YouTube Live Alerts: use case diagram&quot; style=&quot;text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=18;fontColor=#000000;fontStyle=1;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;30.0&quot; y=&quot;-4.0&quot; width=&quot;900&quot; height=&quot;28&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;t1&quot; value=&quot;Solid line: the actor takes part. Dashed arrow: «extend» (optional step) or «include» (always happens), as labelled.&quot; style=&quot;text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=12;fontColor=#555555;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;30.0&quot; y=&quot;30.0&quot; width=&quot;1100&quot; height=&quot;20&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;t2&quot; value=&quot;Hollow arrow: is a kind of (each view is a way to browse channels; User and Admin are kinds of Account holder). * Check order and intervals are set in docs/live-status-checking.md.&quot; style=&quot;text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=12;fontColor=#555555;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;30.0&quot; y=&quot;50.0&quot; width=&quot;1100&quot; height=&quot;20&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;editgw&quot; value=&quot;Edit Gurdwara details&quot; style=&quot;ellipse;whiteSpace=wrap;html=1;align=center;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;270.0&quot; y=&quot;1348.0&quot; width=&quot;220.0&quot; height=&quot;44.0&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e43&quot; value=&quot;&quot; style=&quot;endArrow=none;html=1;rounded=0;strokeWidth=1.2;entryX=0;entryY=0.5;entryDx=0;entryDy=0;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;ADMIN&quot; target=&quot;editgw&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e44&quot; value=&quot;&quot; style=&quot;html=1;rounded=0;dashed=1;dashPattern=6 4;strokeWidth=1.2;endFill=1;endArrow=open;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;editgw&quot; target=&quot;manage&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e44t&quot; value=&quot;«extend»&quot; style=&quot;edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;fontColor=#555555;labelBackgroundColor=#ffffff;&quot; vertex=&quot;1&quot; connectable=&quot;0&quot; parent=&quot;e44&quot;&gt;&lt;mxGeometry x=&quot;0&quot; relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;mxPoint y=&quot;-12&quot; as=&quot;offset&quot; /&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e42&quot; value=&quot;&quot; style=&quot;html=1;rounded=0;dashed=1;dashPattern=6 4;strokeWidth=1.2;endFill=1;endArrow=open;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;manage&quot; target=&quot;review&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e42t&quot; value=&quot;«extend» on approval&quot; style=&quot;edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;fontColor=#555555;labelBackgroundColor=#ffffff;&quot; vertex=&quot;1&quot; connectable=&quot;0&quot; parent=&quot;e42&quot;&gt;&lt;mxGeometry x=&quot;0&quot; relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;mxPoint as=&quot;offset&quot; /&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;signout&quot; value=&quot;Sign out&quot; style=&quot;ellipse;whiteSpace=wrap;html=1;align=center;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;330.0&quot; y=&quot;198.0&quot; width=&quot;240.0&quot; height=&quot;44.0&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e50&quot; value=&quot;&quot; style=&quot;endArrow=none;html=1;rounded=0;strokeWidth=1.2;entryX=0;entryY=0.5;entryDx=0;entryDy=0;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;ACCT&quot; target=&quot;signout&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e51&quot; value=&quot;&quot; style=&quot;html=1;rounded=0;dashed=1;dashPattern=6 4;strokeWidth=1.2;endFill=1;endArrow=open;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;allow&quot; target=&quot;suggest&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e51t&quot; value=&quot;«extend»&quot; style=&quot;edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;fontColor=#555555;labelBackgroundColor=#ffffff;&quot; vertex=&quot;1&quot; connectable=&quot;0&quot; parent=&quot;e51&quot;&gt;&lt;mxGeometry x=&quot;0&quot; relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;mxPoint y=&quot;-12&quot; as=&quot;offset&quot; /&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e52&quot; value=&quot;&quot; style=&quot;html=1;rounded=0;dashed=1;dashPattern=6 4;strokeWidth=1.2;endFill=1;endArrow=open;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;&quot; edge=&quot;1&quot; parent=&quot;1&quot; source=&quot;allow&quot; target=&quot;signin&quot;&gt;&lt;mxGeometry relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;Array as=&quot;points&quot;&gt;&lt;mxPoint x=&quot;1065&quot; y=&quot;840&quot; /&gt;&lt;mxPoint x=&quot;1065&quot; y=&quot;160&quot; /&gt;&lt;/Array&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;e52t&quot; value=&quot;«extend»&quot; style=&quot;edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=11;fontColor=#555555;labelBackgroundColor=#ffffff;&quot; vertex=&quot;1&quot; connectable=&quot;0&quot; parent=&quot;e52&quot;&gt;&lt;mxGeometry x=&quot;0.6&quot; relative=&quot;1&quot; as=&quot;geometry&quot;&gt;&lt;mxPoint y=&quot;-12&quot; as=&quot;offset&quot; /&gt;&lt;/mxGeometry&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;">
-<rect x="10.0" y="-24.0" width="1320.0" height="1724.0" fill="#ffffff"/>
-<defs><marker id="open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10" fill="none" stroke="#000000"/></marker><marker id="gen" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L12 6L0 12z" fill="#ffffff" stroke="#000000"/></marker></defs>
-<text x="30.0" y="16.3" font-size="18" font-weight="bold" fill="#000000">Nearby Gurdwara YouTube Live Alerts: use case diagram</text>
-<text x="30.0" y="44.2" font-size="12" fill="#555555">Solid line: the actor takes part. Dashed arrow: «extend» (optional step) or «include» (always happens), as labelled.</text>
-<text x="30.0" y="64.2" font-size="12" fill="#555555">Hollow arrow: is a kind of (each view is a way to browse channels; User and Admin are kinds of Account holder). * Check order and intervals are set in docs/live-status-checking.md.</text>
-<rect x="230" y="100" width="850" height="1560" rx="10" fill="none" stroke="#000000" stroke-dasharray="6 4"/>
-<text x="242" y="122.0" font-size="12" fill="#555555">Nearby Gurdwara Live Alerts</text>
-<path d="M100.0 610.0L100.0 226.0" stroke="#000000" stroke-width="1.2" fill="none" marker-end="url(#gen)"/>
-<path d="M85.0 1190.0L45.0 1190.0L45.0 170.0L85.0 170.0" stroke="#000000" stroke-width="1.2" fill="none" marker-end="url(#gen)"/>
-<path d="M115.0 142.6L330.0 160.0" stroke="#000000" stroke-width="1.2" fill="none"/>
-<path d="M115.0 612.6L330.0 400.0" stroke="#000000" stroke-width="1.2" fill="none"/>
-<path d="M115.0 617.6L330.0 460.0" stroke="#000000" stroke-width="1.2" fill="none"/>
-<path d="M115.0 622.6L330.0 520.0" stroke="#000000" stroke-width="1.2" fill="none"/>
-<path d="M115.0 627.5L330.0 580.0" stroke="#000000" stroke-width="1.2" fill="none"/>
-<path d="M115.0 632.5L330.0 640.0" stroke="#000000" stroke-width="1.2" fill="none"/>
-<path d="M115.0 637.5L330.0 700.0" stroke="#000000" stroke-width="1.2" fill="none"/>
-<path d="M115.0 642.5L330.0 760.0" stroke="#000000" stroke-width="1.2" fill="none"/>
-<path d="M115.0 647.5L330.0 820.0" stroke="#000000" stroke-width="1.2" fill="none"/>
-<path d="M115.0 158.6L330.0 280.0" stroke="#000000" stroke-width="1.2" fill="none"/>
-<path d="M115.0 166.6L330.0 340.0" stroke="#000000" stroke-width="1.2" fill="none"/>
-<path d="M115.0 652.5L330.0 880.0" stroke="#000000" stroke-width="1.2" fill="none"/>
-<path d="M115.0 657.4L330.0 940.0" stroke="#000000" stroke-width="1.2" fill="none"/>
-<path d="M115.0 662.4L330.0 1000.0" stroke="#000000" stroke-width="1.2" fill="none"/>
-<path d="M115.0 667.4L330.0 1060.0" stroke="#000000" stroke-width="1.2" fill="none"/>
-<path d="M115.0 1162.6L330.0 1130.0" stroke="#000000" stroke-width="1.2" fill="none"/>
-<path d="M115.0 1180.9L330.0 1190.0" stroke="#000000" stroke-width="1.2" fill="none"/>
-<path d="M115.0 1199.1L330.0 1280.0" stroke="#000000" stroke-width="1.2" fill="none"/>
-<path d="M1125.0 1057.3L570.0 1000.0" stroke="#000000" stroke-width="1.2" fill="none"/>
-<path d="M1125.0 1064.4L570.0 1060.0" stroke="#000000" stroke-width="1.2" fill="none"/>
-<path d="M1125.0 1072.7L570.0 1130.0" stroke="#000000" stroke-width="1.2" fill="none"/>
-<path d="M1125.0 880.0L570.0 880.0" stroke="#000000" stroke-width="1.2" fill="none"/>
-<path d="M1275.0 880.0L1310.0 880.0L1310.0 1190.0L570.0 1190.0" stroke="#000000" stroke-width="1.2" fill="none"/>
-<path d="M1275.0 880.0L1310.0 880.0L1310.0 1280.0L570.0 1280.0" stroke="#000000" stroke-width="1.2" fill="none"/>
-<path d="M1275.0 880.0L1310.0 880.0L1310.0 1450.0L965.0 1450.0" stroke="#000000" stroke-width="1.2" fill="none"/>
-<path d="M1275.0 880.0L1310.0 880.0L1310.0 1510.0L965.0 1510.0" stroke="#000000" stroke-width="1.2" fill="none"/>
-<path d="M1275.0 880.0L1310.0 880.0L1310.0 1570.0L965.0 1570.0" stroke="#000000" stroke-width="1.2" fill="none"/>
-<path d="M1275.0 880.0L1310.0 880.0L1310.0 1630.0L965.0 1630.0" stroke="#000000" stroke-width="1.2" fill="none"/>
-<path d="M190.0 1510.0L735.0 1510.0" stroke="#000000" stroke-width="1.2" fill="none"/>
-<path d="M190.0 1570.0L735.0 1570.0" stroke="#000000" stroke-width="1.2" fill="none"/>
-<path d="M190.0 1630.0L735.0 1630.0" stroke="#000000" stroke-width="1.2" fill="none"/>
-<path d="M742.9 438.0L561.1 451.7" stroke="#000000" stroke-width="1.2" fill="none" stroke-dasharray="6 4" marker-end="url(#open)"/>
-<path d="M742.9 482.0L561.1 468.3" stroke="#000000" stroke-width="1.2" fill="none" stroke-dasharray="6 4" marker-end="url(#open)"/>
-<path d="M850.0 602.0L850.0 648.0" stroke="#000000" stroke-width="1.2" fill="none" stroke-dasharray="6 4" marker-end="url(#open)"/>
-<path d="M850.0 738.0L850.0 692.0" stroke="#000000" stroke-width="1.2" fill="none" stroke-dasharray="6 4" marker-end="url(#open)"/>
-<path d="M850.0 818.0L850.0 782.0" stroke="#000000" stroke-width="1.2" fill="none" stroke-dasharray="6 4" marker-end="url(#open)"/>
-<path d="M597.2 1349.7L493.3 1300.5" stroke="#000000" stroke-width="1.2" fill="none" stroke-dasharray="6 4" marker-end="url(#open)"/>
-<path d="M965.0 760.0L1020.0 760.0L1020.0 580.0L965.0 580.0" stroke="#000000" stroke-width="1.2" fill="none" stroke-dasharray="6 4" marker-end="url(#open)"/>
-<path d="M525.8 597.1L775.5 653.2" stroke="#000000" stroke-width="1.2" fill="none" marker-end="url(#gen)"/>
-<path d="M561.1 648.3L742.9 662.0" stroke="#000000" stroke-width="1.2" fill="none" marker-end="url(#gen)"/>
-<path d="M561.1 691.7L742.9 678.0" stroke="#000000" stroke-width="1.2" fill="none" marker-end="url(#gen)"/>
-<path d="M525.8 742.9L775.5 686.8" stroke="#000000" stroke-width="1.2" fill="none" marker-end="url(#gen)"/>
-<path d="M115.0 1217.4L270.0 1370.0" stroke="#000000" stroke-width="1.2" fill="none"/>
-<path d="M396.9 1348.3L433.1 1301.8" stroke="#000000" stroke-width="1.2" fill="none" stroke-dasharray="6 4" marker-end="url(#open)"/>
-<path d="M450.0 1258.0L450.0 1212.0" stroke="#000000" stroke-width="1.2" fill="none" stroke-dasharray="6 4" marker-end="url(#open)"/>
-<path d="M115.0 150.6L330.0 220.0" stroke="#000000" stroke-width="1.2" fill="none"/>
-<path d="M738.7 834.4L565.8 825.8" stroke="#000000" stroke-width="1.2" fill="none" stroke-dasharray="6 4" marker-end="url(#open)"/>
-<path d="M965.0 840.0L1065.0 840.0L1065.0 160.0L570.0 160.0" stroke="#000000" stroke-width="1.2" fill="none" stroke-dasharray="6 4" marker-end="url(#open)"/>
-<ellipse cx="450.0" cy="160.0" rx="120.0" ry="22.0" fill="#ffffff" stroke="#000000"/><text x="450.0" y="164.2" text-anchor="middle" font-size="12" fill="#000000">Sign in (optional)</text>
-<ellipse cx="450.0" cy="400.0" rx="120.0" ry="22.0" fill="#ffffff" stroke="#000000"/><text x="450.0" y="404.2" text-anchor="middle" font-size="12" fill="#000000">Delete account</text>
-<ellipse cx="450.0" cy="460.0" rx="120.0" ry="22.0" fill="#ffffff" stroke="#000000"/><text x="450.0" y="464.2" text-anchor="middle" font-size="12" fill="#000000">Select location</text>
-<ellipse cx="450.0" cy="520.0" rx="120.0" ry="22.0" fill="#ffffff" stroke="#000000"/><text x="450.0" y="524.2" text-anchor="middle" font-size="12" fill="#000000">Set search radius</text>
-<ellipse cx="450.0" cy="580.0" rx="120.0" ry="22.0" fill="#ffffff" stroke="#000000"/><text x="450.0" y="584.2" text-anchor="middle" font-size="12" fill="#000000">View nearby channels</text>
-<ellipse cx="450.0" cy="640.0" rx="120.0" ry="22.0" fill="#ffffff" stroke="#000000"/><text x="450.0" y="644.2" text-anchor="middle" font-size="12" fill="#000000">Search channels</text>
-<ellipse cx="450.0" cy="700.0" rx="120.0" ry="22.0" fill="#ffffff" stroke="#000000"/><text x="450.0" y="704.2" text-anchor="middle" font-size="12" fill="#000000">View saved channels</text>
-<ellipse cx="450.0" cy="760.0" rx="120.0" ry="22.0" fill="#ffffff" stroke="#000000"/><text x="450.0" y="764.2" text-anchor="middle" font-size="12" fill="#000000">View all channels</text>
-<ellipse cx="450.0" cy="820.0" rx="120.0" ry="22.0" fill="#ffffff" stroke="#000000"/><text x="450.0" y="824.2" text-anchor="middle" font-size="12" fill="#000000">Suggest a channel</text>
-<ellipse cx="450.0" cy="280.0" rx="120.0" ry="22.0" fill="#ffffff" stroke="#000000"/><text x="450.0" y="284.2" text-anchor="middle" font-size="12" fill="#000000">Change language</text>
-<ellipse cx="450.0" cy="340.0" rx="120.0" ry="22.0" fill="#ffffff" stroke="#000000"/><text x="450.0" y="344.2" text-anchor="middle" font-size="12" fill="#000000">Change alert tone</text>
-<ellipse cx="450.0" cy="880.0" rx="120.0" ry="22.0" fill="#ffffff" stroke="#000000"/><text x="450.0" y="884.2" text-anchor="middle" font-size="12" fill="#000000">Open live stream</text>
-<ellipse cx="450.0" cy="940.0" rx="120.0" ry="22.0" fill="#ffffff" stroke="#000000"/><text x="450.0" y="944.2" text-anchor="middle" font-size="12" fill="#000000">Open directions to Gurdwara</text>
-<ellipse cx="450.0" cy="1000.0" rx="120.0" ry="22.0" fill="#ffffff" stroke="#000000"/><text x="450.0" y="1004.2" text-anchor="middle" font-size="12" fill="#000000">Receive go-live alert</text>
-<ellipse cx="450.0" cy="1060.0" rx="120.0" ry="22.0" fill="#ffffff" stroke="#000000"/><text x="450.0" y="1064.2" text-anchor="middle" font-size="12" fill="#000000">Receive channel-added alert</text>
-<ellipse cx="450.0" cy="1130.0" rx="120.0" ry="22.0" fill="#ffffff" stroke="#000000"/><text x="450.0" y="1134.2" text-anchor="middle" font-size="12" fill="#000000">Receive new-suggestion alert</text>
-<ellipse cx="450.0" cy="1190.0" rx="120.0" ry="22.0" fill="#ffffff" stroke="#000000"/><text x="450.0" y="1194.2" text-anchor="middle" font-size="12" fill="#000000">Review suggestions</text>
-<ellipse cx="450.0" cy="1280.0" rx="120.0" ry="22.0" fill="#ffffff" stroke="#000000"/><text x="450.0" y="1284.2" text-anchor="middle" font-size="12" fill="#000000">Manage channels</text>
-<ellipse cx="640.0" cy="1370.0" rx="110.0" ry="22.0" fill="#ffffff" stroke="#000000"/><text x="640.0" y="1374.2" text-anchor="middle" font-size="12" fill="#000000">Link channel to a Gurdwara</text>
-<ellipse cx="850.0" cy="430.0" rx="115.0" ry="22.0" fill="#ffffff" stroke="#000000"/><text x="850.0" y="434.2" text-anchor="middle" font-size="12" fill="#000000">Use device location</text>
-<ellipse cx="850.0" cy="490.0" rx="115.0" ry="22.0" fill="#ffffff" stroke="#000000"/><text x="850.0" y="494.2" text-anchor="middle" font-size="12" fill="#000000">Pick a place from the list</text>
-<ellipse cx="850.0" cy="580.0" rx="115.0" ry="22.0" fill="#ffffff" stroke="#000000"/><text x="850.0" y="584.2" text-anchor="middle" font-size="12" fill="#000000">Save channel</text>
-<ellipse cx="850.0" cy="670.0" rx="115.0" ry="22.0" fill="#ffffff" stroke="#000000"/><text x="850.0" y="674.2" text-anchor="middle" font-size="12" fill="#000000">Browse channels</text>
-<ellipse cx="850.0" cy="760.0" rx="115.0" ry="22.0" fill="#ffffff" stroke="#000000"/><text x="850.0" y="764.2" text-anchor="middle" font-size="12" fill="#000000">Turn on bell (Notify me)</text>
-<ellipse cx="850.0" cy="840.0" rx="115.0" ry="22.0" fill="#ffffff" stroke="#000000"/><text x="850.0" y="844.2" text-anchor="middle" font-size="12" fill="#000000">Allow notifications</text>
-<ellipse cx="850.0" cy="1450.0" rx="115.0" ry="22.0" fill="#ffffff" stroke="#000000"/><text x="850.0" y="1454.2" text-anchor="middle" font-size="12" fill="#000000">Detect new streams</text>
-<ellipse cx="850.0" cy="1510.0" rx="115.0" ry="22.0" fill="#ffffff" stroke="#000000"/><text x="850.0" y="1514.2" text-anchor="middle" font-size="12" fill="#000000">Check RSS feeds (backup)</text>
-<ellipse cx="850.0" cy="1570.0" rx="115.0" ry="22.0" fill="#ffffff" stroke="#000000"/><text x="850.0" y="1574.2" text-anchor="middle" font-size="12" fill="#000000">Check live status *</text>
-<ellipse cx="850.0" cy="1630.0" rx="115.0" ry="22.0" fill="#ffffff" stroke="#000000"/><text x="850.0" y="1634.2" text-anchor="middle" font-size="12" fill="#000000">Renew expiring leases</text>
-<ellipse cx="380.0" cy="1370.0" rx="110.0" ry="22.0" fill="#ffffff" stroke="#000000"/><text x="380.0" y="1374.2" text-anchor="middle" font-size="12" fill="#000000">Edit Gurdwara details</text>
-<ellipse cx="450.0" cy="220.0" rx="120.0" ry="22.0" fill="#ffffff" stroke="#000000"/><text x="450.0" y="224.2" text-anchor="middle" font-size="12" fill="#000000">Sign out</text>
-<rect x="622.6" y="424.6" width="58.8" height="16.5" fill="#ffffff"/><text x="652.0" y="436.6" text-anchor="middle" font-size="11" fill="#555555">«extend»</text>
-<rect x="622.6" y="454.9" width="58.8" height="16.5" fill="#ffffff"/><text x="652.0" y="466.9" text-anchor="middle" font-size="11" fill="#555555">«extend»</text>
-<rect x="820.6" y="604.8" width="58.8" height="16.5" fill="#ffffff"/><text x="850.0" y="616.8" text-anchor="middle" font-size="11" fill="#555555">«extend»</text>
-<rect x="820.6" y="694.8" width="58.8" height="16.5" fill="#ffffff"/><text x="850.0" y="706.8" text-anchor="middle" font-size="11" fill="#555555">«extend»</text>
-<rect x="752.1" y="779.8" width="195.8" height="16.5" fill="#ffffff"/><text x="850.0" y="791.8" text-anchor="middle" font-size="11" fill="#555555">«extend» when needed (FR-10)</text>
-<rect x="515.9" y="1304.9" width="58.8" height="16.5" fill="#ffffff"/><text x="545.3" y="1316.9" text-anchor="middle" font-size="11" fill="#555555">«extend»</text>
-<rect x="987.2" y="649.8" width="65.7" height="16.5" fill="#ffffff"/><text x="1020.0" y="661.8" text-anchor="middle" font-size="11" fill="#555555">«include»</text>
-<rect x="385.6" y="1304.8" width="58.8" height="16.5" fill="#ffffff"/><text x="415.0" y="1316.8" text-anchor="middle" font-size="11" fill="#555555">«extend»</text>
-<rect x="379.5" y="1226.8" width="141.0" height="16.5" fill="#ffffff"/><text x="450.0" y="1238.8" text-anchor="middle" font-size="11" fill="#555555">«extend» on approval</text>
-<rect x="622.9" y="809.9" width="58.8" height="16.5" fill="#ffffff"/><text x="652.3" y="821.9" text-anchor="middle" font-size="11" fill="#555555">«extend»</text>
-<rect x="795.6" y="139.8" width="58.8" height="16.5" fill="#ffffff"/><text x="825.0" y="151.8" text-anchor="middle" font-size="11" fill="#555555">«extend»</text>
-<g fill="#ffffff" stroke="#000000" stroke-width="1.2"><circle cx="100" cy="148.0" r="8"/><path d="M100 156.0V180.0M85 164.0H115M100 180.0L87 200.0M100 180.0L113 200.0" fill="none"/></g>
-<text x="100.0" y="218.2" text-anchor="middle" font-size="12" font-weight="bold" fill="#000000">Account holder</text>
-<g fill="#ffffff" stroke="#000000" stroke-width="1.2"><circle cx="100" cy="618.0" r="8"/><path d="M100 626.0V650.0M85 634.0H115M100 650.0L87 670.0M100 650.0L113 670.0" fill="none"/></g>
-<text x="100.0" y="688.2" text-anchor="middle" font-size="12" font-weight="bold" fill="#000000">User</text>
-<g fill="#ffffff" stroke="#000000" stroke-width="1.2"><circle cx="100" cy="1168.0" r="8"/><path d="M100 1176.0V1200.0M85 1184.0H115M100 1200.0L87 1220.0M100 1200.0L113 1220.0" fill="none"/></g>
-<text x="100.0" y="1238.2" text-anchor="middle" font-size="12" font-weight="bold" fill="#000000">Admin</text>
-<rect x="1125.0" y="1037.0" width="150" height="56" rx="6" fill="#ffffff" stroke="#000000"/>
-<text x="1200.0" y="1061.2" text-anchor="middle" font-size="12" font-weight="bold" fill="#000000">FCM</text><text x="1200.0" y="1077.9" text-anchor="middle" font-size="11" fill="#555555">Push service</text>
-<rect x="1125.0" y="858.0" width="150" height="44" rx="6" fill="#ffffff" stroke="#000000"/>
-<text x="1200.0" y="884.2" text-anchor="middle" font-size="12" font-weight="bold" fill="#000000">YouTube</text>
-<rect x="50.0" y="1482.0" width="140" height="56" rx="6" fill="#ffffff" stroke="#000000"/>
-<text x="120.0" y="1506.2" text-anchor="middle" font-size="12" font-weight="bold" fill="#000000">Scheduler</text><text x="120.0" y="1522.9" text-anchor="middle" font-size="11" fill="#555555">every 10 min</text>
-<rect x="50.0" y="1542.0" width="140" height="56" rx="6" fill="#ffffff" stroke="#000000"/>
-<text x="120.0" y="1566.2" text-anchor="middle" font-size="12" font-weight="bold" fill="#000000">Scheduler</text><text x="120.0" y="1582.9" text-anchor="middle" font-size="11" fill="#555555">every minute</text>
-<rect x="50.0" y="1602.0" width="140" height="56" rx="6" fill="#ffffff" stroke="#000000"/>
-<text x="120.0" y="1626.2" text-anchor="middle" font-size="12" font-weight="bold" fill="#000000">Scheduler</text><text x="120.0" y="1642.9" text-anchor="middle" font-size="11" fill="#555555">hourly</text>
+<svg host="65bd71144e" xmlns="http://www.w3.org/2000/svg" style="background: #FFFFFF; background-color: light-dark(#FFFFFF, #121212); color-scheme: light;" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="1283px" height="1679px" viewBox="0 0 1283 1679" id="ge-svg-0lqgBe5c9k5HNhFezFIi" content="&lt;mxfile&gt;&lt;diagram id=&quot;Use case diagram&quot; name=&quot;Use case diagram&quot;&gt;7V1bb9u4Ev41BtIFEuhu59FxmnaBtieou2e3j4zF2ERk0UeXONlff3iVKNmpbYamFDdebCNRvEjfzJAz5Aw58CfLp08ZWC2+4hgmA8+Jnwb+9cDz3CCMyB+a8ixSvDDgKfMMxTzNqROm6F8oMsrUEsUwF2k8qcA4KdCqmTjDaQpnRSMNZBleN7Pd4yRuJKzAHDZegyZMZyCBG9n+RnGx4KmjUMn9GaL5QrbsOuLJHZg9zDNcpqK9hGY6j0H2cDbw/Bv2G3gTcu169L8PvNgSyDZEPfkCxHitJPkfB/4kw7jgV8unCUwo6E04b154Wn1PBtNinwLTn9PNIqKWvHiWOLEvhbSMO/Cv1gtUwOkKzOjTNWENkrYolol4HIN8UeW9R0kywQnOyH2KU1LiChCwUnKbwHvS4NUjzApESDIWyQWm9eWkepTOv7A814RfqqQf9Pl1QCvKZoKlPNoSTgvZEsE9ZD+Szj/mESSl+JhvEGR3zyTtU5nFa5ABcvkFPULyZ5yQl8lFCXIJnxREBIKfIF7CIqMVLFTeCEc+L7hWOCkS8iDq8XxBdyEwl5KXBR/Pq7prmpELQbbtJMwJbCjdh4qkHBEsuJuCkkIzUhnMtmE4pRnIO9B/zvCqQDgFyQct4IJgAzYvcBqw+S3YXH/0etxIZwZmpE+xC9w1TGBBWY20TYSqsAWZPzQAWU5e3jpiU9Gok+AZoIxmC7LABJdlIEZlbh0yildO+rnZglyo72ABtksDsKWij7YK238RXJMU2bYzWwCidiTWkAtDIzLKqW6Z4QSr2YYsck1ABh6JvtIJr4mm7eNmYjgA9K4L1FjD1jEbmhgP8nI+h7n1MVS26oAaOGu4mRgQEpDOLYM2ITDNqapG2y6pJWkJMM/EOFBQY6sjwAA1owbUlk+tgeabGAnwCtq2pP7DmnQSboDmRQbB0hZmIxOMFqPMtn4rMCMtE8uAWAQ547WBatHbAfDSBNPNMSe+VQi/wxnkLDfH54L5hNhags6IBrJaZdi+8laDJ4bScxDHTI+zCqHrGNJIlLfuAMMUrs+FWsSse8sguo4JMx8+MtXUMoSPwoqo0LOmDLtuZAC2JUgrvcoabF9Fo9YNCNeIYpfDIsEzy5h9QemDajnw4RYcY8j1miCGG3O/gZHJ30f7IP6VU64jTaMZMytMz2f6TeSGfthALjDR0RGJLYFts/8WzR4Eu60SwMC7z/CSsuGCIYlyc+PFLhRN9Ht02scyhlOgKiy20DIypXlHF3pt43UlGjU/SuyALDLRv91B63NzP8qMKm9Mg+PNO2ffcIHuKSZLaG5xcAd+RqbpQJJg2+rcmLfppBQ0xMcGa1w3MmHJxrCwvz54LRqldsRAzqBYw80NPBPmQ257CmWygGxM/T6d0tEUwphOopxRv5ZyZU1W3WBkAL0Z/5ZO8Kvm7UBBl1idP6xBF5oYJwhaHZitXFLh0wpliE7rOwkEObQns5EJTXg8mfzYB7l8AVb0slwm41lB3ZMql6cvgAyUtzhHzAzwr+9wURC19iWfKAVlXBYJSuGk8otzhAfUVDTsbh1hpM+Js8BJTKijA3jkbADewnvUFnLn9WjPBbAwlh59W3zdJPi4zGbS5pp+/L5BEgXI2rONuZgVGX6oXAHdC+pXBtN4TF0NKX2IyfbAk24QfVVWiNwJNzSX5X9CxT/00UUo7n7KjOT6+km9ea7aBVkhKonIPbmdw+IWZogABbMp93wjDz3m6YaeYHyLEaF29aCmNy/b5lGFC7aTOIMJ0Tgem+Buo5goytqvaV55Rso1LG944UTNWsRX8YIt0ldvsh83eHrcML7++ue3jthBZYaKNbazA/mE7Pkf9UYpRW/rYuxOlrPIAAQD8KxkWFGq5i/zR9DqE9zLlmPqjvxDp8Uy/AV0GajuFt5M5/1XbqvDjlwDHbYiam8G4nG8RHrTcYcPim5kAOSbydd9ID7IfXtDgavdrFmHtqU7iRLqyH1HLub0gr0VTyMfUCVX+bJ2CiXMgHr5S+/t6H8l5hmkH7eSpHyZTKQVnOfsJcckg+uunnj1VSHe4G2ZUy81Ikl8DrZ6Sf4G8q00GECGQigM4IZNDnBdr8UDjj98PQ/83EsLNcoCOwXpJy5/lHfGfD92ImnEkWEqu71eCdOUWLdxmdC+v5ciBQl5KQkpeA7rPo8rVK01trC1OhSMPBOc8M4I2oxAeKAsjt637mCDMDDBBp/f2eBgNlgQcyt57pj8kWOA/FBUerCRWdlc6vxZbTaKMLgDrU5TFqEaLmbOJtwbU5PTOL3BtBFK1gGomrMh/QZVDTbrAFP/FDFtRILZxzQ4RUzVULUOMA1PEVM1iK0DTKOTxLSOcusA0uEpQloFwHUA6OgUAW1Ex3UA6qUeqP3W+OvQuS70/ZM0opTAtg4gPUkbqg696wLSk7Sg6si8LiA9SQNKjdXrAtSTtKCaUXxdwKppRG13J+kNrs3Ivi5w1TSkeo6rGuzXBaqatlTPUVVjAbtAVdOgqlwwjoCp+9aHK017qteYdj5aeZomVa9R7Xys8jStqp/HM1NfDWqnNpWnaVP1GdDjjPys6KEOta7vNhe9R6Nfe9RuFGj74L7aqRZ6mjZfn0l+HLWkK5J7I9Mk17RI+0xyNYzx7ZM8CE2TXNNa7jPJqwDMt0/v0DVNb00rvs/0VkJGT4DihoNjoKc5w9BniiuRrm+f4pFvmuKasx+Vz3wfZ5SO0Knvb/1oTn1I1/M+4nmUTnN/hzzNaQ/pxd1HRI/SKe2PqOaUh7p51j5htI0DQejNLSgKmFE/eKJaOMGLMMuwWt75VzRj0xp9dBl1RdviuBpwJ6HZElhUoa/yJSEEi3lscuRG0EA7/HGJ4pjWcZXBHP0rmqXIi6GIVB5eDcLrgQjdEgEH7uDlU1MS+hpX1Sk3SpZ79qvwV3GeeIPxFXwqCK3o9dX+/v660ediQDyXC/iyCL6/z+Fro8yhrzmFpW6S9i4gKp4HCYj3LiB9FxDNCb96/7teiYe60VwX4uEfJB7+u3iY2r1EGrxSWoKjCIvmVGm9l9+7sKhoHiQswbuwGBOWy6NIh+assrJTY7/Eo5LaLoQjPEg4wt9BOJz1gp0akULI9+o/u/l+7jr773X4SrFpb0xgSGw0J+fVXcR7JTcdu4H50UGSE/0OkmNHPqSzmNTBWju6GBIXzZWNnupgtR3V9ZqG4zWXKIbRjjWNdoHQtGeCPzxIkoenKckonSVlDC1riE1Jbm0DaUiSNVes1HBtW3tAbtEOOzaeNFen1Ljs3xa8QHMhSgnA/n2x01xyAocMv6eIXLHX3nSkXy+2j1YJvC9+NVZt27dKHZ1Gm6OTw36DPbYD/CZPVK4PC3KqLQKdL3wL9TF1/8757lIlP3kD8ANzEJhnmociSr8GZe+oS7lTsaildb5Qe+5Pi1i/YGobxPJ+oUpsEGeKE0TNYbpfKkefH6oD2GasVAYe6Nbs9GOKC/L3miu3JAOXJ1piq719hld031a6EEY+G9JTBRxW41bNxDkDyRo805YWYEUU3pzkn3BC0CNYqQYO4ws9LtjcndV1f80G8vZVbOC9ITb4jMXxIwpZEYWeCusDSinF8T2lEwTsqG9x9lyVZ80MBnYumOwq67Nz2KZyfAdjB7C6xF67pDkoGshlC+1t6j9QtvuD/C8PXcBZrNSEqB5OviSvamPqpcOqj/GMpN/QMKhzfkjDOXNjQen8YmmPnUID7ARjVMxtH9bwkTTa7LhjWABk8DgkrwmcNzzGeW8w0Fyp7HnQpMoTXahzmkta6mv3akKl49nH4KBFreB9UcvYlMW59HI/6hKw3JVWw6GoYsteyUvHofDBQQ5FEv3Tlhd+Ah+PUpZOaEeUH6MCQjenxaXtE+SmNAPBTTZs4STgSxM6Tag5EdXvvbUaPNDFhpr6U1S9dEToek+98CCv6HCLpJ9eH33kPvm4Tp+hphLTDwGR53G54lrppnafx/X6bS6Osvu65pJt1DpEJdi1ZBttnKPY4qVXLtmGB6lzkg/fu4qXeEUUcS6iHbxznK6D3GaYHg5RZyfa2eIrjimBPv4f&lt;/diagram&gt;&lt;/mxfile&gt;">
+    <style type="text/css">
+        @supports (color: light-dark(#000, #fff)) { #ge-svg-0lqgBe5c9k5HNhFezFIi { --ge-adaptive-bg: light-dark(#ffffff, var(--ge-dark-color, #121212)); --ge-adaptive-fg: light-dark(#000000, var(--ge-light-color, #ffffff)); } }
+    </style>
+    <defs/>
+    <rect fill="#FFFFFF" width="100%" height="100%" x="0" y="0" style="fill: light-dark(rgb(255, 255, 255), rgb(18, 18, 18));"/>
+    <g>
+        <g data-cell-id="0">
+            <g data-cell-id="1">
+                <g data-cell-id="SYS">
+                    <g transform="translate(0.5,0.5)">
+                        <rect x="200" y="95" width="864" height="1583" rx="17.28" ry="17.28" fill="none" stroke="#000000" stroke-dasharray="3 3" pointer-events="all" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                    <g>
+                        <g>
+                            <switch>
+                                <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe flex-start; justify-content: unsafe flex-start; width: 852px; height: 1px; padding-top: 106px; margin-left: 212px;">
+                                        <div style="box-sizing: border-box; font-size: 0; text-align: left; color: #555555; ">
+                                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: light-dark(#555555, #a4a4a4); line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
+                                                Nearby Gurdwara Live Alerts
+                                            </div>
+                                        </div>
+                                    </div>
+                                </foreignObject>
+                                <text x="212" y="118" fill="#555555" font-family="Helvetica" font-size="12px" style="fill: light-dark(rgb(85, 85, 85), rgb(164, 164, 164));">
+                                    Nearby Gurdwara Live Alerts
+                                </text>
+                            </switch>
+                        </g>
+                    </g>
+                </g>
+                <g data-cell-id="signin">
+                    <g transform="translate(0.5,0.5)">
+                        <ellipse cx="420" cy="164" rx="120" ry="22" fill="#ffffff" stroke="#000000" pointer-events="all" style="fill: var(--ge-adaptive-bg, #ffffff); stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                    <g>
+                        <g>
+                            <switch>
+                                <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 238px; height: 1px; padding-top: 164px; margin-left: 301px;">
+                                        <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #000000; ">
+                                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: var(--ge-adaptive-fg, #000000); line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
+                                                Sign in (optional)
+                                            </div>
+                                        </div>
+                                    </div>
+                                </foreignObject>
+                                <text x="420" y="168" fill="#000000" font-family="Helvetica" font-size="12px" text-anchor="middle" style="fill: var(--ge-adaptive-fg, #000000);">
+                                    Sign in (optional)
+                                </text>
+                            </switch>
+                        </g>
+                    </g>
+                </g>
+                <g data-cell-id="delacct">
+                    <g transform="translate(0.5,0.5)">
+                        <ellipse cx="420" cy="404" rx="120" ry="22" fill="#ffffff" stroke="#000000" pointer-events="all" style="fill: var(--ge-adaptive-bg, #ffffff); stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                    <g>
+                        <g>
+                            <switch>
+                                <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 238px; height: 1px; padding-top: 404px; margin-left: 301px;">
+                                        <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #000000; ">
+                                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: var(--ge-adaptive-fg, #000000); line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
+                                                Delete account
+                                            </div>
+                                        </div>
+                                    </div>
+                                </foreignObject>
+                                <text x="420" y="408" fill="#000000" font-family="Helvetica" font-size="12px" text-anchor="middle" style="fill: var(--ge-adaptive-fg, #000000);">
+                                    Delete account
+                                </text>
+                            </switch>
+                        </g>
+                    </g>
+                </g>
+                <g data-cell-id="select">
+                    <g transform="translate(0.5,0.5)">
+                        <ellipse cx="420" cy="464" rx="120" ry="22" fill="#ffffff" stroke="#000000" pointer-events="all" style="fill: var(--ge-adaptive-bg, #ffffff); stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                    <g>
+                        <g>
+                            <switch>
+                                <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 238px; height: 1px; padding-top: 464px; margin-left: 301px;">
+                                        <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #000000; ">
+                                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: var(--ge-adaptive-fg, #000000); line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
+                                                Select location
+                                            </div>
+                                        </div>
+                                    </div>
+                                </foreignObject>
+                                <text x="420" y="468" fill="#000000" font-family="Helvetica" font-size="12px" text-anchor="middle" style="fill: var(--ge-adaptive-fg, #000000);">
+                                    Select location
+                                </text>
+                            </switch>
+                        </g>
+                    </g>
+                </g>
+                <g data-cell-id="radius">
+                    <g transform="translate(0.5,0.5)">
+                        <ellipse cx="420" cy="524" rx="120" ry="22" fill="#ffffff" stroke="#000000" pointer-events="all" style="fill: var(--ge-adaptive-bg, #ffffff); stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                    <g>
+                        <g>
+                            <switch>
+                                <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 238px; height: 1px; padding-top: 524px; margin-left: 301px;">
+                                        <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #000000; ">
+                                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: var(--ge-adaptive-fg, #000000); line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
+                                                Set search radius
+                                            </div>
+                                        </div>
+                                    </div>
+                                </foreignObject>
+                                <text x="420" y="528" fill="#000000" font-family="Helvetica" font-size="12px" text-anchor="middle" style="fill: var(--ge-adaptive-fg, #000000);">
+                                    Set search radius
+                                </text>
+                            </switch>
+                        </g>
+                    </g>
+                </g>
+                <g data-cell-id="nearby">
+                    <g transform="translate(0.5,0.5)">
+                        <ellipse cx="420" cy="584" rx="120" ry="22" fill="#ffffff" stroke="#000000" pointer-events="all" style="fill: var(--ge-adaptive-bg, #ffffff); stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                    <g>
+                        <g>
+                            <switch>
+                                <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 238px; height: 1px; padding-top: 584px; margin-left: 301px;">
+                                        <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #000000; ">
+                                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: var(--ge-adaptive-fg, #000000); line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
+                                                View nearby channels
+                                            </div>
+                                        </div>
+                                    </div>
+                                </foreignObject>
+                                <text x="420" y="588" fill="#000000" font-family="Helvetica" font-size="12px" text-anchor="middle" style="fill: var(--ge-adaptive-fg, #000000);">
+                                    View nearby channels
+                                </text>
+                            </switch>
+                        </g>
+                    </g>
+                </g>
+                <g data-cell-id="search">
+                    <g transform="translate(0.5,0.5)">
+                        <ellipse cx="420" cy="644" rx="120" ry="22" fill="#ffffff" stroke="#000000" pointer-events="all" style="fill: var(--ge-adaptive-bg, #ffffff); stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                    <g>
+                        <g>
+                            <switch>
+                                <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 238px; height: 1px; padding-top: 644px; margin-left: 301px;">
+                                        <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #000000; ">
+                                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: var(--ge-adaptive-fg, #000000); line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
+                                                Search channels
+                                            </div>
+                                        </div>
+                                    </div>
+                                </foreignObject>
+                                <text x="420" y="648" fill="#000000" font-family="Helvetica" font-size="12px" text-anchor="middle" style="fill: var(--ge-adaptive-fg, #000000);">
+                                    Search channels
+                                </text>
+                            </switch>
+                        </g>
+                    </g>
+                </g>
+                <g data-cell-id="saved">
+                    <g transform="translate(0.5,0.5)">
+                        <ellipse cx="420" cy="704" rx="120" ry="22" fill="#ffffff" stroke="#000000" pointer-events="all" style="fill: var(--ge-adaptive-bg, #ffffff); stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                    <g>
+                        <g>
+                            <switch>
+                                <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 238px; height: 1px; padding-top: 704px; margin-left: 301px;">
+                                        <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #000000; ">
+                                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: var(--ge-adaptive-fg, #000000); line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
+                                                View saved channels
+                                            </div>
+                                        </div>
+                                    </div>
+                                </foreignObject>
+                                <text x="420" y="708" fill="#000000" font-family="Helvetica" font-size="12px" text-anchor="middle" style="fill: var(--ge-adaptive-fg, #000000);">
+                                    View saved channels
+                                </text>
+                            </switch>
+                        </g>
+                    </g>
+                </g>
+                <g data-cell-id="all">
+                    <g transform="translate(0.5,0.5)">
+                        <ellipse cx="420" cy="764" rx="120" ry="22" fill="#ffffff" stroke="#000000" pointer-events="all" style="fill: var(--ge-adaptive-bg, #ffffff); stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                    <g>
+                        <g>
+                            <switch>
+                                <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 238px; height: 1px; padding-top: 764px; margin-left: 301px;">
+                                        <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #000000; ">
+                                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: var(--ge-adaptive-fg, #000000); line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
+                                                View all channels
+                                            </div>
+                                        </div>
+                                    </div>
+                                </foreignObject>
+                                <text x="420" y="768" fill="#000000" font-family="Helvetica" font-size="12px" text-anchor="middle" style="fill: var(--ge-adaptive-fg, #000000);">
+                                    View all channels
+                                </text>
+                            </switch>
+                        </g>
+                    </g>
+                </g>
+                <g data-cell-id="suggest">
+                    <g transform="translate(0.5,0.5)">
+                        <ellipse cx="420" cy="824" rx="120" ry="22" fill="#ffffff" stroke="#000000" pointer-events="all" style="fill: var(--ge-adaptive-bg, #ffffff); stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                    <g>
+                        <g>
+                            <switch>
+                                <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 238px; height: 1px; padding-top: 824px; margin-left: 301px;">
+                                        <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #000000; ">
+                                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: var(--ge-adaptive-fg, #000000); line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
+                                                Suggest a channel
+                                            </div>
+                                        </div>
+                                    </div>
+                                </foreignObject>
+                                <text x="420" y="828" fill="#000000" font-family="Helvetica" font-size="12px" text-anchor="middle" style="fill: var(--ge-adaptive-fg, #000000);">
+                                    Suggest a channel
+                                </text>
+                            </switch>
+                        </g>
+                    </g>
+                </g>
+                <g data-cell-id="lang">
+                    <g transform="translate(0.5,0.5)">
+                        <ellipse cx="420" cy="284" rx="120" ry="22" fill="#ffffff" stroke="#000000" pointer-events="all" style="fill: var(--ge-adaptive-bg, #ffffff); stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                    <g>
+                        <g>
+                            <switch>
+                                <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 238px; height: 1px; padding-top: 284px; margin-left: 301px;">
+                                        <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #000000; ">
+                                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: var(--ge-adaptive-fg, #000000); line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
+                                                Change language
+                                            </div>
+                                        </div>
+                                    </div>
+                                </foreignObject>
+                                <text x="420" y="288" fill="#000000" font-family="Helvetica" font-size="12px" text-anchor="middle" style="fill: var(--ge-adaptive-fg, #000000);">
+                                    Change language
+                                </text>
+                            </switch>
+                        </g>
+                    </g>
+                </g>
+                <g data-cell-id="tone">
+                    <g transform="translate(0.5,0.5)">
+                        <ellipse cx="420" cy="344" rx="120" ry="22" fill="#ffffff" stroke="#000000" pointer-events="all" style="fill: var(--ge-adaptive-bg, #ffffff); stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                    <g>
+                        <g>
+                            <switch>
+                                <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 238px; height: 1px; padding-top: 344px; margin-left: 301px;">
+                                        <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #000000; ">
+                                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: var(--ge-adaptive-fg, #000000); line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
+                                                Change alert tone
+                                            </div>
+                                        </div>
+                                    </div>
+                                </foreignObject>
+                                <text x="420" y="348" fill="#000000" font-family="Helvetica" font-size="12px" text-anchor="middle" style="fill: var(--ge-adaptive-fg, #000000);">
+                                    Change alert tone
+                                </text>
+                            </switch>
+                        </g>
+                    </g>
+                </g>
+                <g data-cell-id="open">
+                    <g transform="translate(0.5,0.5)">
+                        <ellipse cx="420" cy="884" rx="120" ry="22" fill="#ffffff" stroke="#000000" pointer-events="all" style="fill: var(--ge-adaptive-bg, #ffffff); stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                    <g>
+                        <g>
+                            <switch>
+                                <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 238px; height: 1px; padding-top: 884px; margin-left: 301px;">
+                                        <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #000000; ">
+                                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: var(--ge-adaptive-fg, #000000); line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
+                                                Open live stream
+                                            </div>
+                                        </div>
+                                    </div>
+                                </foreignObject>
+                                <text x="420" y="888" fill="#000000" font-family="Helvetica" font-size="12px" text-anchor="middle" style="fill: var(--ge-adaptive-fg, #000000);">
+                                    Open live stream
+                                </text>
+                            </switch>
+                        </g>
+                    </g>
+                </g>
+                <g data-cell-id="dirs">
+                    <g transform="translate(0.5,0.5)">
+                        <ellipse cx="420" cy="944" rx="120" ry="22" fill="#ffffff" stroke="#000000" pointer-events="all" style="fill: var(--ge-adaptive-bg, #ffffff); stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                    <g>
+                        <g>
+                            <switch>
+                                <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 238px; height: 1px; padding-top: 944px; margin-left: 301px;">
+                                        <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #000000; ">
+                                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: var(--ge-adaptive-fg, #000000); line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
+                                                Open directions to Gurdwara
+                                            </div>
+                                        </div>
+                                    </div>
+                                </foreignObject>
+                                <text x="420" y="948" fill="#000000" font-family="Helvetica" font-size="12px" text-anchor="middle" style="fill: var(--ge-adaptive-fg, #000000);">
+                                    Open directions to Gurdwara
+                                </text>
+                            </switch>
+                        </g>
+                    </g>
+                </g>
+                <g data-cell-id="golive">
+                    <g transform="translate(0.5,0.5)">
+                        <ellipse cx="420" cy="1004" rx="120" ry="22" fill="#ffffff" stroke="#000000" pointer-events="all" style="fill: var(--ge-adaptive-bg, #ffffff); stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                    <g>
+                        <g>
+                            <switch>
+                                <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 238px; height: 1px; padding-top: 1004px; margin-left: 301px;">
+                                        <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #000000; ">
+                                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: var(--ge-adaptive-fg, #000000); line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
+                                                Receive go-live alert
+                                            </div>
+                                        </div>
+                                    </div>
+                                </foreignObject>
+                                <text x="420" y="1008" fill="#000000" font-family="Helvetica" font-size="12px" text-anchor="middle" style="fill: var(--ge-adaptive-fg, #000000);">
+                                    Receive go-live alert
+                                </text>
+                            </switch>
+                        </g>
+                    </g>
+                </g>
+                <g data-cell-id="approved">
+                    <g transform="translate(0.5,0.5)">
+                        <ellipse cx="420" cy="1064" rx="120" ry="22" fill="#ffffff" stroke="#000000" pointer-events="all" style="fill: var(--ge-adaptive-bg, #ffffff); stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                    <g>
+                        <g>
+                            <switch>
+                                <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 238px; height: 1px; padding-top: 1064px; margin-left: 301px;">
+                                        <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #000000; ">
+                                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: var(--ge-adaptive-fg, #000000); line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
+                                                Receive channel-added alert
+                                            </div>
+                                        </div>
+                                    </div>
+                                </foreignObject>
+                                <text x="420" y="1068" fill="#000000" font-family="Helvetica" font-size="12px" text-anchor="middle" style="fill: var(--ge-adaptive-fg, #000000);">
+                                    Receive channel-added alert
+                                </text>
+                            </switch>
+                        </g>
+                    </g>
+                </g>
+                <g data-cell-id="sugalert">
+                    <g transform="translate(0.5,0.5)">
+                        <ellipse cx="420" cy="1134" rx="120" ry="22" fill="#ffffff" stroke="#000000" pointer-events="all" style="fill: var(--ge-adaptive-bg, #ffffff); stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                    <g>
+                        <g>
+                            <switch>
+                                <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 238px; height: 1px; padding-top: 1134px; margin-left: 301px;">
+                                        <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #000000; ">
+                                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: var(--ge-adaptive-fg, #000000); line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
+                                                Receive new-suggestion alert
+                                            </div>
+                                        </div>
+                                    </div>
+                                </foreignObject>
+                                <text x="420" y="1138" fill="#000000" font-family="Helvetica" font-size="12px" text-anchor="middle" style="fill: var(--ge-adaptive-fg, #000000);">
+                                    Receive new-suggestion alert
+                                </text>
+                            </switch>
+                        </g>
+                    </g>
+                </g>
+                <g data-cell-id="review">
+                    <g transform="translate(0.5,0.5)">
+                        <ellipse cx="420" cy="1194" rx="120" ry="22" fill="#ffffff" stroke="#000000" pointer-events="all" style="fill: var(--ge-adaptive-bg, #ffffff); stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                    <g>
+                        <g>
+                            <switch>
+                                <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 238px; height: 1px; padding-top: 1194px; margin-left: 301px;">
+                                        <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #000000; ">
+                                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: var(--ge-adaptive-fg, #000000); line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
+                                                Review suggestions
+                                            </div>
+                                        </div>
+                                    </div>
+                                </foreignObject>
+                                <text x="420" y="1198" fill="#000000" font-family="Helvetica" font-size="12px" text-anchor="middle" style="fill: var(--ge-adaptive-fg, #000000);">
+                                    Review suggestions
+                                </text>
+                            </switch>
+                        </g>
+                    </g>
+                </g>
+                <g data-cell-id="manage">
+                    <g transform="translate(0.5,0.5)">
+                        <ellipse cx="420" cy="1284" rx="120" ry="22" fill="#ffffff" stroke="#000000" pointer-events="all" style="fill: var(--ge-adaptive-bg, #ffffff); stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                    <g>
+                        <g>
+                            <switch>
+                                <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 238px; height: 1px; padding-top: 1284px; margin-left: 301px;">
+                                        <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #000000; ">
+                                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: var(--ge-adaptive-fg, #000000); line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
+                                                Manage channels
+                                            </div>
+                                        </div>
+                                    </div>
+                                </foreignObject>
+                                <text x="420" y="1288" fill="#000000" font-family="Helvetica" font-size="12px" text-anchor="middle" style="fill: var(--ge-adaptive-fg, #000000);">
+                                    Manage channels
+                                </text>
+                            </switch>
+                        </g>
+                    </g>
+                </g>
+                <g data-cell-id="setloc">
+                    <g transform="translate(0.5,0.5)">
+                        <ellipse cx="610" cy="1374" rx="110" ry="22" fill="#ffffff" stroke="#000000" pointer-events="all" style="fill: var(--ge-adaptive-bg, #ffffff); stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                    <g>
+                        <g>
+                            <switch>
+                                <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 218px; height: 1px; padding-top: 1374px; margin-left: 501px;">
+                                        <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #000000; ">
+                                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: var(--ge-adaptive-fg, #000000); line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
+                                                Link channel to a Gurdwara
+                                            </div>
+                                        </div>
+                                    </div>
+                                </foreignObject>
+                                <text x="610" y="1378" fill="#000000" font-family="Helvetica" font-size="12px" text-anchor="middle" style="fill: var(--ge-adaptive-fg, #000000);">
+                                    Link channel to a Gurdwara
+                                </text>
+                            </switch>
+                        </g>
+                    </g>
+                </g>
+                <g data-cell-id="devloc">
+                    <g transform="translate(0.5,0.5)">
+                        <ellipse cx="820" cy="434" rx="115" ry="22" fill="#ffffff" stroke="#000000" pointer-events="all" style="fill: var(--ge-adaptive-bg, #ffffff); stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                    <g>
+                        <g>
+                            <switch>
+                                <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 228px; height: 1px; padding-top: 434px; margin-left: 706px;">
+                                        <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #000000; ">
+                                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: var(--ge-adaptive-fg, #000000); line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
+                                                Use device location
+                                            </div>
+                                        </div>
+                                    </div>
+                                </foreignObject>
+                                <text x="820" y="438" fill="#000000" font-family="Helvetica" font-size="12px" text-anchor="middle" style="fill: var(--ge-adaptive-fg, #000000);">
+                                    Use device location
+                                </text>
+                            </switch>
+                        </g>
+                    </g>
+                </g>
+                <g data-cell-id="manual">
+                    <g transform="translate(0.5,0.5)">
+                        <ellipse cx="820" cy="494" rx="115" ry="22" fill="#ffffff" stroke="#000000" pointer-events="all" style="fill: var(--ge-adaptive-bg, #ffffff); stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                    <g>
+                        <g>
+                            <switch>
+                                <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 228px; height: 1px; padding-top: 494px; margin-left: 706px;">
+                                        <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #000000; ">
+                                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: var(--ge-adaptive-fg, #000000); line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
+                                                Pick a place from the list
+                                            </div>
+                                        </div>
+                                    </div>
+                                </foreignObject>
+                                <text x="820" y="498" fill="#000000" font-family="Helvetica" font-size="12px" text-anchor="middle" style="fill: var(--ge-adaptive-fg, #000000);">
+                                    Pick a place from the list
+                                </text>
+                            </switch>
+                        </g>
+                    </g>
+                </g>
+                <g data-cell-id="save">
+                    <g transform="translate(0.5,0.5)">
+                        <ellipse cx="820" cy="584" rx="115" ry="22" fill="#ffffff" stroke="#000000" pointer-events="all" style="fill: var(--ge-adaptive-bg, #ffffff); stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                    <g>
+                        <g>
+                            <switch>
+                                <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 228px; height: 1px; padding-top: 584px; margin-left: 706px;">
+                                        <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #000000; ">
+                                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: var(--ge-adaptive-fg, #000000); line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
+                                                Save channel
+                                            </div>
+                                        </div>
+                                    </div>
+                                </foreignObject>
+                                <text x="820" y="588" fill="#000000" font-family="Helvetica" font-size="12px" text-anchor="middle" style="fill: var(--ge-adaptive-fg, #000000);">
+                                    Save channel
+                                </text>
+                            </switch>
+                        </g>
+                    </g>
+                </g>
+                <g data-cell-id="browse">
+                    <g transform="translate(0.5,0.5)">
+                        <ellipse cx="820" cy="674" rx="115" ry="22" fill="#ffffff" stroke="#000000" pointer-events="all" style="fill: var(--ge-adaptive-bg, #ffffff); stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                    <g>
+                        <g>
+                            <switch>
+                                <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 228px; height: 1px; padding-top: 674px; margin-left: 706px;">
+                                        <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #000000; ">
+                                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: var(--ge-adaptive-fg, #000000); line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
+                                                Browse channels
+                                            </div>
+                                        </div>
+                                    </div>
+                                </foreignObject>
+                                <text x="820" y="678" fill="#000000" font-family="Helvetica" font-size="12px" text-anchor="middle" style="fill: var(--ge-adaptive-fg, #000000);">
+                                    Browse channels
+                                </text>
+                            </switch>
+                        </g>
+                    </g>
+                </g>
+                <g data-cell-id="bell">
+                    <g transform="translate(0.5,0.5)">
+                        <ellipse cx="820" cy="764" rx="115" ry="22" fill="#ffffff" stroke="#000000" pointer-events="all" style="fill: var(--ge-adaptive-bg, #ffffff); stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                    <g>
+                        <g>
+                            <switch>
+                                <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 228px; height: 1px; padding-top: 764px; margin-left: 706px;">
+                                        <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #000000; ">
+                                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: var(--ge-adaptive-fg, #000000); line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
+                                                Turn on bell (Notify me)
+                                            </div>
+                                        </div>
+                                    </div>
+                                </foreignObject>
+                                <text x="820" y="768" fill="#000000" font-family="Helvetica" font-size="12px" text-anchor="middle" style="fill: var(--ge-adaptive-fg, #000000);">
+                                    Turn on bell (Notify me)
+                                </text>
+                            </switch>
+                        </g>
+                    </g>
+                </g>
+                <g data-cell-id="allow">
+                    <g transform="translate(0.5,0.5)">
+                        <ellipse cx="820" cy="844" rx="115" ry="22" fill="#ffffff" stroke="#000000" pointer-events="all" style="fill: var(--ge-adaptive-bg, #ffffff); stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                    <g>
+                        <g>
+                            <switch>
+                                <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 228px; height: 1px; padding-top: 844px; margin-left: 706px;">
+                                        <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #000000; ">
+                                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: var(--ge-adaptive-fg, #000000); line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
+                                                Allow notifications
+                                            </div>
+                                        </div>
+                                    </div>
+                                </foreignObject>
+                                <text x="820" y="848" fill="#000000" font-family="Helvetica" font-size="12px" text-anchor="middle" style="fill: var(--ge-adaptive-fg, #000000);">
+                                    Allow notifications
+                                </text>
+                            </switch>
+                        </g>
+                    </g>
+                </g>
+                <g data-cell-id="detect">
+                    <g transform="translate(0.5,0.5)">
+                        <ellipse cx="820" cy="1454" rx="115" ry="22" fill="#ffffff" stroke="#000000" pointer-events="all" style="fill: var(--ge-adaptive-bg, #ffffff); stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                    <g>
+                        <g>
+                            <switch>
+                                <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 228px; height: 1px; padding-top: 1454px; margin-left: 706px;">
+                                        <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #000000; ">
+                                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: var(--ge-adaptive-fg, #000000); line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
+                                                Detect new streams
+                                            </div>
+                                        </div>
+                                    </div>
+                                </foreignObject>
+                                <text x="820" y="1458" fill="#000000" font-family="Helvetica" font-size="12px" text-anchor="middle" style="fill: var(--ge-adaptive-fg, #000000);">
+                                    Detect new streams
+                                </text>
+                            </switch>
+                        </g>
+                    </g>
+                </g>
+                <g data-cell-id="rss">
+                    <g transform="translate(0.5,0.5)">
+                        <ellipse cx="820" cy="1514" rx="115" ry="22" fill="#ffffff" stroke="#000000" pointer-events="all" style="fill: var(--ge-adaptive-bg, #ffffff); stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                    <g>
+                        <g>
+                            <switch>
+                                <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 228px; height: 1px; padding-top: 1514px; margin-left: 706px;">
+                                        <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #000000; ">
+                                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: var(--ge-adaptive-fg, #000000); line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
+                                                Check RSS feeds (backup)
+                                            </div>
+                                        </div>
+                                    </div>
+                                </foreignObject>
+                                <text x="820" y="1518" fill="#000000" font-family="Helvetica" font-size="12px" text-anchor="middle" style="fill: var(--ge-adaptive-fg, #000000);">
+                                    Check RSS feeds (backup)
+                                </text>
+                            </switch>
+                        </g>
+                    </g>
+                </g>
+                <g data-cell-id="check">
+                    <g transform="translate(0.5,0.5)">
+                        <ellipse cx="820" cy="1574" rx="115" ry="22" fill="#ffffff" stroke="#000000" pointer-events="all" style="fill: var(--ge-adaptive-bg, #ffffff); stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                    <g>
+                        <g>
+                            <switch>
+                                <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 228px; height: 1px; padding-top: 1574px; margin-left: 706px;">
+                                        <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #000000; ">
+                                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: var(--ge-adaptive-fg, #000000); line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
+                                                Check live status *
+                                            </div>
+                                        </div>
+                                    </div>
+                                </foreignObject>
+                                <text x="820" y="1578" fill="#000000" font-family="Helvetica" font-size="12px" text-anchor="middle" style="fill: var(--ge-adaptive-fg, #000000);">
+                                    Check live status *
+                                </text>
+                            </switch>
+                        </g>
+                    </g>
+                </g>
+                <g data-cell-id="renew">
+                    <g transform="translate(0.5,0.5)">
+                        <ellipse cx="820" cy="1634" rx="115" ry="22" fill="#ffffff" stroke="#000000" pointer-events="all" style="fill: var(--ge-adaptive-bg, #ffffff); stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                    <g>
+                        <g>
+                            <switch>
+                                <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 228px; height: 1px; padding-top: 1634px; margin-left: 706px;">
+                                        <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #000000; ">
+                                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: var(--ge-adaptive-fg, #000000); line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
+                                                Renew expiring leases
+                                            </div>
+                                        </div>
+                                    </div>
+                                </foreignObject>
+                                <text x="820" y="1638" fill="#000000" font-family="Helvetica" font-size="12px" text-anchor="middle" style="fill: var(--ge-adaptive-fg, #000000);">
+                                    Renew expiring leases
+                                </text>
+                            </switch>
+                        </g>
+                    </g>
+                </g>
+                <g data-cell-id="ACCT">
+                    <g transform="translate(0.5,0.5)">
+                        <ellipse cx="70" cy="151.5" rx="7.5" ry="7.5" fill="#ffffff" stroke="#000000" pointer-events="all" style="fill: var(--ge-adaptive-bg, #ffffff); stroke: var(--ge-adaptive-fg, #000000);"/>
+                        <path d="M 70 159 L 70 184 M 70 164 L 55 164 M 70 164 L 85 164 M 70 184 L 55 204 M 70 184 L 85 204" fill="none" stroke="#000000" stroke-miterlimit="10" pointer-events="all" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                    <g>
+                        <g>
+                            <switch>
+                                <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe flex-start; justify-content: unsafe center; width: 1px; height: 1px; padding-top: 211px; margin-left: 70px;">
+                                        <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #000000; ">
+                                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: var(--ge-adaptive-fg, #000000); line-height: 1.2; pointer-events: all; font-weight: bold; white-space: nowrap; ">
+                                                Account holder
+                                            </div>
+                                        </div>
+                                    </div>
+                                </foreignObject>
+                                <text x="70" y="223" fill="#000000" font-family="Helvetica" font-size="12px" text-anchor="middle" font-weight="bold" style="fill: var(--ge-adaptive-fg, #000000);">
+                                    Account holder
+                                </text>
+                            </switch>
+                        </g>
+                    </g>
+                </g>
+                <g data-cell-id="g1">
+                    <g transform="translate(0.5,0.5)">
+                        <path d="M 70 614 L 70 240.54" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" pointer-events="stroke" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                        <path d="M 70 227.34 L 76.6 240.54 L 63.4 240.54 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" pointer-events="all" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                </g>
+                <g data-cell-id="g2">
+                    <g transform="translate(0.5,0.5)">
+                        <path d="M 55 1194 L 15 1194 L 15 174 L 40.46 174" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" pointer-events="stroke" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                        <path d="M 53.66 174 L 40.46 180.6 L 40.46 167.4 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" pointer-events="all" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                </g>
+                <g data-cell-id="USER">
+                    <g transform="translate(0.5,0.5)">
+                        <ellipse cx="70" cy="621.5" rx="7.5" ry="7.5" fill="#ffffff" stroke="#000000" pointer-events="all" style="fill: var(--ge-adaptive-bg, #ffffff); stroke: var(--ge-adaptive-fg, #000000);"/>
+                        <path d="M 70 629 L 70 654 M 70 634 L 55 634 M 70 634 L 85 634 M 70 654 L 55 674 M 70 654 L 85 674" fill="none" stroke="#000000" stroke-miterlimit="10" pointer-events="all" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                    <g>
+                        <g>
+                            <switch>
+                                <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe flex-start; justify-content: unsafe center; width: 1px; height: 1px; padding-top: 681px; margin-left: 70px;">
+                                        <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #000000; ">
+                                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: var(--ge-adaptive-fg, #000000); line-height: 1.2; pointer-events: all; font-weight: bold; white-space: nowrap; ">
+                                                User
+                                            </div>
+                                        </div>
+                                    </div>
+                                </foreignObject>
+                                <text x="70" y="693" fill="#000000" font-family="Helvetica" font-size="12px" text-anchor="middle" font-weight="bold" style="fill: var(--ge-adaptive-fg, #000000);">
+                                    User
+                                </text>
+                            </switch>
+                        </g>
+                    </g>
+                </g>
+                <g data-cell-id="ADMIN">
+                    <g transform="translate(0.5,0.5)">
+                        <ellipse cx="70" cy="1171.5" rx="7.5" ry="7.5" fill="#ffffff" stroke="#000000" pointer-events="all" style="fill: var(--ge-adaptive-bg, #ffffff); stroke: var(--ge-adaptive-fg, #000000);"/>
+                        <path d="M 70 1179 L 70 1204 M 70 1184 L 55 1184 M 70 1184 L 85 1184 M 70 1204 L 55 1224 M 70 1204 L 85 1224" fill="none" stroke="#000000" stroke-miterlimit="10" pointer-events="all" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                    <g>
+                        <g>
+                            <switch>
+                                <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe flex-start; justify-content: unsafe center; width: 1px; height: 1px; padding-top: 1231px; margin-left: 70px;">
+                                        <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #000000; ">
+                                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: var(--ge-adaptive-fg, #000000); line-height: 1.2; pointer-events: all; font-weight: bold; white-space: nowrap; ">
+                                                Admin
+                                            </div>
+                                        </div>
+                                    </div>
+                                </foreignObject>
+                                <text x="70" y="1243" fill="#000000" font-family="Helvetica" font-size="12px" text-anchor="middle" font-weight="bold" style="fill: var(--ge-adaptive-fg, #000000);">
+                                    Admin
+                                </text>
+                            </switch>
+                        </g>
+                    </g>
+                </g>
+                <g data-cell-id="FCM">
+                    <g transform="translate(0.5,0.5)">
+                        <rect x="1095" y="1041" width="150" height="56" rx="6.72" ry="6.72" fill="#ffffff" stroke="#000000" pointer-events="all" style="fill: var(--ge-adaptive-bg, #ffffff); stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                    <g>
+                        <g>
+                            <switch>
+                                <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 148px; height: 1px; padding-top: 1069px; margin-left: 1096px;">
+                                        <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #000000; ">
+                                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: var(--ge-adaptive-fg, #000000); line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
+                                                <b>
+                                                    FCM
+                                                </b>
+                                                <br/>
+                                                <span style="font-size: 11px; color: light-dark(rgb(85, 85, 85), rgb(164, 164, 164));">
+                                                    Push service
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </foreignObject>
+                                <text x="1170" y="1066" fill="#000000" font-family="Helvetica" font-size="12px" text-anchor="middle" style="fill: var(--ge-adaptive-fg, #000000);">
+                                    <tspan x="1170" y="1066">
+                                        FCM
+                                    </tspan>
+                                    <tspan x="1170" y="1080">
+                                        Push service
+                                    </tspan>
+                                </text>
+                            </switch>
+                        </g>
+                    </g>
+                </g>
+                <g data-cell-id="YT">
+                    <g transform="translate(0.5,0.5)">
+                        <rect x="1095" y="862" width="150" height="44" rx="5.28" ry="5.28" fill="#ffffff" stroke="#000000" pointer-events="all" style="fill: var(--ge-adaptive-bg, #ffffff); stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                    <g>
+                        <g>
+                            <switch>
+                                <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 148px; height: 1px; padding-top: 884px; margin-left: 1096px;">
+                                        <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #000000; ">
+                                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: var(--ge-adaptive-fg, #000000); line-height: 1.2; pointer-events: all; font-weight: bold; white-space: normal; word-wrap: normal; ">
+                                                YouTube
+                                            </div>
+                                        </div>
+                                    </div>
+                                </foreignObject>
+                                <text x="1170" y="888" fill="#000000" font-family="Helvetica" font-size="12px" text-anchor="middle" font-weight="bold" style="fill: var(--ge-adaptive-fg, #000000);">
+                                    YouTube
+                                </text>
+                            </switch>
+                        </g>
+                    </g>
+                </g>
+                <g data-cell-id="S10">
+                    <g transform="translate(0.5,0.5)">
+                        <rect x="20" y="1486" width="140" height="56" rx="6.72" ry="6.72" fill="#ffffff" stroke="#000000" pointer-events="all" style="fill: var(--ge-adaptive-bg, #ffffff); stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                    <g>
+                        <g>
+                            <switch>
+                                <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 138px; height: 1px; padding-top: 1514px; margin-left: 21px;">
+                                        <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #000000; ">
+                                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: var(--ge-adaptive-fg, #000000); line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
+                                                <b>
+                                                    Scheduler
+                                                </b>
+                                                <br/>
+                                                <span style="font-size: 11px; color: light-dark(rgb(85, 85, 85), rgb(164, 164, 164));">
+                                                    every 10 min
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </foreignObject>
+                                <text x="90" y="1511" fill="#000000" font-family="Helvetica" font-size="12px" text-anchor="middle" style="fill: var(--ge-adaptive-fg, #000000);">
+                                    <tspan x="90" y="1511">
+                                        Scheduler
+                                    </tspan>
+                                    <tspan x="90" y="1525">
+                                        every 10 min
+                                    </tspan>
+                                </text>
+                            </switch>
+                        </g>
+                    </g>
+                </g>
+                <g data-cell-id="S1">
+                    <g transform="translate(0.5,0.5)">
+                        <rect x="20" y="1546" width="140" height="56" rx="6.72" ry="6.72" fill="#ffffff" stroke="#000000" pointer-events="all" style="fill: var(--ge-adaptive-bg, #ffffff); stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                    <g>
+                        <g>
+                            <switch>
+                                <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 138px; height: 1px; padding-top: 1574px; margin-left: 21px;">
+                                        <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #000000; ">
+                                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: var(--ge-adaptive-fg, #000000); line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
+                                                <b>
+                                                    Scheduler
+                                                </b>
+                                                <br/>
+                                                <span style="font-size: 11px; color: light-dark(rgb(85, 85, 85), rgb(164, 164, 164));">
+                                                    every minute
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </foreignObject>
+                                <text x="90" y="1571" fill="#000000" font-family="Helvetica" font-size="12px" text-anchor="middle" style="fill: var(--ge-adaptive-fg, #000000);">
+                                    <tspan x="90" y="1571">
+                                        Scheduler
+                                    </tspan>
+                                    <tspan x="90" y="1585">
+                                        every minute
+                                    </tspan>
+                                </text>
+                            </switch>
+                        </g>
+                    </g>
+                </g>
+                <g data-cell-id="SH">
+                    <g transform="translate(0.5,0.5)">
+                        <rect x="20" y="1606" width="140" height="56" rx="6.72" ry="6.72" fill="#ffffff" stroke="#000000" pointer-events="all" style="fill: var(--ge-adaptive-bg, #ffffff); stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                    <g>
+                        <g>
+                            <switch>
+                                <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 138px; height: 1px; padding-top: 1634px; margin-left: 21px;">
+                                        <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #000000; ">
+                                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: var(--ge-adaptive-fg, #000000); line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
+                                                <b>
+                                                    Scheduler
+                                                </b>
+                                                <br/>
+                                                <span style="font-size: 11px; color: light-dark(rgb(85, 85, 85), rgb(164, 164, 164));">
+                                                    hourly
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </foreignObject>
+                                <text x="90" y="1631" fill="#000000" font-family="Helvetica" font-size="12px" text-anchor="middle" style="fill: var(--ge-adaptive-fg, #000000);">
+                                    <tspan x="90" y="1631">
+                                        Scheduler
+                                    </tspan>
+                                    <tspan x="90" y="1645">
+                                        hourly
+                                    </tspan>
+                                </text>
+                            </switch>
+                        </g>
+                    </g>
+                </g>
+                <g data-cell-id="e0">
+                    <g transform="translate(0.5,0.5)">
+                        <path d="M 85 173.35 L 300 164" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" pointer-events="stroke" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                </g>
+                <g data-cell-id="e1">
+                    <g transform="translate(0.5,0.5)">
+                        <path d="M 85 628.35 L 300 404" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" pointer-events="stroke" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                </g>
+                <g data-cell-id="e2">
+                    <g transform="translate(0.5,0.5)">
+                        <path d="M 85 632.26 L 300 464" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" pointer-events="stroke" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                </g>
+                <g data-cell-id="e3">
+                    <g transform="translate(0.5,0.5)">
+                        <path d="M 85 636.17 L 300 524" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" pointer-events="stroke" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                </g>
+                <g data-cell-id="e4">
+                    <g transform="translate(0.5,0.5)">
+                        <path d="M 85 640.09 L 300 584" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" pointer-events="stroke" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                </g>
+                <g data-cell-id="e5">
+                    <g transform="translate(0.5,0.5)">
+                        <path d="M 85 644 L 300 644" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" pointer-events="stroke" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                </g>
+                <g data-cell-id="e6">
+                    <g transform="translate(0.5,0.5)">
+                        <path d="M 85 647.91 L 300 704" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" pointer-events="stroke" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                </g>
+                <g data-cell-id="e7">
+                    <g transform="translate(0.5,0.5)">
+                        <path d="M 85 651.83 L 300 764" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" pointer-events="stroke" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                </g>
+                <g data-cell-id="e8">
+                    <g transform="translate(0.5,0.5)">
+                        <path d="M 85 655.74 L 300 824" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" pointer-events="stroke" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                </g>
+                <g data-cell-id="e9">
+                    <g transform="translate(0.5,0.5)">
+                        <path d="M 85 181.17 L 300 284" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" pointer-events="stroke" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                </g>
+                <g data-cell-id="e10">
+                    <g transform="translate(0.5,0.5)">
+                        <path d="M 85 185.09 L 300 344" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" pointer-events="stroke" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                </g>
+                <g data-cell-id="e11">
+                    <g transform="translate(0.5,0.5)">
+                        <path d="M 85 659.65 L 300 884" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" pointer-events="stroke" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                </g>
+                <g data-cell-id="e12">
+                    <g transform="translate(0.5,0.5)">
+                        <path d="M 85 663.57 L 300 944" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" pointer-events="stroke" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                </g>
+                <g data-cell-id="e13">
+                    <g transform="translate(0.5,0.5)">
+                        <path d="M 85 667.48 L 300 1004" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" pointer-events="stroke" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                </g>
+                <g data-cell-id="e14">
+                    <g transform="translate(0.5,0.5)">
+                        <path d="M 85 671.39 L 300 1064" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" pointer-events="stroke" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                </g>
+                <g data-cell-id="e15">
+                    <g transform="translate(0.5,0.5)">
+                        <path d="M 85 1190.09 L 300 1134" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" pointer-events="stroke" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                </g>
+                <g data-cell-id="e16">
+                    <g transform="translate(0.5,0.5)">
+                        <path d="M 85 1194 L 300 1194" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" pointer-events="stroke" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                </g>
+                <g data-cell-id="e17">
+                    <g transform="translate(0.5,0.5)">
+                        <path d="M 85 1199.87 L 300 1284" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" pointer-events="stroke" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                </g>
+                <g data-cell-id="e18">
+                    <g transform="translate(0.5,0.5)">
+                        <path d="M 1095 1061.26 L 540 1004" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" pointer-events="stroke" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                </g>
+                <g data-cell-id="e19">
+                    <g transform="translate(0.5,0.5)">
+                        <path d="M 1095 1068.4 L 540 1064" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" pointer-events="stroke" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                </g>
+                <g data-cell-id="e20">
+                    <g transform="translate(0.5,0.5)">
+                        <path d="M 1095 1076.74 L 540 1134" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" pointer-events="stroke" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                </g>
+                <g data-cell-id="e21">
+                    <g transform="translate(0.5,0.5)">
+                        <path d="M 1095 884 L 540 884" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" pointer-events="stroke" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                </g>
+                <g data-cell-id="e22">
+                    <g transform="translate(0.5,0.5)">
+                        <path d="M 1245 884 L 1280 884 L 1280 1194 L 540 1194" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" pointer-events="stroke" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                </g>
+                <g data-cell-id="e23">
+                    <g transform="translate(0.5,0.5)">
+                        <path d="M 1245 884 L 1280 884 L 1280 1284 L 540 1284" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" pointer-events="stroke" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                </g>
+                <g data-cell-id="e24">
+                    <g transform="translate(0.5,0.5)">
+                        <path d="M 1245 884 L 1280 884 L 1280 1454 L 935 1454" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" pointer-events="stroke" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                </g>
+                <g data-cell-id="e25">
+                    <g transform="translate(0.5,0.5)">
+                        <path d="M 1245 884 L 1280 884 L 1280 1514 L 935 1514" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" pointer-events="stroke" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                </g>
+                <g data-cell-id="e26">
+                    <g transform="translate(0.5,0.5)">
+                        <path d="M 1245 884 L 1280 884 L 1280 1574 L 935 1574" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" pointer-events="stroke" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                </g>
+                <g data-cell-id="e27">
+                    <g transform="translate(0.5,0.5)">
+                        <path d="M 1245 884 L 1280 884 L 1280 1634 L 935 1634" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" pointer-events="stroke" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                </g>
+                <g data-cell-id="e28">
+                    <g transform="translate(0.5,0.5)">
+                        <path d="M 160 1514 L 705 1514" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" pointer-events="stroke" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                </g>
+                <g data-cell-id="e29">
+                    <g transform="translate(0.5,0.5)">
+                        <path d="M 160 1574 L 705 1574" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" pointer-events="stroke" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                </g>
+                <g data-cell-id="e30">
+                    <g transform="translate(0.5,0.5)">
+                        <path d="M 160 1634 L 705 1634" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" pointer-events="stroke" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                </g>
+                <g data-cell-id="e31">
+                    <g transform="translate(0.5,0.5)">
+                        <path d="M 712.54 441.84 L 533.74 455.47" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" stroke-dasharray="7.2 4.8" pointer-events="stroke" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                        <path d="M 539.31 451.43 L 532.4 455.57 L 539.86 458.61" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" pointer-events="all" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                    <g data-cell-id="e31t">
+                        <g>
+                            <g>
+                                <switch>
+                                    <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                        <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 1px; height: 1px; padding-top: 437px; margin-left: 622px;">
+                                            <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #555555; background-color: #ffffff; ">
+                                                <div style="display: inline-block; font-size: 11px; font-family: Helvetica; color: light-dark(#555555, #a4a4a4); line-height: 1.2; pointer-events: all; background-color: light-dark(#ffffff, #121212); white-space: nowrap; ">
+                                                    «extend»
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </foreignObject>
+                                    <text x="622" y="441" fill="#555555" font-family="Helvetica" font-size="11px" text-anchor="middle" style="fill: light-dark(rgb(85, 85, 85), rgb(164, 164, 164));">
+                                        «extend»
+                                    </text>
+                                </switch>
+                            </g>
+                        </g>
+                    </g>
+                </g>
+                <g data-cell-id="e32">
+                    <g transform="translate(0.5,0.5)">
+                        <path d="M 712.54 486.16 L 533.74 472.53" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" stroke-dasharray="7.2 4.8" pointer-events="stroke" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                        <path d="M 539.86 469.39 L 532.4 472.43 L 539.31 476.57" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" pointer-events="all" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                    <g data-cell-id="e32t">
+                        <g>
+                            <g>
+                                <switch>
+                                    <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                        <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 1px; height: 1px; padding-top: 468px; margin-left: 622px;">
+                                            <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #555555; background-color: #ffffff; ">
+                                                <div style="display: inline-block; font-size: 11px; font-family: Helvetica; color: light-dark(#555555, #a4a4a4); line-height: 1.2; pointer-events: all; background-color: light-dark(#ffffff, #121212); white-space: nowrap; ">
+                                                    «extend»
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </foreignObject>
+                                    <text x="622" y="471" fill="#555555" font-family="Helvetica" font-size="11px" text-anchor="middle" style="fill: light-dark(rgb(85, 85, 85), rgb(164, 164, 164));">
+                                        «extend»
+                                    </text>
+                                </switch>
+                            </g>
+                        </g>
+                    </g>
+                </g>
+                <g data-cell-id="e33">
+                    <g transform="translate(0.5,0.5)">
+                        <path d="M 820 606 L 820 649.32" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" stroke-dasharray="7.2 4.8" pointer-events="stroke" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                        <path d="M 816.4 643.46 L 820 650.66 L 823.6 643.46" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" pointer-events="all" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                    <g data-cell-id="e33t">
+                        <g>
+                            <g>
+                                <switch>
+                                    <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                        <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 1px; height: 1px; padding-top: 625px; margin-left: 848px;">
+                                            <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #555555; background-color: #ffffff; ">
+                                                <div style="display: inline-block; font-size: 11px; font-family: Helvetica; color: light-dark(#555555, #a4a4a4); line-height: 1.2; pointer-events: all; background-color: light-dark(#ffffff, #121212); white-space: nowrap; ">
+                                                    «extend»
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </foreignObject>
+                                    <text x="848" y="629" fill="#555555" font-family="Helvetica" font-size="11px" text-anchor="middle" style="fill: light-dark(rgb(85, 85, 85), rgb(164, 164, 164));">
+                                        «extend»
+                                    </text>
+                                </switch>
+                            </g>
+                        </g>
+                    </g>
+                </g>
+                <g data-cell-id="e34">
+                    <g transform="translate(0.5,0.5)">
+                        <path d="M 820 742 L 820 698.68" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" stroke-dasharray="7.2 4.8" pointer-events="stroke" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                        <path d="M 823.6 704.54 L 820 697.34 L 816.4 704.54" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" pointer-events="all" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                    <g data-cell-id="e34t">
+                        <g>
+                            <g>
+                                <switch>
+                                    <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                        <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 1px; height: 1px; padding-top: 720px; margin-left: 850px;">
+                                            <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #555555; background-color: #ffffff; ">
+                                                <div style="display: inline-block; font-size: 11px; font-family: Helvetica; color: light-dark(#555555, #a4a4a4); line-height: 1.2; pointer-events: all; background-color: light-dark(#ffffff, #121212); white-space: nowrap; ">
+                                                    «extend»
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </foreignObject>
+                                    <text x="850" y="723" fill="#555555" font-family="Helvetica" font-size="11px" text-anchor="middle" style="fill: light-dark(rgb(85, 85, 85), rgb(164, 164, 164));">
+                                        «extend»
+                                    </text>
+                                </switch>
+                            </g>
+                        </g>
+                    </g>
+                </g>
+                <g data-cell-id="e35">
+                    <g transform="translate(0.5,0.5)">
+                        <path d="M 820 822 L 820 788.68" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" stroke-dasharray="7.2 4.8" pointer-events="stroke" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                        <path d="M 823.6 794.54 L 820 787.34 L 816.4 794.54" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" pointer-events="all" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                    <g data-cell-id="e35t">
+                        <g>
+                            <g>
+                                <switch>
+                                    <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                        <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 1px; height: 1px; padding-top: 805px; margin-left: 903px;">
+                                            <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #555555; background-color: #ffffff; ">
+                                                <div style="display: inline-block; font-size: 11px; font-family: Helvetica; color: light-dark(#555555, #a4a4a4); line-height: 1.2; pointer-events: all; background-color: light-dark(#ffffff, #121212); white-space: nowrap; ">
+                                                    «extend» when needed (FR-10)
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </foreignObject>
+                                    <text x="903" y="808" fill="#555555" font-family="Helvetica" font-size="11px" text-anchor="middle" style="fill: light-dark(rgb(85, 85, 85), rgb(164, 164, 164));">
+                                        «extend» when needed (FR-10)
+                                    </text>
+                                </switch>
+                            </g>
+                        </g>
+                    </g>
+                </g>
+                <g data-cell-id="e36">
+                    <g transform="translate(0.5,0.5)">
+                        <path d="M 567.13 1353.74 L 465.74 1305.67" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" stroke-dasharray="7.2 4.8" pointer-events="stroke" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                        <path d="M 472.57 1304.92 L 464.53 1305.09 L 469.49 1311.43" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" pointer-events="all" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                    <g data-cell-id="e36t">
+                        <g>
+                            <g>
+                                <switch>
+                                    <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                        <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 1px; height: 1px; padding-top: 1322px; margin-left: 535px;">
+                                            <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #555555; background-color: #ffffff; ">
+                                                <div style="display: inline-block; font-size: 11px; font-family: Helvetica; color: light-dark(#555555, #a4a4a4); line-height: 1.2; pointer-events: all; background-color: light-dark(#ffffff, #121212); white-space: nowrap; ">
+                                                    «extend»
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </foreignObject>
+                                    <text x="535" y="1325" fill="#555555" font-family="Helvetica" font-size="11px" text-anchor="middle" style="fill: light-dark(rgb(85, 85, 85), rgb(164, 164, 164));">
+                                        «extend»
+                                    </text>
+                                </switch>
+                            </g>
+                        </g>
+                    </g>
+                </g>
+                <g data-cell-id="e37">
+                    <g transform="translate(0.5,0.5)">
+                        <path d="M 935 764 L 990 764 L 990 584 L 937.68 584" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" stroke-dasharray="7.2 4.8" pointer-events="stroke" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                        <path d="M 943.54 580.4 L 936.34 584 L 943.54 587.6" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" pointer-events="all" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                    <g data-cell-id="e37t">
+                        <g>
+                            <g>
+                                <switch>
+                                    <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                        <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 1px; height: 1px; padding-top: 669px; margin-left: 993px;">
+                                            <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #555555; background-color: #ffffff; ">
+                                                <div style="display: inline-block; font-size: 11px; font-family: Helvetica; color: light-dark(#555555, #a4a4a4); line-height: 1.2; pointer-events: all; background-color: light-dark(#ffffff, #121212); white-space: nowrap; ">
+                                                    «include»
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </foreignObject>
+                                    <text x="993" y="672" fill="#555555" font-family="Helvetica" font-size="11px" text-anchor="middle" style="fill: light-dark(rgb(85, 85, 85), rgb(164, 164, 164));">
+                                        «include»
+                                    </text>
+                                </switch>
+                            </g>
+                        </g>
+                    </g>
+                </g>
+                <g data-cell-id="e38">
+                    <g transform="translate(0.5,0.5)">
+                        <path d="M 495.88 601.04 L 731.32 654.05" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" pointer-events="stroke" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                        <path d="M 744.2 656.94 L 729.87 660.48 L 732.77 647.61 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" pointer-events="all" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                </g>
+                <g data-cell-id="e39">
+                    <g transform="translate(0.5,0.5)">
+                        <path d="M 531.71 652.03 L 698.44 664.86" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" pointer-events="stroke" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                        <path d="M 711.6 665.87 L 697.93 671.44 L 698.94 658.27 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" pointer-events="all" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                </g>
+                <g data-cell-id="e40">
+                    <g transform="translate(0.5,0.5)">
+                        <path d="M 531.71 695.97 L 698.44 683.14" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" pointer-events="stroke" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                        <path d="M 711.6 682.13 L 698.94 689.73 L 697.93 676.56 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" pointer-events="all" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                </g>
+                <g data-cell-id="e41">
+                    <g transform="translate(0.5,0.5)">
+                        <path d="M 495.88 746.96 L 731.32 693.95" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" pointer-events="stroke" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                        <path d="M 744.2 691.06 L 732.77 700.39 L 729.87 687.52 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" pointer-events="all" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                </g>
+                <g data-cell-id="t0">
+                    <g>
+                        <rect x="0" y="0" width="900" height="28" fill="none" stroke="none" pointer-events="all"/>
+                    </g>
+                    <g>
+                        <g>
+                            <switch>
+                                <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe flex-start; width: 898px; height: 1px; padding-top: 14px; margin-left: 2px;">
+                                        <div style="box-sizing: border-box; font-size: 0; text-align: left; color: #000000; ">
+                                            <div style="display: inline-block; font-size: 18px; font-family: Helvetica; color: light-dark(#000000, #ededed); line-height: 1.2; pointer-events: all; font-weight: bold; white-space: normal; word-wrap: normal; ">
+                                                Nearby Gurdwara YouTube Live Alerts: use case diagram
+                                            </div>
+                                        </div>
+                                    </div>
+                                </foreignObject>
+                                <text x="2" y="19" fill="#000000" font-family="Helvetica" font-size="18px" font-weight="bold" style="fill: light-dark(rgb(0, 0, 0), rgb(237, 237, 237));">
+                                    Nearby Gurdwara YouTube Live Alerts: use case diagram
+                                </text>
+                            </switch>
+                        </g>
+                    </g>
+                </g>
+                <g data-cell-id="t1">
+                    <g>
+                        <rect x="0" y="34" width="1100" height="20" fill="none" stroke="none" pointer-events="all"/>
+                    </g>
+                    <g>
+                        <g>
+                            <switch>
+                                <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe flex-start; width: 1098px; height: 1px; padding-top: 44px; margin-left: 2px;">
+                                        <div style="box-sizing: border-box; font-size: 0; text-align: left; color: #555555; ">
+                                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: light-dark(#555555, #a4a4a4); line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
+                                                Solid line: the actor takes part. Dashed arrow: «extend» (optional step) or «include» (always happens), as labelled.
+                                            </div>
+                                        </div>
+                                    </div>
+                                </foreignObject>
+                                <text x="2" y="48" fill="#555555" font-family="Helvetica" font-size="12px" style="fill: light-dark(rgb(85, 85, 85), rgb(164, 164, 164));">
+                                    Solid line: the actor takes part. Dashed arrow: «extend» (optional step) or «include» (always happens), as labelled.
+                                </text>
+                            </switch>
+                        </g>
+                    </g>
+                </g>
+                <g data-cell-id="t2">
+                    <g>
+                        <rect x="0" y="54" width="1100" height="20" fill="none" stroke="none" pointer-events="all"/>
+                    </g>
+                    <g>
+                        <g>
+                            <switch>
+                                <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe flex-start; width: 1098px; height: 1px; padding-top: 64px; margin-left: 2px;">
+                                        <div style="box-sizing: border-box; font-size: 0; text-align: left; color: #555555; ">
+                                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: light-dark(#555555, #a4a4a4); line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
+                                                Hollow arrow: is a kind of (each view is a way to browse channels; User and Admin are kinds of Account holder). * Check order and intervals are set in docs/live-status-checking.md.
+                                            </div>
+                                        </div>
+                                    </div>
+                                </foreignObject>
+                                <text x="2" y="68" fill="#555555" font-family="Helvetica" font-size="12px" style="fill: light-dark(rgb(85, 85, 85), rgb(164, 164, 164));">
+                                    Hollow arrow: is a kind of (each view is a way to browse channels; User and Admin are kinds of Account holder). * Check order and intervals are set in docs/live-status-checking.md.
+                                </text>
+                            </switch>
+                        </g>
+                    </g>
+                </g>
+                <g data-cell-id="editgw">
+                    <g transform="translate(0.5,0.5)">
+                        <ellipse cx="350" cy="1374" rx="110" ry="22" fill="#ffffff" stroke="#000000" pointer-events="all" style="fill: var(--ge-adaptive-bg, #ffffff); stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                    <g>
+                        <g>
+                            <switch>
+                                <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 218px; height: 1px; padding-top: 1374px; margin-left: 241px;">
+                                        <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #000000; ">
+                                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: var(--ge-adaptive-fg, #000000); line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
+                                                Edit Gurdwara details
+                                            </div>
+                                        </div>
+                                    </div>
+                                </foreignObject>
+                                <text x="350" y="1378" fill="#000000" font-family="Helvetica" font-size="12px" text-anchor="middle" style="fill: var(--ge-adaptive-fg, #000000);">
+                                    Edit Gurdwara details
+                                </text>
+                            </switch>
+                        </g>
+                    </g>
+                </g>
+                <g data-cell-id="e43">
+                    <g transform="translate(0.5,0.5)">
+                        <path d="M 85 1209.88 L 240 1374" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" pointer-events="stroke" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                </g>
+                <g data-cell-id="e44">
+                    <g transform="translate(0.5,0.5)">
+                        <path d="M 366.94 1352.26 L 401.41 1307.9" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" stroke-dasharray="7.2 4.8" pointer-events="stroke" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                        <path d="M 400.66 1314.73 L 402.24 1306.84 L 394.98 1310.32" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" pointer-events="all" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                    <g data-cell-id="e44t">
+                        <g>
+                            <g>
+                                <switch>
+                                    <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                        <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 1px; height: 1px; padding-top: 1326px; margin-left: 359px;">
+                                            <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #555555; background-color: #ffffff; ">
+                                                <div style="display: inline-block; font-size: 11px; font-family: Helvetica; color: light-dark(#555555, #a4a4a4); line-height: 1.2; pointer-events: all; background-color: light-dark(#ffffff, #121212); white-space: nowrap; ">
+                                                    «extend»
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </foreignObject>
+                                    <text x="359" y="1329" fill="#555555" font-family="Helvetica" font-size="11px" text-anchor="middle" style="fill: light-dark(rgb(85, 85, 85), rgb(164, 164, 164));">
+                                        «extend»
+                                    </text>
+                                </switch>
+                            </g>
+                        </g>
+                    </g>
+                </g>
+                <g data-cell-id="e42">
+                    <g transform="translate(0.5,0.5)">
+                        <path d="M 420 1262 L 420 1218.68" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" stroke-dasharray="7.2 4.8" pointer-events="stroke" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                        <path d="M 423.6 1224.54 L 420 1217.34 L 416.4 1224.54" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" pointer-events="all" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                    <g data-cell-id="e42t">
+                        <g>
+                            <g>
+                                <switch>
+                                    <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                        <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 1px; height: 1px; padding-top: 1240px; margin-left: 421px;">
+                                            <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #555555; background-color: #ffffff; ">
+                                                <div style="display: inline-block; font-size: 11px; font-family: Helvetica; color: light-dark(#555555, #a4a4a4); line-height: 1.2; pointer-events: all; background-color: light-dark(#ffffff, #121212); white-space: nowrap; ">
+                                                    «extend» on approval
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </foreignObject>
+                                    <text x="421" y="1243" fill="#555555" font-family="Helvetica" font-size="11px" text-anchor="middle" style="fill: light-dark(rgb(85, 85, 85), rgb(164, 164, 164));">
+                                        «extend» on approval
+                                    </text>
+                                </switch>
+                            </g>
+                        </g>
+                    </g>
+                </g>
+                <g data-cell-id="signout">
+                    <g transform="translate(0.5,0.5)">
+                        <ellipse cx="420" cy="224" rx="120" ry="22" fill="#ffffff" stroke="#000000" pointer-events="all" style="fill: var(--ge-adaptive-bg, #ffffff); stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                    <g>
+                        <g>
+                            <switch>
+                                <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                    <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 238px; height: 1px; padding-top: 224px; margin-left: 301px;">
+                                        <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #000000; ">
+                                            <div style="display: inline-block; font-size: 12px; font-family: Helvetica; color: var(--ge-adaptive-fg, #000000); line-height: 1.2; pointer-events: all; white-space: normal; word-wrap: normal; ">
+                                                Sign out
+                                            </div>
+                                        </div>
+                                    </div>
+                                </foreignObject>
+                                <text x="420" y="228" fill="#000000" font-family="Helvetica" font-size="12px" text-anchor="middle" style="fill: var(--ge-adaptive-fg, #000000);">
+                                    Sign out
+                                </text>
+                            </switch>
+                        </g>
+                    </g>
+                </g>
+                <g data-cell-id="e50">
+                    <g transform="translate(0.5,0.5)">
+                        <path d="M 85 177.26 L 300 224" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" pointer-events="stroke" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                </g>
+                <g data-cell-id="e51">
+                    <g transform="translate(0.5,0.5)">
+                        <path d="M 708.64 838.51 L 538.45 829.92" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" stroke-dasharray="7.2 4.8" pointer-events="stroke" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                        <path d="M 544.48 826.62 L 537.11 829.86 L 544.12 833.81" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" pointer-events="all" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                    <g data-cell-id="e51t">
+                        <g>
+                            <g>
+                                <switch>
+                                    <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                        <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 1px; height: 1px; padding-top: 823px; margin-left: 622px;">
+                                            <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #555555; background-color: #ffffff; ">
+                                                <div style="display: inline-block; font-size: 11px; font-family: Helvetica; color: light-dark(#555555, #a4a4a4); line-height: 1.2; pointer-events: all; background-color: light-dark(#ffffff, #121212); white-space: nowrap; ">
+                                                    «extend»
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </foreignObject>
+                                    <text x="622" y="826" fill="#555555" font-family="Helvetica" font-size="11px" text-anchor="middle" style="fill: light-dark(rgb(85, 85, 85), rgb(164, 164, 164));">
+                                        «extend»
+                                    </text>
+                                </switch>
+                            </g>
+                        </g>
+                    </g>
+                </g>
+                <g data-cell-id="e52">
+                    <g transform="translate(0.5,0.5)">
+                        <path d="M 935 844 L 1035 844 L 1035 164 L 542.68 164" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" stroke-dasharray="7.2 4.8" pointer-events="stroke" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                        <path d="M 548.54 160.4 L 541.34 164 L 548.54 167.6" fill="none" stroke="#000000" stroke-width="1.2" stroke-miterlimit="10" pointer-events="all" style="stroke: var(--ge-adaptive-fg, #000000);"/>
+                    </g>
+                    <g data-cell-id="e52t">
+                        <g>
+                            <g>
+                                <switch>
+                                    <foreignObject style="overflow: visible; text-align: left;" pointer-events="none" width="100%" height="100%" requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility">
+                                        <div xmlns="http://www.w3.org/1999/xhtml" style="display: flex; align-items: unsafe center; justify-content: unsafe center; width: 1px; height: 1px; padding-top: 153px; margin-left: 796px;">
+                                            <div style="box-sizing: border-box; font-size: 0; text-align: center; color: #555555; background-color: #ffffff; ">
+                                                <div style="display: inline-block; font-size: 11px; font-family: Helvetica; color: light-dark(#555555, #a4a4a4); line-height: 1.2; pointer-events: all; background-color: light-dark(#ffffff, #121212); white-space: nowrap; ">
+                                                    «extend»
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </foreignObject>
+                                    <text x="796" y="156" fill="#555555" font-family="Helvetica" font-size="11px" text-anchor="middle" style="fill: light-dark(rgb(85, 85, 85), rgb(164, 164, 164));">
+                                        «extend»
+                                    </text>
+                                </switch>
+                            </g>
+                        </g>
+                    </g>
+                </g>
+            </g>
+        </g>
+    </g>
+    <switch>
+        <g requiredFeatures="http://www.w3.org/TR/SVG11/feature#Extensibility"/>
+        <a transform="translate(0,-5)" xlink:href="https://www.drawio.com/doc/faq/svg-export-text-problems" target="_blank">
+            <text text-anchor="middle" font-size="10px" x="50%" y="100%">
+                Text is not SVG - cannot display
+            </text>
+        </a>
+    </switch>
 </svg>
