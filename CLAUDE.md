@@ -20,6 +20,8 @@ Each fact has one home. Other files link to it instead of repeating it.
 ## Writing the docs
 
 - Describe the current design only. Don't write what changed or what an earlier version said.
+- When you move or trim text, leave a pointer to the doc where that logic now lives.
+- Prefer a table when it reads more clearly than prose.
 - When one requirement points to another, add a pointer back.
 - FR and NFR numbers are never renumbered. A new one takes the next free number and goes in its topic's section, so the numbers aren't in order.
 - When the docs name an ERD attribute, write it as the ERD does, with underscores (for example, Next_Check_At).
@@ -40,7 +42,7 @@ The files in `diagrams/` are `.drawio.svg`: an SVG picture with the draw.io sour
 
 - Work on a branch and open a pull request to `main`. Pull requests are squash merged.
 - Only the maintainer merges into `main`. Never merge, even when asked; leave the pull request ready for review.
-- Never force-push `main`.
+- Never force-push `main`, or a pull request branch either. To bring a branch up to date, merge `main` into it; the squash merge folds it all into one commit.
 - The maintainer also pushes to pull request branches, so fetch the branch before editing it.
 - Propose changes and wait for an okay before applying them, unless the maintainer has already said to go ahead.
 - Run the lint and build before a code change is merged.
