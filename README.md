@@ -47,4 +47,4 @@ Place names come from [GeoNames](https://www.geonames.org/) (CC BY 4.0) and © [
 ## Status
 
 Done: requirements, tech stack, use case diagram, live status checking, the conceptual ERD and low-fidelity wireframes, with a manual review of them all; the logical data model, normalized to 3NF; the database schema, with tests.
-Next: the physical database, high-fidelity screens, and implementation.
+Next: high-fidelity screens and implementation.
