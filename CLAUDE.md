@@ -13,7 +13,7 @@ Each fact has one home. Other files link to it instead of repeating it.
 | Which tools we use, and what we ruled out | [Tech stack](docs/tech-stack.md) |
 | How we plan to build things that aren't requirements | [Implementation notes](docs/implementation-notes.md) |
 | WebSub, check timing and go-live alert rules | [Live status checking](docs/live-status-checking.md) |
-| Data model | [Conceptual ERD](docs/conceptual-erd.md) |
+| Data model | [Conceptual ERD](docs/conceptual-erd.md) (entities and relationships), [Logical data model](docs/logical-data-model.md) (tables, keys and integrity rules), [Normalization](docs/normalization.md) |
 | Actors and use cases | [Use case diagram](docs/use-case-diagram.md) |
 | Screens and their wording | The design canvas linked from the README (not in this repository) |
 

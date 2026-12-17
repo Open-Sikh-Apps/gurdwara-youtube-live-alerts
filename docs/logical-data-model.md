@@ -1,20 +1,18 @@
 # Logical data model
 
-Dec 10, 2026 · @Jasdeep Singh
+Dec 16, 2026
 
-The logical model turns the [Conceptual ERD](conceptual-erd.md) into relations (tables): every entity, relationship and special attribute becomes tables with attributes, keys, domains and integrity rules. It is mapped with the four steps from ENSF 608 Lecture 7 (strong entities, relationships, weak entities, special attributes) and written in both forms from Lecture 6: the **relational schema** (each relation in one line, then the domain of each attribute) and the **tabular representation** (each relation as a table with a few sample rows).
+The logical model turns the [Conceptual ERD](conceptual-erd.md) into relations (tables): every entity, relationship and special attribute becomes tables with attributes, keys, domains and integrity rules. It is mapped in four steps (strong entities, relationships, weak entities, special attributes) and written in two forms: the **relational schema** (each relation in one line, then the domain of each attribute) and the **tabular representation** (each relation as a table with a few sample rows).
 
-The result is 17 tables. [Normalization](normalization.md) checks every one of them up to Third Normal Form (3NF).
+The result is 16 tables. [Normalization](normalization.md) checks every one of them up to Third Normal Form (3NF).
 
 ## Notation
-
-As in the lectures:
 
 - <ins>Underlined</ins> attributes form the primary key.
 - A `#` after an attribute marks a foreign key: `Gurdwara_ID#` refers to the primary key of GURDWARA.
 - Each domain line reads `Attribute → data type, meaning and rule`.
-- Table names are in capitals and attribute names in Snake_Case, as on the conceptual ERD.
-- Sample rows are made-up data. Long IDs are shortened so the tables fit: `UC…A` stands for a 24-character YouTube channel ID and `u-01` for an account UUID.
+- Table names are in capitals and attribute names use underscores, as on the conceptual ERD.
+- Sample rows are made-up data. Long IDs are shortened so the tables fit: `UC…A` stands for a YouTube channel ID and `u-01` for an account UUID.
 
 ## Mapping steps
 
@@ -34,7 +32,7 @@ Each strong entity becomes a table, its simple attributes become fields, and its
 | ADMIN_ACTION | ADMIN_ACTION | Action_ID |
 | NOTIFICATION | NOTIFICATION | Notification_ID |
 
-**Specialization (ACCOUNT into USER and ADMIN).** The lectures don't map specializations, so this uses the usual approach for a total, overlapping one: one table for the superclass and one per subclass, each subclass keyed by the superclass key. USER and ADMIN therefore have `Account_ID#` as both primary and foreign key. An account that is both has a row in each; every account must have a row in at least one (total). A single table with an "is admin" flag was not used, because the ERD makes the ADMIN row the only source of admin rights and the owner adds it by hand.
+**Specialization (ACCOUNT into USER and ADMIN).** The specialization is total and overlapping, so it maps to one table for the superclass and one per subclass, each subclass keyed by the superclass key. USER and ADMIN therefore have `Account_ID#` as both primary and foreign key. An account that is both has a row in each; every account has a row in at least one (total). A single table with an "is admin" flag was not used, because the ERD makes the ADMIN row the only source of admin rights, added by the owner by hand.
 
 ### Step 2: Relationships
 
@@ -45,16 +43,20 @@ Each strong entity becomes a table, its simple attributes become fields, and its
 | USER SENDS SUGGESTION | 1:N | `Account_ID#` in SUGGESTION |
 | USER IS_NEAR PLACE | 1:N (0..1 place per user) | `Place_ID#` in USER, optional: the chosen place |
 | SUGGESTION RESULTS_IN CHANNEL | 1:N (0..1 channel per suggestion) | `Channel_ID#` in SUGGESTION, optional |
-| ADMIN PERFORMS ADMIN_ACTION | 1:N | `Admin_ID#` in ADMIN_ACTION |
+| ADMIN PERFORMS ADMIN_ACTION | 1:N (0..1 admin per action) | `Admin_ID#` in ADMIN_ACTION, optional |
 | ADMIN_ACTION CHANGES CHANNEL | 1:N (0..1 channel per action) | `Channel_ID#` in ADMIN_ACTION, optional |
-| ADMIN_ACTION EDITS GURDWARA | 1:N (0..1 Gurdwara per action) | `Gurdwara_ID#` in ADMIN_ACTION, optional |
-| ADMIN_ACTION DECIDES SUGGESTION | 1:1 (0..1 on both sides) | `Suggestion_ID#` in ADMIN_ACTION, optional and unique |
+| ADMIN_ACTION EDITS GURDWARA | 1:N (0..1 Gurdwara record per action) | `Gurdwara_ID#` in ADMIN_ACTION, optional |
+| ADMIN_ACTION DECIDES SUGGESTION | 1:N (0..1 action per suggestion) | `Action_ID#` in SUGGESTION, optional |
 | CHANNEL BROADCASTS STREAM | 1:N | `Channel_ID#` in STREAM |
 | CHANNEL BELONGS_TO GURDWARA | 1:N (0..1 Gurdwara per channel) | `Gurdwara_ID#` in CHANNEL, optional |
+| GURDWARA IS_IN PLACE | 1:N (exactly 1 place per Gurdwara) | `Place_ID#` in GURDWARA, required |
 | NOTIFICATION ANNOUNCES STREAM | 1:N (0..1 stream per notification) | `Video_ID#` in NOTIFICATION, optional |
+| NOTIFICATION CONCERNS SUGGESTION | 1:N (0..1 suggestion per notification) | `Suggestion_ID#` in NOTIFICATION, optional |
+| NOTIFICATION SENT_TO ACCOUNT | 1:N (0..1 account per notification) | `Account_ID#` in NOTIFICATION, optional |
+| NOTIFICATION REFERS_TO CHANNEL | 1:N (0..1 channel per notification) | `Channel_ID#` in NOTIFICATION, optional |
 | CHANNEL HAS WEBSUB_SUBSCRIPTION | Identifying | Step 3 |
 
-For DECIDES, the key goes on ADMIN_ACTION rather than SUGGESTION so that a pending suggestion has no empty reviewer field and the audit log stays the only record of who decided what.
+Every 1:N relationship puts the foreign key on the N side. DECIDES is 1:N because one action decides a whole group of suggestions (FR-20), so its key goes on SUGGESTION; a pending suggestion simply has no Action_ID#, and who decided it, and when, is read from that action.
 
 ### Step 3: Weak entities
 
@@ -67,8 +69,9 @@ WEBSUB_SUBSCRIPTION becomes its own table and takes the key of its owner, CHANNE
 | USER GPS_Location | Composite | Fields GPS_Latitude and GPS_Longitude in USER |
 | STREAM Stream_Times | Composite | Fields Scheduled_Start, Actual_Start and Actual_End in STREAM |
 | STREAM Check_Schedule | Composite | Fields Priority and Next_Check_At in STREAM |
+| SUGGESTION Gurdwara_Location {Name, Address} | Composite | Fields Gurdwara_Location_Name and Gurdwara_Location_Address in SUGGESTION |
 | CHANNEL Display_Name {Language, Name} | Multivalued, composite | New table CHANNEL_DISPLAY_NAME, key (Channel_ID, Language) |
-| GURDWARA Localized_Details {Language, Gurdwara_Name, Street_Address, City, Region, Country} | Multivalued, composite | New table GURDWARA_DETAILS, key (Gurdwara_ID, Language) |
+| GURDWARA Localized_Details {Language, Gurdwara_Name, Street_Address} | Multivalued, composite | New table GURDWARA_DETAILS, key (Gurdwara_ID, Language) |
 | PLACE Localized_Details {Language, Place_Name, Region, Country} | Multivalued, composite | New table PLACE_DETAILS, key (Place_ID, Language) |
 | ACCOUNT Is_Anonymous | Derived | Not stored: read from Supabase Auth |
 | USER Location_Source | Derived | Not stored: `gps` when GPS_Latitude is set, `place` when Place_ID# is set (see [Normalization](normalization.md#3nf-transitive-dependencies)) |
@@ -77,10 +80,6 @@ WEBSUB_SUBSCRIPTION becomes its own table and takes the key of its owner, CHANNE
 | CHANNEL Push_Topics | Multivalued, derived | Not stored: `ch_<Channel_ID>_<Language>` for each app language |
 | STREAM State | Derived | Not stored: computed from Stop_Reason and the stream times (see [Normalization](normalization.md#3nf-transitive-dependencies)) |
 | STREAM Cover_URL | Derived | Not stored: `i.ytimg.com/vi/<Video_ID>/hqdefault.jpg` |
-
-### Added in the logical model
-
-LIVE_STATUS is a one-row table that is not on the conceptual ERD. Its Version goes up by one whenever any channel's live status changes, and apps listen to that row with Supabase Realtime to know when to refresh their lists. It holds no business data.
 
 ## Relational schema
 
@@ -101,7 +100,7 @@ USER (<ins>Account_ID#</ins>, GPS_Latitude, GPS_Longitude, Search_Radius, Place_
 - Search_Radius → smallint, kilometres, one of the app's preset distances (FR-4)
 - Place_ID# → int, refers to Place_ID in PLACE, optional: the place the user chose; empty while the GPS point is set
 
-The user's location is either a GPS point (FR-2) or a chosen place (FR-3), never both; with neither, no location is set (FR-28). Distances are measured from the GPS point when there is one, otherwise from the chosen PLACE's Latitude and Longitude. The town named for a GPS point is the nearest PLACE, looked up when it is shown.
+The user's location is either a GPS point (FR-2) or a chosen place (FR-3), never both; with neither, no location is set. Distances are measured from the GPS point when there is one, otherwise from the chosen PLACE's Latitude and Longitude. The town named for a GPS point is the nearest PLACE, looked up when it is shown.
 
 ### ADMIN
 
@@ -111,10 +110,11 @@ ADMIN (<ins>Account_ID#</ins>)
 
 ### CLIENT
 
-CLIENT (<ins>Client_ID</ins>, Push_Token, Platform, Account_ID#)
+CLIENT (<ins>Client_ID</ins>, Push_ID, Registered_At, Platform, Account_ID#)
 
 - Client_ID → uuid, the install ID made by the app on first launch
-- Push_Token → varchar(4096), the FCM registration token, unique, optional (none until the user allows alerts)
+- Push_ID → text, the device's FCM registration (its Firebase Installation ID, or a registration token while FCM moves to installation IDs), unique, optional: set only while the device needs alerts and has permission (FR-10)
+- Registered_At → timestamptz, when the device last sent its Push_ID, optional; set whenever a Push_ID is sent, empty when there is none
 - Platform → varchar(7), `ios`, `android` or `web`
 - Account_ID# → uuid, refers to Account_ID in ACCOUNT
 
@@ -125,7 +125,7 @@ PLACE (<ins>Place_ID</ins>, Latitude, Longitude, Population)
 - Place_ID → int, the GeoNames ID
 - Latitude → decimal(9,6), between −90 and 90
 - Longitude → decimal(9,6), between −180 and 180
-- Population → int, must be ≥ 1,000
+- Population → int; the list is built from places of 1,000 people or more, and a place a Gurdwara is in or a user chose is kept even if it drops below that
 
 ### PLACE_DETAILS
 
@@ -133,46 +133,46 @@ PLACE_DETAILS (<ins>Place_ID#</ins>, <ins>Language</ins>, Place_Name, Region, Co
 
 - Place_ID# → int, refers to Place_ID in PLACE
 - Language → char(2), `en` or `pa`; every place has an `en` row
-- Place_Name → varchar(200), the place's name in that language
-- Region → varchar(200), the province or state name in that language, optional
-- Country → varchar(100), the country name in that language
+- Place_Name → text, the place's name in that language
+- Region → text, the province or state name in that language, optional
+- Country → text, the country name in that language
 
 ### GURDWARA
 
-GURDWARA (<ins>Gurdwara_ID</ins>, Latitude, Longitude)
+GURDWARA (<ins>Gurdwara_ID</ins>, Latitude, Longitude, Place_ID#)
 
 - Gurdwara_ID → int, generated by the database
 - Latitude → decimal(9,6), between −90 and 90
 - Longitude → decimal(9,6), between −180 and 180
+- Place_ID# → int, refers to Place_ID in PLACE, required: the town or city the Gurdwara is in, which gives its region and country (FR-35)
 
 ### GURDWARA_DETAILS
 
-GURDWARA_DETAILS (<ins>Gurdwara_ID#</ins>, <ins>Language</ins>, Gurdwara_Name, Street_Address, City, Region, Country)
+GURDWARA_DETAILS (<ins>Gurdwara_ID#</ins>, <ins>Language</ins>, Gurdwara_Name, Street_Address)
 
 - Gurdwara_ID# → int, refers to Gurdwara_ID in GURDWARA
-- Language → char(2), `en` or `pa`; every Gurdwara has an `en` row
+- Language → char(2), `en` or `pa`; every Gurdwara record has an `en` row
 - Gurdwara_Name → varchar(150)
 - Street_Address → varchar(200)
-- City → varchar(100)
-- Region → varchar(100), optional
-- Country → varchar(100)
 
 ### CHANNEL
 
 CHANNEL (<ins>Channel_ID</ins>, YouTube_Title, YouTube_Handle, Logo_URL, Status, Gurdwara_ID#)
 
-- Channel_ID → char(24), the YouTube channel ID, starts with `UC`
-- YouTube_Title → varchar(100), as YouTube gives it
-- YouTube_Handle → varchar(31), the @handle in lowercase, unique, optional (a few channels have none)
-- Logo_URL → varchar(500), a YouTube image address
+- Channel_ID → text, the YouTube channel ID, starts with `UC`
+- YouTube_Title → text, as YouTube gives it
+- YouTube_Handle → varchar(30), the @handle without the `@`, in lowercase, required and unique (YouTube handles are 3 to 30 characters and not case-sensitive)
+- Logo_URL → text, a YouTube image address
 - Status → varchar(7), `active` or `removed`
 - Gurdwara_ID# → int, refers to Gurdwara_ID in GURDWARA, optional
+
+YouTube_Title, YouTube_Handle and Logo_URL are refreshed at each lease renewal.
 
 ### CHANNEL_DISPLAY_NAME
 
 CHANNEL_DISPLAY_NAME (<ins>Channel_ID#</ins>, <ins>Language</ins>, Name)
 
-- Channel_ID# → char(24), refers to Channel_ID in CHANNEL
+- Channel_ID# → text, refers to Channel_ID in CHANNEL
 - Language → char(2), `en` or `pa`
 - Name → varchar(60), the short name the admin chose
 
@@ -180,27 +180,25 @@ CHANNEL_DISPLAY_NAME (<ins>Channel_ID#</ins>, <ins>Language</ins>, Name)
 
 WEBSUB_SUBSCRIPTION (<ins>Channel_ID#</ins>, Lease_Expiry, Status)
 
-- Channel_ID# → char(24), refers to Channel_ID in CHANNEL; the channel must be active
+- Channel_ID# → text, refers to Channel_ID in CHANNEL
 - Lease_Expiry → timestamptz, optional (empty while pending)
-- Status → varchar(7), `pending`, `active` or `failed`
+- Status → varchar(13), `pending`, `active`, `unsubscribing` or `failed`
 
 ### SAVED_CHANNEL
 
 SAVED_CHANNEL (<ins>Account_ID#</ins>, <ins>Channel_ID#</ins>, Notify, Saved_At)
 
 - Account_ID# → uuid, refers to Account_ID in USER
-- Channel_ID# → char(24), refers to Channel_ID in CHANNEL
+- Channel_ID# → text, refers to Channel_ID in CHANNEL
 - Notify → boolean, the bell; false unless the user turns it on
 - Saved_At → timestamptz
-
-At most 200 rows per account (NFR-27).
 
 ### STREAM
 
 STREAM (<ins>Video_ID</ins>, Title, Stop_Reason, Notified_At, Scheduled_Start, Actual_Start, Actual_End, Priority, Next_Check_At, Channel_ID#)
 
 - Video_ID → char(11), the YouTube video ID
-- Title → varchar(100), as YouTube gives it
+- Title → text, as YouTube gives it
 - Stop_Reason → varchar(15), `not_live`, `unavailable` or `never_started`, optional
 - Notified_At → timestamptz, when the go-live alert was sent, optional (at most one alert per stream)
 - Scheduled_Start → timestamptz, optional (unscheduled streams have none)
@@ -208,64 +206,58 @@ STREAM (<ins>Video_ID</ins>, Title, Stop_Reason, Notified_At, Scheduled_Start, A
 - Actual_End → timestamptz, optional; only after Actual_Start
 - Priority → smallint, 1 to 5 ([Live status checking](live-status-checking.md#check-intervals-by-state))
 - Next_Check_At → timestamptz, optional (empty once the stream has ended or stopped)
-- Channel_ID# → char(24), refers to Channel_ID in CHANNEL
+- Channel_ID# → text, refers to Channel_ID in CHANNEL
 
 ### SUGGESTION
 
-SUGGESTION (<ins>Suggestion_ID</ins>, Channel_Key, Gurdwara_Location, Note, Submitted_At, Review_Status, Account_ID#, Channel_ID#)
+SUGGESTION (<ins>Suggestion_ID</ins>, Channel_Key, Gurdwara_Location_Name, Gurdwara_Location_Address, Note, Submitted_At, Review_Status, Account_ID#, Channel_ID#, Action_ID#)
 
 - Suggestion_ID → bigint, generated by the database
-- Channel_Key → varchar(31), the tidied @handle in lowercase, or the channel ID for a `/channel/` link
-- Gurdwara_Location → varchar(200), the proposed Gurdwara's name and place as the user typed it, optional
+- Channel_Key → text, the tidied @handle in lowercase, or the channel ID for a `/channel/` link
+- Gurdwara_Location_Name → varchar(150), the proposed Gurdwara's name as typed, optional
+- Gurdwara_Location_Address → varchar(200), its address as typed, optional
 - Note → varchar(300), optional
 - Submitted_At → timestamptz
 - Review_Status → varchar(9), `pending`, `approved`, `rejected` or `duplicate`
 - Account_ID# → uuid, refers to Account_ID in USER
-- Channel_ID# → char(24), refers to Channel_ID in CHANNEL, optional; required when approved or duplicate
+- Channel_ID# → text, refers to Channel_ID in CHANNEL, optional; required when approved or duplicate
+- Action_ID# → bigint, refers to Action_ID in ADMIN_ACTION, optional: the action that decided it (none while pending, and none for a suggestion marked duplicate when it was sent)
 
-At most 5 rows per account per day (NFR-27). The pasted link itself is not stored, because Channel_Key is worked out from it; see [Normalization](normalization.md#3nf-transitive-dependencies).
+The pasted link itself is not stored, because Channel_Key is worked out from it; see [Normalization](normalization.md#3nf-transitive-dependencies). Gurdwara_Location_Name and Gurdwara_Location_Address are only a hint for the admin and are never edited (FR-20).
 
 ### ADMIN_ACTION
 
-ADMIN_ACTION (<ins>Action_ID</ins>, Action_Type, Performed_At, Details, Admin_ID#, Channel_ID#, Gurdwara_ID#, Suggestion_ID#)
+ADMIN_ACTION (<ins>Action_ID</ins>, Action_Type, Performed_At, Details, Admin_ID#, Channel_ID#, Gurdwara_ID#)
 
 - Action_ID → bigint, generated by the database
 - Action_Type → varchar(20), one of `add_channel`, `edit_channel`, `remove_channel`, `restore_channel`, `add_gurdwara`, `edit_gurdwara`, `delete_gurdwara`, `approve_suggestion`, `reject_suggestion`
 - Performed_At → timestamptz
-- Details → text, a description of what changed, kept as one value
-- Admin_ID# → uuid, refers to Account_ID in ADMIN
-- Channel_ID# → char(24), refers to Channel_ID in CHANNEL, optional
-- Gurdwara_ID# → int, refers to Gurdwara_ID in GURDWARA, optional; emptied when the Gurdwara is deleted
-- Suggestion_ID# → bigint, refers to Suggestion_ID in SUGGESTION, optional and unique; emptied when the suggestion is deleted with its account
+- Details → text, what changed and who did it, kept as one value
+- Admin_ID# → uuid, refers to Account_ID in ADMIN, optional: emptied when the owner removes that account's admin rights
+- Channel_ID# → text, refers to Channel_ID in CHANNEL, optional
+- Gurdwara_ID# → int, refers to Gurdwara_ID in GURDWARA, optional; emptied when the Gurdwara record is deleted
 
-Rows are only ever added, never changed, except for the links emptied above.
+Rows are only ever added, never changed, except for the links emptied above. The suggestions an action decided point to it through SUGGESTION's Action_ID#.
 
 ### NOTIFICATION
 
-NOTIFICATION (<ins>Notification_ID</ins>, Type, Topic, Sent_At, Result, Account_ID#, Video_ID#)
+NOTIFICATION (<ins>Notification_ID</ins>, Type, Topic, Sent_At, Result, Account_ID#, Video_ID#, Suggestion_ID#, Channel_ID#)
 
 - Notification_ID → bigint, generated by the database
 - Type → varchar(19), `go_live`, `suggestion_approved`, `channel_restored` or `new_suggestion`
 - Topic → varchar(100), the FCM topic sent to, for `go_live` and `new_suggestion`; otherwise empty
 - Sent_At → timestamptz
 - Result → varchar(6), `sent` or `failed`
-- Account_ID# → uuid, refers to Account_ID in ACCOUNT, for `suggestion_approved` and `channel_restored`; otherwise empty; emptied if the account is deleted
-- Video_ID# → char(11), refers to Video_ID in STREAM, for `go_live`; emptied when the stream is purged
-
-The ERD's single Target attribute held either a topic or an account. Here it is split into Topic and Account_ID#, so each column has one domain and the account link can be a real foreign key.
-
-### LIVE_STATUS
-
-LIVE_STATUS (<ins>ID</ins>, Version)
-
-- ID → smallint, always 1 (one row only)
-- Version → bigint, goes up by one on every live status change
+- Account_ID# → uuid, refers to Account_ID in ACCOUNT (SENT_TO), for `suggestion_approved` and `channel_restored`; otherwise empty; emptied if the account is deleted
+- Video_ID# → char(11), refers to Video_ID in STREAM (ANNOUNCES), for `go_live`; emptied when the stream is purged
+- Suggestion_ID# → bigint, refers to Suggestion_ID in SUGGESTION (CONCERNS), for `new_suggestion` and `suggestion_approved`; emptied when the suggestion is deleted with its account
+- Channel_ID# → text, refers to Channel_ID in CHANNEL (REFERS_TO), for `channel_restored`
 
 ## Tabular representation
 
-The same 17 relations drawn as tables with sample rows, with an arrow from each foreign key to the key it refers to. The rows describe one small world: two accounts in Calgary and Edmonton, an admin, two Gurdwaras with four channels, and the streams, saves, suggestions and log rows between them.
+The same 16 relations drawn as tables with sample rows, with an arrow from each foreign key to the key it refers to. The rows describe one small world: two accounts in Calgary and Edmonton, an admin, two Gurdwara records with four channels, and the streams, saves, suggestions and log rows between them.
 
-![Logical diagram: the 17 tables with sample rows, and arrows from each foreign key to the key it refers to](../diagrams/logical-data-model.drawio.svg)
+![Logical diagram: the 16 tables with sample rows, and arrows from each foreign key to the key it refers to](../diagrams/logical-data-model.drawio.svg)
 
 The editable source is [logical-data-model.drawio.svg](../diagrams/logical-data-model.drawio.svg); open it in draw.io to change it.
 
@@ -273,15 +265,16 @@ What the sample rows show:
 
 - **USER:** u-01 used the phone's location (FR-2): its GPS point is rounded to 3 decimal places, it has no Place_ID#, and distances are measured from the point. Home says it is near the user, in Calgary, the place nearest the point. u-02 chose Edmonton by name (FR-3): it has no GPS point, and distances are measured from Edmonton's centre. u-03 has set no location yet.
 - **ADMIN:** u-03 is both a user and an admin (overlapping).
-- **CLIENT:** c-02 has no push token because alerts aren't allowed on that phone yet.
+- **CLIENT:** c-02 has no Push_ID or Registered_At, because that phone doesn't need alerts or hasn't allowed them (FR-10).
 - **PLACE_DETAILS:** Edmonton has no Punjabi row, so the app shows its English name.
+- **GURDWARA:** each Gurdwara record is in a PLACE, which gives its town, region and country in both languages, so GURDWARA_DETAILS holds only the name and street address.
 - **CHANNEL:** Gurdwara 1 has two channels. UC…C belongs to no Gurdwara, so it isn't in nearby lists but is in the full list and search (FR-5).
 - **CHANNEL_DISPLAY_NAME:** UC…C and UC…D have no display names, so the app shows their YouTube titles.
-- **WEBSUB_SUBSCRIPTION:** UC…D was removed, so it has no subscription.
+- **WEBSUB_SUBSCRIPTION:** UC…D was removed and the hub has confirmed the unsubscribe, so it has no subscription.
 - **SAVED_CHANNEL:** u-01 still has UC…D saved: it shows greyed out with "No longer tracked" until the admin restores it.
 - **STREAM:** the derived states are live, upcoming, ended and stopped, in that order.
-- **SUGGESTION:** one approved, one duplicate of an active channel, one pending.
-- **NOTIFICATION:** one go-live alert writes one row per language topic.
+- **SUGGESTION:** suggestion 1 was approved by action 2; suggestion 2 was a duplicate of an active channel when it was sent, so no action decided it; suggestion 3 is pending.
+- **NOTIFICATION:** one go-live alert writes one row per language topic, each linked to its stream; the approved alert is sent to u-01 and linked to its suggestion; the new-suggestion alert goes to the `admins` topic and is linked to suggestion 3.
 
 ## Integrity rules
 
@@ -291,16 +284,19 @@ Domains above cover each attribute's own values. These rules involve more than o
 | --- | --- | --- |
 | Every ACCOUNT has a USER row, an ADMIN row or both | ACCOUNT, USER, ADMIN | Total specialization |
 | An ADMIN row is only for a registered account, and an account with an ADMIN row can't be deleted in the app | ADMIN | ERD: ADMIN |
-| Deleting an account deletes its USER row, Clients, saved channels and suggestions | ACCOUNT and its children | FR-34 |
-| A Gurdwara always has at least one channel: it is deleted when its last channel moves to another Gurdwara or to none | GURDWARA, CHANNEL | ERD: GURDWARA |
-| A WebSub subscription exists only while its channel is active | WEBSUB_SUBSCRIPTION, CHANNEL | FR-21 |
+| Deleting an account first unregisters all of its Clients, then deletes its USER row, Clients, saved channels and suggestions; links to it or its suggestions in NOTIFICATION are emptied | ACCOUNT and its children | FR-10, FR-34 |
+| Removing an account's admin rights empties Admin_ID# in its admin actions | ADMIN, ADMIN_ACTION | ERD: ADMIN_ACTION |
+| A Push_ID exists only while its device needs alerts and has permission; Registered_At is set whenever a Push_ID is sent, and a Push_ID not registered again for about 3 months is cleared by the daily cleanup | CLIENT | FR-10, NFR-24 |
+| A Gurdwara record always has at least one channel: it is deleted when its last channel moves to another Gurdwara or to none, as its own admin action, and links to it in ADMIN_ACTION are emptied | GURDWARA, CHANNEL, ADMIN_ACTION | FR-37 |
+| The place list's rebuild never removes a place that a Gurdwara record is in or a user chose | PLACE, GURDWARA, USER | ERD: PLACE |
+| A WebSub subscription exists while its channel is active, and after removal until the hub confirms the unsubscribe (Status `unsubscribing`) | WEBSUB_SUBSCRIPTION, CHANNEL | FR-21, FR-22 |
 | Turning a bell on also saves the channel; unsaving removes the row, bell included | SAVED_CHANNEL | FR-9 |
-| At most 200 saved channels per account and 5 suggestions per account per day, checked in the database | SAVED_CHANNEL, SUGGESTION | NFR-27 |
-| An approved or duplicate suggestion has a Channel_ID#; a pending or rejected one may not | SUGGESTION | ERD: SUGGESTION |
-| Stop_Reason set means stopped; else Actual_End means ended; else Actual_Start means live; else upcoming | STREAM | ERD: Stream State |
-| Ended and stopped streams are deleted about 30 days after they end; notifications about 90 days after they are sent | STREAM, NOTIFICATION | FR-32 |
-| Admin actions and notifications are only ever added, never edited | ADMIN_ACTION, NOTIFICATION | FR-29, FR-32 |
-| A notification has a Topic or an Account_ID#, never both | NOTIFICATION | FR-32 |
+| At most 200 saved channels per account, also after an account merge, and 5 suggestions per account per day, not counting those already in the app and active when sent; checked in the database | SAVED_CHANNEL, SUGGESTION | NFR-27 |
+| An approved or duplicate suggestion has a Channel_ID#; an approved or rejected one has an Action_ID#; a pending one has neither | SUGGESTION | ERD: SUGGESTION |
+| Stop_Reason set means stopped; else Actual_End means ended; else Actual_Start means live; else upcoming | STREAM | ERD: STREAM |
+| Ended and stopped streams are deleted about 30 days after they end; notifications about 7 days after they are sent | STREAM, NOTIFICATION | FR-32 |
+| Admin actions and notifications are only ever added, never edited, apart from emptied links | ADMIN_ACTION, NOTIFICATION | FR-29, FR-32 |
+| A notification has a Topic or an Account_ID#, never both, and links to at most one of Video_ID#, Suggestion_ID# and Channel_ID#, the one its Type uses | NOTIFICATION | FR-32 |
 | GPS_Latitude and GPS_Longitude are set together, and a user has a GPS point or a Place_ID#, never both: using the device location clears the chosen place, and choosing a place clears the GPS point | USER | FR-2, FR-3 |
 | On sign-in to an existing account, the account's location wins as a whole: its GPS point or its chosen place, never a mix of the account's and the device's | USER | FR-1 |
 
@@ -310,3 +306,9 @@ Domains above cover each attribute's own values. These rules involve more than o
 - Location_Source, the point distances are measured from (the GPS point, or else the chosen PLACE's position) and the town name (the chosen PLACE, or else the PLACE nearest the GPS point, using the PostGIS nearest-town index from [Tech stack: Place list](tech-stack.md#place-list)) belong in a view, so the app never works them out itself.
 - Derived values (Is_Live, State, Next_Scheduled_Start) become SQL views or query expressions, backed by indexes on STREAM such as a partial index for live streams and one on Next_Check_At for the every-minute check.
 - The `pg_trgm` and PostGIS indexes for place and channel search are in [Tech stack: Place list](tech-stack.md#place-list).
+- Live updates on screen (NFR-25) use Supabase Realtime Broadcast, so no table is needed for them:
+  - Every app joins a shared private `live` topic, open to any signed-in account, anonymous included, and its account's private `user:<Account ID>` topic. Policies on `realtime.messages` allow this and let an account join only its own `user:` topic.
+  - `checkStreams` sends one live-status message per run in which a channel's live state changed, before the go-live alerts ([Live status checking](live-status-checking.md#go-live-alerts), rule 8).
+  - Triggers on CHANNEL, CHANNEL_DISPLAY_NAME, GURDWARA and GURDWARA_DETAILS send admin edits to `live`, and triggers on SAVED_CHANNEL, USER and ACCOUNT send the account's own changes to its `user:` topic, with `realtime.send`. After an account merge (FR-1), the server sends one reload message to the account's topic.
+- A trigger on ADMIN calls an Edge Function through pg_net to subscribe or unsubscribe that account's push IDs from the `admins` topic ([Conceptual ERD](conceptual-erd.md)).
+- The daily `cleanup` job deletes old streams and notifications and clears stale push IDs ([Tech stack](tech-stack.md#backend-supabase)).
