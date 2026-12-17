@@ -68,7 +68,7 @@ WEBSUB_SUBSCRIPTION becomes its own table and takes the key of its owner, CHANNE
 | --- | --- | --- |
 | USER GPS_Location | Composite | Fields GPS_Latitude and GPS_Longitude in USER |
 | STREAM Stream_Times | Composite | Fields Scheduled_Start, Actual_Start and Actual_End in STREAM |
-| STREAM Check_Schedule | Composite | Fields Priority and Next_Check_At in STREAM |
+| STREAM Check_Schedule | Composite | Fields Priority, Next_Check_At and Last_Checked_At in STREAM |
 | SUGGESTION Gurdwara_Location {Name, Address} | Composite | Fields Gurdwara_Location_Name and Gurdwara_Location_Address in SUGGESTION |
 | CHANNEL Display_Name {Language, Name} | Multivalued, composite | New table CHANNEL_DISPLAY_NAME, key (Channel_ID, Language) |
 | GURDWARA Localized_Details {Language, Gurdwara_Name, Street_Address} | Multivalued, composite | New table GURDWARA_DETAILS, key (Gurdwara_ID, Language) |
@@ -195,7 +195,7 @@ SAVED_CHANNEL (<ins>Account_ID#</ins>, <ins>Channel_ID#</ins>, Notify, Saved_At)
 
 ### STREAM
 
-STREAM (<ins>Video_ID</ins>, Title, Stop_Reason, Notified_At, Scheduled_Start, Actual_Start, Actual_End, Priority, Next_Check_At, Channel_ID#)
+STREAM (<ins>Video_ID</ins>, Title, Stop_Reason, Notified_At, Scheduled_Start, Actual_Start, Actual_End, Priority, Next_Check_At, Last_Checked_At, Channel_ID#)
 
 - Video_ID → char(11), the YouTube video ID
 - Title → text, as YouTube gives it
@@ -206,6 +206,7 @@ STREAM (<ins>Video_ID</ins>, Title, Stop_Reason, Notified_At, Scheduled_Start, A
 - Actual_End → timestamptz, optional; only after Actual_Start
 - Priority → smallint, 1 to 5 ([Live status checking](live-status-checking.md#check-intervals-by-state))
 - Next_Check_At → timestamptz, optional (empty once the stream has ended or stopped)
+- Last_Checked_At → timestamptz, when the video was last checked with YouTube, optional (empty until its first check); spare slots in a check run go to the upcoming videos checked longest ago ([Live status checking](live-status-checking.md#what-each-check-run-does))
 - Channel_ID# → text, refers to Channel_ID in CHANNEL
 
 ### SUGGESTION
