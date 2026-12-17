@@ -106,7 +106,7 @@ A Saved page lists all saved channels. The user can switch between all of them a
 
 #### FR-12 - Go-live alerts (M)
 
-The user gets a push notification when a channel with its bell on goes live; tapping it opens the stream.
+The user gets a push notification when a channel with its bell on goes live; tapping it opens the stream. If the stream has ended by then, the app opens the channel instead and says the stream has ended, showing any stream that is live now.
 
 #### FR-33 - Alert tone (S)
 
@@ -120,7 +120,7 @@ The user can suggest a new channel by pasting its YouTube channel link, with an 
 
 #### FR-15 - Alerts when a channel is added or restored (S)
 
-When the admin approves or restores a channel, everyone whose pending suggestion was for it gets a push notification in their own language saying it is now in the app; tapping it opens the channel. This includes suggestions that joined an earlier one and those marked duplicate at approval (FR-20). When a removed channel is restored, everyone who still has it saved also gets a short alert in their own language that it is back in the app; their bells keep the setting they had before it was removed. Admin channel rejections send no alert.
+When the admin approves or restores a channel, everyone whose pending suggestion was for it gets a push notification in their own language saying it is now in the app; tapping it opens the channel, which shows as no longer tracked if it has since been removed (FR-37). This includes suggestions that joined an earlier one and those marked duplicate at approval (FR-20). When a removed channel is restored, everyone who still has it saved also gets a short alert in their own language that it is back in the app; their bells keep the setting they had before it was removed. Admin channel rejections send no alert.
 
 ### Language and platforms
 
@@ -170,7 +170,7 @@ Approving a suggestion has two steps. First the admin looks the handle up on You
 
 #### FR-31 - New suggestion alerts (C)
 
-Admins get a push notification for every new suggestion; one that joins a pending suggestion for the same channel says so, with how many people have now asked; tapping it opens the suggestion for review in the app, or on the website on a desktop. A device that signs out of an admin account stops getting them (FR-34).
+Admins get a push notification for every new suggestion; one that joins a pending suggestion for the same channel says so, with how many people have now asked; tapping it opens the suggestion for review in the app, or on the website on a desktop. If the suggestion has since been decided, or deleted with its account (FR-34), the app opens the review queue and says so. A device that signs out of an admin account stops getting them (FR-34).
 
 ### Activity log
 
