@@ -304,7 +304,12 @@ Domains above cover each attribute's own values. These rules involve more than o
 ## Notes for the physical model
 
 - `USER` is a reserved word in PostgreSQL, so the physical table needs another name (for example `app_user`) or quoting.
-- Location_Source, the point distances are measured from (the GPS point, or else the chosen PLACE's position) and the town name (the chosen PLACE, or else the PLACE nearest the GPS point, using the PostGIS nearest-town index from [Tech stack: Place list](tech-stack.md#place-list)) belong in a view, so the app never works them out itself.
+- **User location view:** a view over USER and PLACE gives each user's
+  - Location_Source: `gps` when GPS_Latitude is set, `place` when Place_ID# is set;
+  - distance origin: the GPS point, or else the chosen PLACE's Latitude and Longitude;
+  - town name: the chosen PLACE, or else the PLACE nearest the GPS point, found with the PostGIS index from [Tech stack: Place list](tech-stack.md#place-list).
+
+  The apps read these from the view and never work them out themselves.
 - Derived values (Is_Live, State, Next_Scheduled_Start) become SQL views or query expressions, backed by indexes on STREAM such as a partial index for live streams and one on Next_Check_At for the every-minute check.
 - The `pg_trgm` and PostGIS indexes for place and channel search are in [Tech stack: Place list](tech-stack.md#place-list).
 - Live updates on screen (NFR-25) use Supabase Realtime Broadcast, so no table is needed for them:
