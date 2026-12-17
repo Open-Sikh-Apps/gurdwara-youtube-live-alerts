@@ -1,6 +1,6 @@
 # Logical data model
 
-Dec 16, 2026
+Dec 17, 2026
 
 The logical model turns the [Conceptual ERD](conceptual-erd.md) into relations (tables): every entity, relationship and special attribute becomes tables with attributes, keys, domains and integrity rules. It is mapped in four steps (strong entities, relationships, weak entities, special attributes) and written in two forms: the **relational schema** (each relation in one line, then the domain of each attribute) and the **tabular representation** (each relation as a table with a few sample rows).
 
@@ -95,7 +95,7 @@ ACCOUNT (<ins>Account_ID</ins>, Language)
 USER (<ins>Account_ID#</ins>, GPS_Latitude, GPS_Longitude, Search_Radius, Place_ID#)
 
 - Account_ID# → uuid, refers to Account_ID in ACCOUNT
-- GPS_Latitude → decimal(5,3), between −90 and 90, rounded to 3 decimal places on the device (NFR-31), optional
+- GPS_Latitude → decimal(5,3), between −90 and 90, rounded on the device as NFR-31 sets (hence 3 decimal places), optional
 - GPS_Longitude → decimal(6,3), between −180 and 180, rounded the same way, optional; set and cleared together with GPS_Latitude
 - Search_Radius → smallint, kilometres, one of the app's preset distances (FR-4)
 - Place_ID# → int, refers to Place_ID in PLACE, optional: the place the user chose; empty while the GPS point is set
@@ -125,7 +125,7 @@ PLACE (<ins>Place_ID</ins>, Latitude, Longitude, Population)
 - Place_ID → int, the GeoNames ID
 - Latitude → decimal(9,6), between −90 and 90
 - Longitude → decimal(9,6), between −180 and 180
-- Population → int; the list is built from places of 1,000 people or more, and a place a Gurdwara is in or a user chose is kept even if it drops below that
+- Population → int; which places the list holds, and which it keeps when they drop out, is in [Tech stack: Place list](tech-stack.md#place-list)
 
 ### PLACE_DETAILS
 
@@ -264,7 +264,7 @@ The editable source is [logical-data-model.drawio.svg](../diagrams/logical-data-
 
 What the sample rows show:
 
-- **USER:** u-01 used the phone's location (FR-2): its GPS point is rounded to 3 decimal places, it has no Place_ID#, and distances are measured from the point. Home says it is near the user, in Calgary, the place nearest the point. u-02 chose Edmonton by name (FR-3): it has no GPS point, and distances are measured from Edmonton's centre. u-03 has set no location yet.
+- **USER:** u-01 used the phone's location (FR-2): its GPS point is rounded (NFR-31), it has no Place_ID#, and distances are measured from the point. Home says it is near the user, in Calgary, the place nearest the point. u-02 chose Edmonton by name (FR-3): it has no GPS point, and distances are measured from Edmonton's centre. u-03 has set no location yet.
 - **ADMIN:** u-03 is both a user and an admin (overlapping).
 - **CLIENT:** c-02 has no Push_ID or Registered_At, because that phone doesn't need alerts or hasn't allowed them (FR-10).
 - **PLACE_DETAILS:** Edmonton has no Punjabi row, so the app shows its English name.
@@ -292,7 +292,7 @@ Domains above cover each attribute's own values. These rules involve more than o
 | A place that a Gurdwara record is in or a user chose is never deleted, so every Place_ID# keeps its PLACE. How the yearly rebuild keeps them is in [Tech stack: Place list](tech-stack.md#place-list) | PLACE, GURDWARA, USER | Tech stack |
 | A WebSub subscription exists while its channel is active, and after removal until the hub confirms the unsubscribe (Status `unsubscribing`). When subscribing and unsubscribing happen is in [Live status checking](live-status-checking.md#websub-subscriptions-and-channel-details) | WEBSUB_SUBSCRIPTION, CHANNEL | FR-21 |
 | A bell exists only on a saved channel: Notify is a column of SAVED_CHANNEL, so unsaving removes the bell with the row. The rule as users see it is in FR-9 | SAVED_CHANNEL | FR-9 |
-| At most 200 SAVED_CHANNEL rows per account and 5 counted SUGGESTION rows per account per day, checked in the database. Which suggestions count, and the limit after an account merge, are in NFR-27 | SAVED_CHANNEL, SUGGESTION | NFR-27 |
+| NFR-27's limits on saved channels and suggestions are checked in the database, on SAVED_CHANNEL and SUGGESTION rows; the numbers, which suggestions count and the limit after an account merge are in NFR-27 | SAVED_CHANNEL, SUGGESTION | NFR-27 |
 | An approved or duplicate suggestion has a Channel_ID#; an approved or rejected one has an Action_ID#; a pending one has neither | SUGGESTION | [Conceptual ERD](conceptual-erd.md): SUGGESTION, DECIDES |
 | State is derived, not stored: the rule is in the [Conceptual ERD](conceptual-erd.md#decisions) ("Is Stream State stored?") | STREAM | Conceptual ERD |
 | Ended and stopped streams, and notifications, are deleted after a while, which empties the links to them in NOTIFICATION. How long is in [Live status checking](live-status-checking.md#go-live-alerts) (rule 6) and FR-32, and the cleanup job in the [Tech stack](tech-stack.md#backend-supabase) | STREAM, NOTIFICATION | FR-32 |

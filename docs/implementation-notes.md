@@ -1,6 +1,6 @@
 # Implementation notes
 
-Dec 16, 2026
+Dec 17, 2026
 
 How we plan to build things that the requirements leave open. What the app must do is in the [functional](functional-requirements.md) and [non-functional requirements](non-functional-requirements.md), and the tools are in the [Tech stack](tech-stack.md); each note here links to the requirement it serves.
 
@@ -12,7 +12,7 @@ These notes carry out FR-10 (when a device asks for permission, registers and un
 - **Permission first, then FCM:** the app registers with FCM only after notifications are allowed. On the website this order matters most, since asking the Firebase JS SDK for a token shows the browser's permission prompt if the user hasn't answered it yet.
 - **"Not now":** the app keeps this answer on the device and asks again only when the user taps a bell or sends a suggestion (FR-10).
 - **Installation IDs:** React Native Firebase sends to Firebase installation IDs only when this is turned on in its messaging settings; it is off by default. Until every platform uses installation IDs, the server accepts a registration token as the Push_ID as well.
-- **Sending the Push_ID:** the app keeps the last Push_ID it sent to the server and the date it sent it. It sends the Push_ID again only when it has changed or at least a week has passed (the one exception in NFR-24), and clears both values when the device unregisters.
+- **Sending the Push_ID:** the app keeps the last Push_ID it sent to the server and the date it sent it. It sends the Push_ID again only when it has changed or when the interval in NFR-24 has passed (NFR-24's one exception), and clears both values when the device unregisters.
 - **Topics:** the server subscribes and unsubscribes push IDs through FCM's topic subscription API, as the Tech stack says, never through the older Instance ID endpoints. When it does so is in [Topic subscriptions](#topic-subscriptions).
 - **Push IDs FCM rejects:** when a send reports a Push_ID as unregistered or invalid, the server clears it from its Client and takes it off its topics. If that was a mistake, the device registers again the next time the app opens (FR-10).
 - **Notification settings button** (FR-10, when alerts are off on the phone): on iOS, `Linking.openSettings()` opens the app's page in Settings, which can't open the notification screen directly. On Android, expo-intent-launcher opens the app's own notification settings with `ActivityAction.APP_NOTIFICATION_SETTINGS` and the app's package name as an extra. The website shows short steps for the browser instead.
