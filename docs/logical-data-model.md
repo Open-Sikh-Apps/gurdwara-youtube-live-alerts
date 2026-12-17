@@ -284,22 +284,22 @@ Domains above cover each attribute's own values. These rules involve more than o
 | Rule | Tables | Source |
 | --- | --- | --- |
 | Every ACCOUNT has a USER row, an ADMIN row or both | ACCOUNT, USER, ADMIN | Total specialization |
-| An ADMIN row is only for a registered account, and an account with an ADMIN row can't be deleted in the app | ADMIN | ERD: ADMIN |
-| Deleting an account first unregisters all of its Clients, then deletes its USER row, Clients, saved channels and suggestions; links to it or its suggestions in NOTIFICATION are emptied | ACCOUNT and its children | FR-10, FR-34 |
-| Removing an account's admin rights empties Admin_ID# in its admin actions | ADMIN, ADMIN_ACTION | ERD: ADMIN_ACTION |
-| A Push_ID exists only while its device needs alerts and has permission; Registered_At is set whenever a Push_ID is sent, and a Push_ID not registered again for about 3 months is cleared by the daily cleanup | CLIENT | FR-10, NFR-24 |
-| A Gurdwara record always has at least one channel: it is deleted when its last channel moves to another Gurdwara or to none, as its own admin action, and links to it in ADMIN_ACTION are emptied | GURDWARA, CHANNEL, ADMIN_ACTION | FR-37 |
-| The place list's rebuild never removes a place that a Gurdwara record is in or a user chose | PLACE, GURDWARA, USER | ERD: PLACE |
-| A WebSub subscription exists while its channel is active, and after removal until the hub confirms the unsubscribe (Status `unsubscribing`) | WEBSUB_SUBSCRIPTION, CHANNEL | FR-21, FR-22 |
-| Turning a bell on also saves the channel; unsaving removes the row, bell included | SAVED_CHANNEL | FR-9 |
-| At most 200 saved channels per account, also after an account merge, and 5 suggestions per account per day, not counting those already in the app and active when sent; checked in the database | SAVED_CHANNEL, SUGGESTION | NFR-27 |
-| An approved or duplicate suggestion has a Channel_ID#; an approved or rejected one has an Action_ID#; a pending one has neither | SUGGESTION | ERD: SUGGESTION |
-| Stop_Reason set means stopped; else Actual_End means ended; else Actual_Start means live; else upcoming | STREAM | ERD: STREAM |
-| Ended and stopped streams are deleted about 30 days after they end; notifications about 7 days after they are sent | STREAM, NOTIFICATION | FR-32 |
+| An ADMIN row is only for a registered account, and an account with an ADMIN row can't be deleted in the app | ADMIN | [Conceptual ERD](conceptual-erd.md#decisions), FR-34 |
+| Deleting an account deletes its USER row, Clients, saved channels and suggestions, and empties links to it or its suggestions in NOTIFICATION. When an account is deleted, and the steps around it (its devices are unregistered first), are in FR-34, FR-10 and [Implementation notes](implementation-notes.md#deleting-an-account) | ACCOUNT and its children | FR-34 |
+| Removing an account's admin rights empties Admin_ID# in its admin actions | ADMIN, ADMIN_ACTION | [Conceptual ERD](conceptual-erd.md): ADMIN_ACTION |
+| A Client has a Push_ID only while its device needs alerts and has permission, and Registered_At is set whenever a Push_ID is sent. When a device registers and unregisters is in FR-10, how push IDs are sent and cleared in [Implementation notes](implementation-notes.md#alerts-and-push-ids), and the cleanup of stale ones in the [Tech stack](tech-stack.md#backend-supabase) | CLIENT | FR-10 |
+| A Gurdwara record always has at least one channel, and when a record is deleted, links to it in ADMIN_ACTION are emptied. When the record is deleted, as its own admin action, is in FR-37 | GURDWARA, CHANNEL, ADMIN_ACTION | FR-37 |
+| A place that a Gurdwara record is in or a user chose is never deleted, so every Place_ID# keeps its PLACE. How the yearly rebuild keeps them is in [Tech stack: Place list](tech-stack.md#place-list) | PLACE, GURDWARA, USER | Tech stack |
+| A WebSub subscription exists while its channel is active, and after removal until the hub confirms the unsubscribe (Status `unsubscribing`). When subscribing and unsubscribing happen is in [Live status checking](live-status-checking.md#websub-subscriptions-and-channel-details) | WEBSUB_SUBSCRIPTION, CHANNEL | FR-21 |
+| A bell exists only on a saved channel: Notify is a column of SAVED_CHANNEL, so unsaving removes the bell with the row. The rule as users see it is in FR-9 | SAVED_CHANNEL | FR-9 |
+| At most 200 SAVED_CHANNEL rows per account and 5 counted SUGGESTION rows per account per day, checked in the database. Which suggestions count, and the limit after an account merge, are in NFR-27 | SAVED_CHANNEL, SUGGESTION | NFR-27 |
+| An approved or duplicate suggestion has a Channel_ID#; an approved or rejected one has an Action_ID#; a pending one has neither | SUGGESTION | [Conceptual ERD](conceptual-erd.md): SUGGESTION, DECIDES |
+| State is derived, not stored: the rule is in the [Conceptual ERD](conceptual-erd.md#decisions) ("Is Stream State stored?") | STREAM | Conceptual ERD |
+| Ended and stopped streams, and notifications, are deleted after a while, which empties the links to them in NOTIFICATION. How long is in [Live status checking](live-status-checking.md#go-live-alerts) (rule 6) and FR-32, and the cleanup job in the [Tech stack](tech-stack.md#backend-supabase) | STREAM, NOTIFICATION | FR-32 |
 | Admin actions and notifications are only ever added, never edited, apart from emptied links | ADMIN_ACTION, NOTIFICATION | FR-29, FR-32 |
 | A notification has a Topic or an Account_ID#, never both, and links to at most one of Video_ID#, Suggestion_ID# and Channel_ID#, the one its Type uses | NOTIFICATION | FR-32 |
-| GPS_Latitude and GPS_Longitude are set together, and a user has a GPS point or a Place_ID#, never both: using the device location clears the chosen place, and choosing a place clears the GPS point | USER | FR-2, FR-3 |
-| On sign-in to an existing account, the account's location wins as a whole: its GPS point or its chosen place, never a mix of the account's and the device's | USER | FR-1 |
+| GPS_Latitude and GPS_Longitude are set together, and a user has a GPS point or a Place_ID#, never both. How each replaces the other is in FR-2 and FR-3 | USER | FR-2, FR-3 |
+| An account merge keeps one location as a whole, a GPS point or a chosen place, never a mix of the two accounts'. Which account's location wins is in FR-1 | USER | FR-1 |
 
 ## Notes for the physical model
 
@@ -311,5 +311,5 @@ Domains above cover each attribute's own values. These rules involve more than o
   - Every app joins a shared private `live` topic, open to any signed-in account, anonymous included, and its account's private `user:<Account ID>` topic. Policies on `realtime.messages` allow this and let an account join only its own `user:` topic.
   - `checkStreams` sends one live-status message per run in which a channel's live state changed, before the go-live alerts ([Live status checking](live-status-checking.md#go-live-alerts), rule 8).
   - Triggers on CHANNEL, CHANNEL_DISPLAY_NAME, GURDWARA and GURDWARA_DETAILS send admin edits to `live`, and triggers on SAVED_CHANNEL, USER and ACCOUNT send the account's own changes to its `user:` topic, with `realtime.send`. After an account merge (FR-1), the server sends one reload message to the account's topic.
-- A trigger on ADMIN calls an Edge Function through pg_net to subscribe or unsubscribe that account's push IDs from the `admins` topic ([Conceptual ERD](conceptual-erd.md)).
+- A trigger on ADMIN calls an Edge Function through pg_net to subscribe or unsubscribe that account's push IDs from the `admins` topic; this and the other topic changes are in [Implementation notes: Topic subscriptions](implementation-notes.md#topic-subscriptions).
 - The daily `cleanup` job deletes old streams and notifications and clears stale push IDs ([Tech stack](tech-stack.md#backend-supabase)).

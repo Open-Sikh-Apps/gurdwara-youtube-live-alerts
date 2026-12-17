@@ -13,8 +13,20 @@ These notes carry out FR-10 (when a device asks for permission, registers and un
 - **"Not now":** the app keeps this answer on the device and asks again only when the user taps a bell or sends a suggestion (FR-10).
 - **Installation IDs:** React Native Firebase sends to Firebase installation IDs only when this is turned on in its messaging settings; it is off by default. Until every platform uses installation IDs, the server accepts a registration token as the Push_ID as well.
 - **Sending the Push_ID:** the app keeps the last Push_ID it sent to the server and the date it sent it. It sends the Push_ID again only when it has changed or at least a week has passed (the one exception in NFR-24), and clears both values when the device unregisters.
-- **Topics:** the server subscribes and unsubscribes push IDs through FCM's topic subscription API, as the Tech stack says, never through the older Instance ID endpoints.
+- **Topics:** the server subscribes and unsubscribes push IDs through FCM's topic subscription API, as the Tech stack says, never through the older Instance ID endpoints. When it does so is in [Topic subscriptions](#topic-subscriptions).
+- **Push IDs FCM rejects:** when a send reports a Push_ID as unregistered or invalid, the server clears it from its Client and takes it off its topics. If that was a mistake, the device registers again the next time the app opens (FR-10).
 - **Notification settings button** (FR-10, when alerts are off on the phone): on iOS, `Linking.openSettings()` opens the app's page in Settings, which can't open the notification screen directly. On Android, expo-intent-launcher opens the app's own notification settings with `ActivityAction.APP_NOTIFICATION_SETTINGS` and the app's package name as an extra. The website shows short steps for the browser instead.
+
+## Topic subscriptions
+
+Go-live and new-suggestion alerts go to FCM topics (Push_Topics and `admins` in the [Conceptual ERD](conceptual-erd.md)). Which push IDs belong on which topics follows from the account's bells (Notify on SAVES), its Language and its ADMIN row, so nothing in the database records topic state; the server keeps FCM in step at these moments:
+
+- **A new or changed Push_ID** (FR-10): subscribed to the topics of the account's bell-on channels in the account's language, plus `admins` for an admin account.
+- **A bell turned on or off** (FR-9): every push ID of the account is subscribed to, or unsubscribed from, that channel's topic in the account's language.
+- **A language change** (FR-16): every push ID of the account is unsubscribed from the topics of its bell-on channels in all languages, then subscribed in the new one. This works for any number of languages and reaches phones that are offline.
+- **An account merge at sign-in** (FR-1): the same as a language change, once the moved device has joined the account, so the moved device and the account's other devices all get alerts for the merged bells, once each and in the account's language.
+- **Admin rights added or removed:** when the owner adds or deletes an ADMIN row, a database trigger calls an Edge Function through pg\_net that subscribes or unsubscribes every push ID of that account on `admins` ([Tech stack](tech-stack.md#backend-supabase)).
+- **Unregistering** (FR-10), including signing out (FR-34): the device's push ID is taken off all of its topics. Deleting an account does this for every device first, as below.
 
 ## Deleting an account
 

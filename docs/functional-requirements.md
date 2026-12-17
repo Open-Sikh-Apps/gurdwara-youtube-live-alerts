@@ -38,15 +38,15 @@ When a location is set, the user can change the search radius from a few preset 
 
 #### FR-5 - Home screen (M)
 
-When a location is set, the home screen shows every Gurdwara channel within the search radius, says clearly which place the list is for and whether it is around the user's own position (FR-2) or around a chosen town (FR-3), and lets the user switch between the nearby list and every channel (FR-28). Live channels come first, nearest first, then the channels that are not live, nearest first. Channels not linked to a Gurdwara don't appear in the nearby list but do appear in the full list (FR-28) and in search (FR-13). In the full list and in search, a channel's distance is shown only when it is within 100 km (60 miles in countries that use miles).
+When a location is set, the home screen shows every Gurdwara channel within the search radius, says clearly which place the list is for and whether it is around the user's own position (FR-2) or around a chosen town (FR-3), and lets the user switch between the nearby list and every channel (FR-28). Live channels come first, nearest first, then the channels that are not live, nearest first. Channels not linked to a Gurdwara don't appear in the nearby list but do appear in the full list (FR-28) and in search (FR-13). Channels the admin has removed don't appear in any of them (FR-37). In the full list and in search, a channel's distance is shown only when it is within 100 km (60 miles in countries that use miles).
 
 #### FR-28 - All channels (M)
 
-When no location is set (the user hasn't shared their location or typed a place) and nothing is being searched, the home screen shows every channel in the community list, so it is never empty and the user can browse without knowing what to search for. Live channels come first; the rest are grouped by country and city and sorted by name, with channels not linked to a Gurdwara in their own group at the end. The list loads about 20 to 30 channels at a time, on request, rather than scrolling endlessly.
+When no location is set (the user hasn't shared their location or typed a place) and nothing is being searched, the home screen shows every channel in the community list, except those the admin has removed (FR-37), so it is never empty and the user can browse without knowing what to search for. Live channels come first; the rest are grouped by country and city and sorted by name, with channels not linked to a Gurdwara in their own group at the end. The list loads about 20 to 30 channels at a time, on request, rather than scrolling endlessly.
 
 #### FR-13 - Search channels (M)
 
-The user can find channels by channel name (display name or YouTube title), Gurdwara name or city (the Gurdwara's place, FR-35), in English or Punjabi, allowing for common spelling variants. Search covers all channels, not only nearby ones. Results show live channels first, then the rest, each sorted by name. If the search matches a city, the app offers to make it the user's place (FR-3); if nothing matches, it offers to suggest a channel (FR-14).
+The user can find channels by channel name (display name or YouTube title), Gurdwara name or city (the Gurdwara's place, FR-35), in English or Punjabi, allowing for common spelling variants. Search covers all channels, not only nearby ones, except those the admin has removed (FR-37). Results show live channels first, then the rest, each sorted by name. If the search matches a city, the app offers to make it the user's place (FR-3); if nothing matches, it offers to suggest a channel (FR-14).
 
 #### FR-6 - Channels in a list (M)
 
@@ -92,13 +92,13 @@ Nothing is saved or set to notify by default; the user picks which Gurdwaras the
 
 **On deleting the account:** all of the account's devices are unregistered (FR-34). This device then starts as a new anonymous user, which needs no alerts until the user turns some on, and the account's other devices do the same the next time they open.
 
-**Unregistering** a device takes its push ID off all of its topics and off the server, and the app forgets the push ID it last sent, so that registering again later is always sent to the server (see CLIENT in the [Conceptual ERD](conceptual-erd.md)).
+**Unregistering** a device takes its push ID off all of its topics and off the server, and the app forgets the push ID it last sent, so that registering again later is always sent to the server ([Implementation notes](implementation-notes.md#alerts-and-push-ids)).
 
 In a phone's or tablet's web browser the app never asks for notification permission; FR-18 says what happens there instead.
 
 #### FR-11 - Saved channels list (M)
 
-A Saved page lists all saved channels. The user can switch between all of them and only the ones with alerts on, and sees the number of channels in each. Live channels come first, then the channels that are not live, each sorted by name. A channel the admin has removed stays at the end of the list, marked as no longer tracked, until the user removes it.
+A Saved page lists all saved channels. The user can switch between all of them and only the ones with alerts on, and sees the number of channels in each. Live channels come first, then the channels that are not live, each sorted by name. A channel the admin has removed (FR-37) stays at the end of the list, marked as no longer tracked, until the user removes it.
 
 #### FR-12 - Go-live alerts (M)
 
@@ -152,7 +152,7 @@ Admin edits a Gurdwara's details (FR-35) by finding it in the list of Gurdwaras,
 
 #### FR-37 - Edit, remove and restore channels (M)
 
-Admin edits or removes a channel by finding it in the list. A removed channel stays in the channel list, where the admin can restore it. Restoring makes the channel active again with its earlier display names and Gurdwara, looks its details up on YouTube again, and sends the alerts in FR-15. When an edit takes a channel off a Gurdwara that has no other channel, the admin is warned that the Gurdwara record will be deleted, and it is deleted when the edit is saved.
+Admin edits or removes a channel by finding it in the list. A removed channel stays in the admin's channel list, where the admin can restore it. For users it no longer appears on the home screen, in the full list or in search (FR-5, FR-28, FR-13), and saved lists show it as no longer tracked (FR-11); its videos stop being checked ([Live status checking](live-status-checking.md#websub-subscriptions-and-channel-details)). Restoring makes the channel active again with its earlier display names and Gurdwara, looks its details up on YouTube again, and sends the alerts in FR-15. When an edit takes a channel off a Gurdwara that has no other channel, the admin is warned that the Gurdwara record will be deleted, and it is deleted when the edit is saved.
 
 ### Suggestions
 
