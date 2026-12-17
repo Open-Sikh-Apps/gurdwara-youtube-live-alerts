@@ -1,6 +1,6 @@
 # Functional requirements
 
-Dec 16, 2026
+Dec 17, 2026
 
 **Actors:** User · Admin (curates Gurdwara channels and their locations) · YouTube (WebSub hub, RSS, Data API) · Firebase Cloud Messaging.
 
@@ -18,13 +18,17 @@ User starts using the app with no account setup; the device is registered anonym
 
 #### FR-34 - Sign out and delete an account (M)
 
-Registered users can sign out, and every user, anonymous or registered, can delete their account. Deleting asks for one clear confirmation, then removes the account and everything linked to it (saved channels, bells, settings, devices and suggestions), stops its devices' alerts and starts the app fresh. Channels already added from the user's suggestions stay. Signing out first takes this device off the account: it is unregistered (FR-10) and stops getting the account's alerts, including admin alerts (FR-31), while the account's other devices keep theirs. The account stays intact and the device starts as a new anonymous user. Signing out needs an internet connection; without one, the app says so and stays signed in. An account with admin rights can't be deleted in the app; the owner removes its admin rights first.
+Registered users can sign out, and every user, anonymous or registered, can delete their account. Both need an internet connection; without one, the app says so and nothing changes. Either way, a device taken off the account starts fresh as a new anonymous user, with nothing saved and no alerts, as on first launch (FR-2).
+
+**Signing out** takes only this device off the account: it is unregistered (FR-10), so it stops getting the account's alerts, including admin alerts (FR-31). The account and its other devices are not affected.
+
+**Deleting** asks for one clear confirmation, then removes the account and everything linked to it (saved channels, bells, settings, devices and suggestions) and takes every device off it, each unregistered first (FR-10): this device at once, and the account's other devices as soon as they are open. Channels already added from the user's suggestions stay. An account with admin rights can't be deleted in the app; the owner removes its admin rights first.
 
 ### Location
 
 #### FR-2 - Save user GPS location (M)
 
-On first launch, the app's main action is to find Gurdwaras near the user. The app never asks for the device's location on its own; it asks only when the user chooses to find Gurdwaras near them. As for alerts (FR-10), the app first explains in plain words what is about to be asked and lets the user decline for now without seeing the system prompt, so an accidental refusal doesn't block it for good. The device's position, rounded to about 100 m (NFR-31), becomes the user's location, replacing any town chosen earlier (FR-3). Distances are measured from that position, and the list is named after the nearest town in the app's place list. If location was blocked earlier, the app explains how to allow it again, or lets the user type a place instead (FR-3).
+On first launch, and when a device starts fresh after signing out or deleting the account (FR-34), the app's main action is to find Gurdwaras near the user. The app never asks for the device's location on its own; it asks only when the user chooses to find Gurdwaras near them. As for alerts (FR-10), the app first explains in plain words what is about to be asked and lets the user decline for now without seeing the system prompt, so an accidental refusal doesn't block it for good. The device's position, rounded to about 100 m (NFR-31), becomes the user's location, replacing any town chosen earlier (FR-3). Distances are measured from that position, and the list is named after the nearest town in the app's place list. If location was blocked earlier, the app explains how to allow it again, or lets the user type a place instead (FR-3).
 
 #### FR-3 - Choose a place by name (M)
 
@@ -88,9 +92,9 @@ Nothing is saved or set to notify by default; the user picks which Gurdwaras the
 
 **On a device that no longer needs alerts:** the app asks nothing, and unregisters the device if it is registered.
 
-**On signing out:** this device is always unregistered first, even if the account still has alerts on, a pending suggestion or admin rights, since this device is leaving the account. It then starts as a new anonymous user, which needs no alerts until the user turns some on.
+**On signing out:** this device is always unregistered first, even if the account still has alerts on, a pending suggestion or admin rights, since this device is leaving the account (FR-34).
 
-**On deleting the account:** all of the account's devices are unregistered (FR-34). This device then starts as a new anonymous user, which needs no alerts until the user turns some on, and the account's other devices do the same the next time they open.
+**On deleting the account:** every device of the account is unregistered (FR-34).
 
 **Unregistering** a device takes its push ID off all of its topics and off the server, and the app forgets the push ID it last sent, so that registering again later is always sent to the server ([Implementation notes](implementation-notes.md#alerts-and-push-ids)).
 
@@ -166,7 +170,7 @@ Approving a suggestion has two steps. First the admin looks the handle up on You
 
 #### FR-31 - New suggestion alerts (C)
 
-Admins get a push notification for every new suggestion; one that joins a pending suggestion for the same channel says so, with how many people have now asked; tapping it opens the suggestion for review in the app, or on the website on a desktop.
+Admins get a push notification for every new suggestion; one that joins a pending suggestion for the same channel says so, with how many people have now asked; tapping it opens the suggestion for review in the app, or on the website on a desktop. A device that signs out of an admin account stops getting them (FR-34).
 
 ### Activity log
 
