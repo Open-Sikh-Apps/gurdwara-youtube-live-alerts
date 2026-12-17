@@ -220,7 +220,7 @@ SUGGESTION (<ins>Suggestion_ID</ins>, Channel_Key, Gurdwara_Location_Name, Gurdw
 - Note → varchar(300), optional
 - Submitted_At → timestamptz
 - Review_Status → varchar(9), `pending`, `approved`, `rejected` or `duplicate`
-- Account_ID# → uuid, refers to Account_ID in USER
+- Account_ID# → uuid, refers to Account_ID in USER, required: the user who sent it. A suggestion is deleted with its sender's account (FR-34), so this is never empty
 - Channel_ID# → text, refers to Channel_ID in CHANNEL, optional; required when approved or duplicate
 - Action_ID# → bigint, refers to Action_ID in ADMIN_ACTION, optional: the action that decided it (none while pending, and none for a suggestion marked duplicate when it was sent)
 
