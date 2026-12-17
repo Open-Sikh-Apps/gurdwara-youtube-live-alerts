@@ -314,7 +314,7 @@ Domains above cover each attribute's own values. These rules involve more than o
 - The `pg_trgm` and PostGIS indexes for place and channel search are in [Tech stack: Place list](tech-stack.md#place-list).
 - Live updates on screen (NFR-25) use Supabase Realtime Broadcast, so no table is needed for them:
   - Every app joins a shared private `live` topic, open to any signed-in account, anonymous included, and its account's private `user:<Account ID>` topic. Policies on `realtime.messages` allow this and let an account join only its own `user:` topic.
-  - `checkStreams` sends one live-status message per run in which a channel's live state changed, before the go-live alerts ([Live status checking](live-status-checking.md#go-live-alerts), rule 8).
+  - Each `checkStreams` run that finds channels going live or going offline sends one message on `live` covering all of them, then the go-live alerts; a run with no changes sends nothing. Why in that order is in [Live status checking](live-status-checking.md#go-live-alerts), rule 8.
   - Triggers on CHANNEL, CHANNEL_DISPLAY_NAME, GURDWARA and GURDWARA_DETAILS send admin edits to `live`, and triggers on SAVED_CHANNEL, USER and ACCOUNT send the account's own changes to its `user:` topic, with `realtime.send`. After an account merge (FR-1), the server sends one reload message to the account's topic.
 - A trigger on ADMIN calls an Edge Function through pg_net to subscribe or unsubscribe that account's push IDs from the `admins` topic; this and the other topic changes are in [Implementation notes: Topic subscriptions](implementation-notes.md#topic-subscriptions).
 - The daily `cleanup` job deletes old streams and notifications and clears stale push IDs ([Tech stack](tech-stack.md#backend-supabase)).
