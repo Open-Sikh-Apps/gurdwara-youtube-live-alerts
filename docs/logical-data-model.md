@@ -1,6 +1,6 @@
 # Logical data model
 
-Dec 17, 2026
+Dec 19, 2026
 
 The logical model turns the [Conceptual ERD](conceptual-erd.md) into relations (tables): every entity, relationship and special attribute becomes tables with attributes, keys, domains and integrity rules. It is mapped in four steps (strong entities, relationships, weak entities, special attributes) and written in two forms: the **relational schema** (each relation in one line, then the domain of each attribute) and the **tabular representation** (each relation as a table with a few sample rows).
 
@@ -113,8 +113,8 @@ ADMIN (<ins>Account_ID#</ins>)
 CLIENT (<ins>Client_ID</ins>, Push_ID, Registered_At, Platform, Account_ID#)
 
 - Client_ID → uuid, the install ID made by the app on first launch
-- Push_ID → text, the device's FCM registration (its Firebase Installation ID, or a registration token while FCM moves to installation IDs), unique, optional: set only while the device needs alerts and has permission (FR-10)
-- Registered_At → timestamptz, when the device last sent its Push_ID, optional; set whenever a Push_ID is sent, empty when there is none
+- Push_ID → text, the device's FCM registration (its Firebase Installation ID, or a registration token while FCM moves to installation IDs), unique, required: a Client exists only while its device needs alerts and has permission (FR-10)
+- Registered_At → timestamptz, when the device last sent its Push_ID, required
 - Platform → varchar(7), `ios`, `android` or `web`
 - Account_ID# → uuid, refers to Account_ID in ACCOUNT
 
@@ -266,7 +266,6 @@ What the sample rows show:
 
 - **USER:** u-01 used the phone's location (FR-2): its GPS point is rounded (NFR-31), it has no Place_ID#, and distances are measured from the point. Home says it is near the user, in Calgary, the place nearest the point. u-02 chose Edmonton by name (FR-3): it has no GPS point, and distances are measured from Edmonton's centre. u-03 has set no location yet.
 - **ADMIN:** u-03 is both a user and an admin (overlapping).
-- **CLIENT:** c-02 has no Push_ID or Registered_At, because that phone doesn't need alerts or hasn't allowed them (FR-10).
 - **PLACE_DETAILS:** Edmonton has no Punjabi row, so the app shows its English name.
 - **GURDWARA:** each Gurdwara record is in a PLACE, which gives its town, region and country in both languages, so GURDWARA_DETAILS holds only the name and street address.
 - **CHANNEL:** Gurdwara 1 has two channels. UC…C belongs to no Gurdwara, so it isn't in nearby lists but is in the full list and search (FR-5).
@@ -287,7 +286,7 @@ Domains above cover each attribute's own values. These rules involve more than o
 | An ADMIN row is only for a registered account, and an account with an ADMIN row can't be deleted in the app | ADMIN | [Conceptual ERD](conceptual-erd.md#decisions), FR-34 |
 | Deleting an account deletes its ACCOUNT and USER rows, its Clients, saved channels and suggestions, and empties links to it (Account_ID#) or its suggestions (Suggestion_ID#) in NOTIFICATION. When an account is deleted, and the steps around it (its devices are unregistered first), are in FR-34, FR-10 and [Implementation notes](implementation-notes.md#deleting-an-account) | ACCOUNT, USER, CLIENT, SAVED_CHANNEL, SUGGESTION, NOTIFICATION | FR-34 |
 | Removing an account's admin rights empties Admin_ID# in its admin actions | ADMIN, ADMIN_ACTION | [Conceptual ERD](conceptual-erd.md): ADMIN_ACTION |
-| A Client has a Push_ID only while its device needs alerts and has permission, and Registered_At is set whenever a Push_ID is sent. When a device registers and unregisters is in FR-10, how push IDs are sent and cleared in [Implementation notes](implementation-notes.md#alerts-and-push-ids), and the cleanup of stale ones in the [Tech stack](tech-stack.md#backend-supabase) | CLIENT | FR-10 |
+| A Client exists only while its device needs alerts and has permission, and Registered_At is updated whenever its Push_ID is sent. When a device registers and unregisters is in FR-10, how Clients are added and deleted in [Implementation notes](implementation-notes.md#alerts-and-push-ids), and the cleanup of stale ones in the [Tech stack](tech-stack.md#backend-supabase) | CLIENT | FR-10 |
 | A Gurdwara record always has at least one channel, and when a record is deleted, links to it in ADMIN_ACTION are emptied. When the record is deleted, as its own admin action, is in FR-37 | GURDWARA, CHANNEL, ADMIN_ACTION | FR-37 |
 | A place that a Gurdwara record is in or a user chose is never deleted, so every Place_ID# keeps its PLACE. How the yearly rebuild keeps them is in [Tech stack: Place list](tech-stack.md#place-list) | PLACE, GURDWARA, USER | Tech stack |
 | A WebSub subscription exists while its channel is active, and after removal until the hub confirms the unsubscribe (Status `unsubscribing`). When subscribing and unsubscribing happen is in [Live status checking](live-status-checking.md#websub-subscriptions-and-channel-details) | WEBSUB_SUBSCRIPTION, CHANNEL | FR-21 |

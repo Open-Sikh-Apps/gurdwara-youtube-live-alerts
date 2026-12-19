@@ -1,6 +1,6 @@
 # Physical data model
 
-Dec 17, 2026
+Dec 19, 2026
 
 The physical model is the [Logical data model](logical-data-model.md) built in Supabase Postgres. The schema itself is the SQL in [`supabase/migrations`](../supabase/migrations), which is its only home; this page explains the choices behind it. How to run and test it locally is in the [database README](../supabase/README.md).
 
@@ -52,7 +52,7 @@ Every device signs in, anonymously at first (FR-1), so the app always has an acc
 | --- | --- | --- | --- |
 | ACCOUNT, USER | Reads own; changes own language, location and distance | Nothing: a location is read only by its user (NFR-31) | Full |
 | SAVED_CHANNEL | Reads, adds, changes the bell of and removes own; can save only an active channel | | Full |
-| CLIENT | Reads own; adds this device, without a Push_ID | | Full; sets and clears Push_ID along with its topics |
+| CLIENT | Reads own | | Full; adds a device when it first registers for alerts and deletes it when it unregisters, along with its topics |
 | PLACE, GURDWARA, CHANNEL and their names and details | Reads all | | Full, but never deletes a channel |
 | STREAM | Reads all but ordinary uploads, without the check schedule and Notified_At | | Full |
 | SUGGESTION | Reads own | Reads all | Full |
@@ -60,9 +60,9 @@ Every device signs in, anonymously at first (FR-1), so the app always has an acc
 | ADMIN_ACTION, NOTIFICATION | | Reads all | Reads and adds; deletes old notifications |
 | WEBSUB_SUBSCRIPTION, `youtube_quota_usage` | | | Full |
 
-**Admin changes and sending a suggestion** go through server functions, never straight to the tables, so a change and its ADMIN_ACTION row are always saved together. Each function is added with the feature that uses it.
+**Admin changes, sending a suggestion and registering a device for alerts** go through server functions, never straight to the tables, so a change and its ADMIN_ACTION row, or a device and its FCM topics, are always saved together. Each function is added with the feature that uses it.
 
-**Triggers and scheduled jobs that call an Edge Function** (the `admins` topic, `checkStreams`, `rssBackup`, `syncSubscriptions` and clearing stale push IDs) are added in a new migration along with that function. What they do is in [Implementation notes](implementation-notes.md#topic-subscriptions) and the [Tech stack](tech-stack.md#backend-supabase).
+**Triggers and scheduled jobs that call an Edge Function** (the `admins` topic, `checkStreams`, `rssBackup`, `syncSubscriptions` and deleting stale Clients) are added in a new migration along with that function. What they do is in [Implementation notes](implementation-notes.md#topic-subscriptions) and the [Tech stack](tech-stack.md#backend-supabase).
 
 ## Live updates
 

@@ -50,8 +50,9 @@ select is((select count(*)::int from saved_channel), 1, 'a user reads only their
 select lives_ok('update saved_channel set notify = false', 'a user turns a bell off');
 select lives_ok('delete from saved_channel', 'a user unsaves a channel');
 
-select lives_ok($$insert into client (client_id, platform, account_id) values (gen_random_uuid(), 'ios', '11111111-1111-4111-8111-111111111111')$$, 'a device adds itself');
-select throws_ok($$update client set push_id = 'x', registered_at = now()$$, '42501', null, 'only the server sets a Push_ID');
+select throws_ok($$insert into client (client_id, push_id, platform, account_id) values (gen_random_uuid(), 'x', 'ios', '11111111-1111-4111-8111-111111111111')$$, '42501', null, 'only the server adds a device');
+select throws_ok($$update client set push_id = 'x'$$, '42501', null, 'only the server changes a Push_ID');
+select throws_ok($$delete from client$$, '42501', null, 'only the server deletes a device');
 
 select is((select count(*)::int from channel where channel_id like 'UCtest%'), 2, 'everyone reads channels, removed ones too');
 select throws_ok($$update channel set status = 'removed'$$, '42501', null, 'the app never edits channels directly');

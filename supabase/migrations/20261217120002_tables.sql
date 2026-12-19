@@ -41,12 +41,10 @@ create table public.admin (
 
 create table public.client (
   client_id uuid primary key, -- made by the app
-  push_id text unique check (push_id <> ''),
-  registered_at timestamptz,
+  push_id text not null unique check (push_id <> ''),
+  registered_at timestamptz not null default now(),
   platform public.client_platform not null,
-  account_id uuid not null references public.account on delete cascade,
-  constraint client_registered_with_push_id
-    check ((push_id is null) = (registered_at is null))
+  account_id uuid not null references public.account on delete cascade
 );
 
 create table public.gurdwara (

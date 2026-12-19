@@ -56,13 +56,10 @@ grant select on public.admin to authenticated;
 create policy "Read own admin row" on public.admin for select to authenticated
   using (account_id = (select auth.uid()));
 
--- A device adds itself. Its Push_ID is set and cleared by the server, together with its
--- FCM topics.
-grant select, insert (client_id, platform, account_id) on public.client to authenticated;
+-- Only the server adds and deletes devices, together with their FCM topics.
+grant select on public.client to authenticated;
 create policy "Read own devices" on public.client for select to authenticated
   using (account_id = (select auth.uid()));
-create policy "Add own device" on public.client for insert to authenticated
-  with check (account_id = (select auth.uid()));
 
 grant select, insert (account_id, channel_id, notify), update (notify), delete
   on public.saved_channel to authenticated;

@@ -36,7 +36,7 @@ begin
   insert into public.admin (account_id) values (u3);
   insert into public.client (client_id, push_id, registered_at, platform, account_id) values
     ('00000000-0000-4000-9000-000000000001', 'sample-push-id-1', now() - interval '1 day', 'ios', u1),
-    ('00000000-0000-4000-9000-000000000002', null, null, 'android', u1),
+    ('00000000-0000-4000-9000-000000000002', 'sample-push-id-2', now() - interval '9 days', 'android', u1),
     ('00000000-0000-4000-9000-000000000003', 'sample-push-id-3', now() - interval '3 days', 'android', u3);
 
   insert into public.gurdwara (latitude, longitude, place_id)

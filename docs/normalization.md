@@ -1,6 +1,6 @@
 # Normalization
 
-Dec 17, 2026
+Dec 19, 2026
 
 This page checks the [Logical data model](logical-data-model.md) against the first three normal forms, so that each fact is stored once and no insert, update or delete can leave copies that disagree. It first works through one example from an unnormalized table to 3NF, then checks every one of the 16 tables, then lists the cases that look like problems but aren't. It stops at 3NF; BCNF, 4NF and 5NF are not covered.
 
@@ -94,7 +94,7 @@ For each table: its primary key, the dependencies that hold, and the result. "Si
 | ACCOUNT | Account_ID | Account_ID → Language | ✓ | ✓ single key | ✓ |
 | USER | Account_ID | Account_ID → GPS_Latitude, GPS_Longitude, Search_Radius, Place_ID | ✓ | ✓ single key | ✓ only because Location_Source and the GPS point's town are not stored ([below](#3nf-transitive-dependencies)) |
 | ADMIN | Account_ID | None (key only) | ✓ | ✓ | ✓ |
-| CLIENT | Client_ID | Client_ID → Push_ID, Registered_At, Platform, Account_ID; Push_ID → Client_ID | ✓ | ✓ single key | ✓ Push_ID is unique whenever it is set |
+| CLIENT | Client_ID | Client_ID → Push_ID, Registered_At, Platform, Account_ID; Push_ID → Client_ID | ✓ | ✓ single key | ✓ Push_ID is unique |
 | PLACE | Place_ID | Place_ID → Latitude, Longitude, Population | ✓ | ✓ single key | ✓ |
 | PLACE_DETAILS | Place_ID, Language | Place_ID, Language → Place_Name, Region, Country | ✓ | ✓ each name is in one language for one place | ✓ (see [region names](#looks-like-a-problem-but-isnt)) |
 | GURDWARA | Gurdwara_ID | Gurdwara_ID → Latitude, Longitude, Place_ID | ✓ | ✓ single key | ✓ (see [location and place](#looks-like-a-problem-but-isnt)) |
@@ -108,7 +108,7 @@ For each table: its primary key, the dependencies that hold, and the result. "Si
 | ADMIN_ACTION | Action_ID | Action_ID → Action_Type, Performed_At, Details, Admin_ID, Channel_ID, Gurdwara_ID | ✓ (see [Details](#looks-like-a-problem-but-isnt)) | ✓ single key | ✓ |
 | NOTIFICATION | Notification_ID | Notification_ID → Type, Topic, Sent_At, Result, Account_ID, Video_ID, Suggestion_ID, Channel_ID | ✓ | ✓ single key | ✓ only because a suggestion-approved row doesn't store its account ([below](#3nf-transitive-dependencies)); see also [Topic](#looks-like-a-problem-but-isnt) |
 
-A determinant that is a candidate key (YouTube_Handle, or Push_ID when it is set) is not a transitive dependency: it identifies the same row as the primary key, so its dependents still depend on the key.
+A determinant that is a candidate key (YouTube_Handle or Push_ID) is not a transitive dependency: it identifies the same row as the primary key, so its dependents still depend on the key.
 
 ### 1NF: what had to be split
 
