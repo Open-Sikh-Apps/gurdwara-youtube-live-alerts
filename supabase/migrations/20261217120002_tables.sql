@@ -34,8 +34,9 @@ create table public.app_user (
     case
       when gps_latitude is null then
         gps_longitude is null      -- no latitude: no longitude either
-      else
+      when gps_latitude is not null then
         gps_longitude is not null  -- a latitude: needs a longitude
+      else false
     end
   ),
   constraint app_user_gps_or_place check (
@@ -137,8 +138,9 @@ create table public.stream (
     case
       when stop_reason is null and actual_end is null then
         next_check_at is not null  -- still watched: always has a next check
-      else
-        next_check_at is null      -- finished: never checked again
+      when stop_reason is not null or actual_end is not null then
+        next_check_at is null      -- ended or stopped: never checked again
+      else false
     end
   ),
   -- The daily cleanup counts its 30 days from the last check.
@@ -190,9 +192,11 @@ create table public.suggestion (
   constraint suggestion_channel_key_is_handle_or_id check (
     case
       when pg_input_is_valid(channel_key, 'public.youtube_channel_id') then
-        true                                                     -- a /channel/ link
+        true   -- a /channel/ link
+      when pg_input_is_valid(channel_key, 'public.youtube_handle') then
+        true   -- an @handle link
       else
-        pg_input_is_valid(channel_key, 'public.youtube_handle')  -- an @handle link
+        false  -- neither: not a key we can work out
     end
   ),
   constraint suggestion_links_match_status check (

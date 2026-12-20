@@ -15,6 +15,10 @@ select is_empty($$select conrelid::regclass || '.' || conname from pg_constraint
     -- Postgres writes a missing else as "ELSE NULL"
     and pg_get_constraintdef(oid) ~* 'else null'$$,
   'every case check has an else');
+select is_empty($$select conrelid::regclass || '.' || conname from pg_constraint
+  where contype = 'c' and connamespace = 'public'::regnamespace
+    and pg_get_constraintdef(oid) ~* '\melse\M\s+(?!(true|false)\M)'$$,
+  'every case check''s else is only true or false');
 
 -- Accounts
 select results_eq(
