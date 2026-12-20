@@ -1,6 +1,6 @@
 # Functional requirements
 
-Dec 17, 2026
+Dec 20, 2026
 
 **Actors:** User · Admin (curates Gurdwara channels and their locations) · YouTube (WebSub hub, RSS, Data API) · Firebase Cloud Messaging.
 
@@ -36,7 +36,7 @@ If the user would rather not share their location, location is denied, or the us
 
 #### FR-4 - Search radius (M)
 
-When a location is set, the user can change the search radius from a few preset distances (for example 10, 25 and 50 km, shown in miles in countries that use miles).
+When a location is set, the user can change the search radius from a few preset distances (for example 10, 25 and 50 km, shown in miles in countries that use miles). The radius starts at 25 km.
 
 ### Finding channels
 
@@ -126,7 +126,7 @@ When the admin approves or restores a channel, everyone whose pending suggestion
 
 #### FR-16 - Punjabi and English (M)
 
-The whole app is available in Punjabi (Gurmukhi) and English, and the user can switch at any time. Push alerts arrive in the chosen language. When the language changes, the name of the user's town switches with it, taken from the place list (FR-3); a place with no Punjabi name keeps its English name.
+The whole app is available in Punjabi (Gurmukhi) and English, and the user can switch at any time. On first launch the app uses the phone's language if the app has it, and English otherwise. Push alerts arrive in the chosen language. When the language changes, the name of the user's town switches with it, taken from the place list (FR-3); a place with no Punjabi name keeps its English name.
 
 #### FR-17 - Phones, tablets and the website (M)
 

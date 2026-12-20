@@ -1,6 +1,6 @@
 # Logical data model
 
-Dec 19, 2026
+Dec 20, 2026
 
 The logical model turns the [Conceptual ERD](conceptual-erd.md) into relations (tables): every entity, relationship and special attribute becomes tables with attributes, keys, domains and integrity rules. It is mapped in four steps (strong entities, relationships, weak entities, special attributes) and written in two forms: the **relational schema** (each relation in one line, then the domain of each attribute) and the **tabular representation** (each relation as a table with a few sample rows).
 
@@ -88,7 +88,7 @@ WEBSUB_SUBSCRIPTION becomes its own table and takes the key of its owner, CHANNE
 ACCOUNT (<ins>Account_ID</ins>, Language)
 
 - Account_ID → uuid, the Supabase Auth user ID, must be in Supabase Auth
-- Language → char(2), the app language, `en` or `pa`
+- Language → char(2), the app language, `en` or `pa`; default: the phone's language if the app has it, otherwise `en` (FR-16)
 
 ### USER
 
@@ -97,7 +97,7 @@ USER (<ins>Account_ID#</ins>, GPS_Latitude, GPS_Longitude, Search_Radius, Place_
 - Account_ID# → uuid, refers to Account_ID in ACCOUNT
 - GPS_Latitude → decimal(5,3), between −90 and 90, rounded on the device as NFR-31 sets (hence 3 decimal places), optional
 - GPS_Longitude → decimal(6,3), between −180 and 180, rounded the same way, optional; set and cleared together with GPS_Latitude
-- Search_Radius → smallint, kilometres, one of the app's preset distances (FR-4)
+- Search_Radius → smallint, kilometres, one of the app's preset distances; default 25 (FR-4)
 - Place_ID# → int, refers to Place_ID in PLACE, optional: the place the user chose; empty while the GPS point is set
 
 The user's location is either a GPS point (FR-2) or a chosen place (FR-3), never both; with neither, no location is set. Distances are measured from the GPS point when there is one, otherwise from the chosen PLACE's Latitude and Longitude. The town named for a GPS point is the nearest PLACE, looked up when it is shown.
@@ -114,7 +114,7 @@ CLIENT (<ins>Client_ID</ins>, Push_ID, Registered_At, Platform, Account_ID#)
 
 - Client_ID → uuid, made by the app and kept until the device leaves its account (FR-34); when it is made is in [Implementation notes](implementation-notes.md#alerts-and-push-ids)
 - Push_ID → text, the device's FCM registration (its Firebase Installation ID, or a registration token while FCM moves to installation IDs), unique, required: a Client exists only while its device needs alerts and has permission (FR-10)
-- Registered_At → timestamptz, when the device last sent its Push_ID, required
+- Registered_At → timestamptz, when the device last sent its Push_ID, required; default: when the row is saved
 - Platform → varchar(7), `ios`, `android` or `web`
 - Account_ID# → uuid, refers to Account_ID in ACCOUNT
 
@@ -163,7 +163,7 @@ CHANNEL (<ins>Channel_ID</ins>, YouTube_Title, YouTube_Handle, Logo_URL, Status,
 - YouTube_Title → text, as YouTube gives it
 - YouTube_Handle → varchar(30), the @handle without the `@`, in lowercase, required and unique (YouTube handles are 3 to 30 characters and not case-sensitive)
 - Logo_URL → text, a YouTube image address
-- Status → varchar(7), `active` or `removed`
+- Status → varchar(7), `active` or `removed`; default `active`
 - Gurdwara_ID# → int, refers to Gurdwara_ID in GURDWARA, optional
 
 YouTube_Title, YouTube_Handle and Logo_URL are refreshed at each lease renewal.
@@ -182,7 +182,7 @@ WEBSUB_SUBSCRIPTION (<ins>Channel_ID#</ins>, Lease_Expiry, Status)
 
 - Channel_ID# → text, refers to Channel_ID in CHANNEL
 - Lease_Expiry → timestamptz, optional (empty while pending)
-- Status → varchar(13), `pending`, `active`, `unsubscribing` or `failed`
+- Status → varchar(13), `pending`, `active`, `unsubscribing` or `failed`; default `pending`, until YouTube confirms
 
 ### SAVED_CHANNEL
 
@@ -190,8 +190,8 @@ SAVED_CHANNEL (<ins>Account_ID#</ins>, <ins>Channel_ID#</ins>, Notify, Saved_At)
 
 - Account_ID# → uuid, refers to Account_ID in USER
 - Channel_ID# → text, refers to Channel_ID in CHANNEL
-- Notify → boolean, the bell; false unless the user turns it on
-- Saved_At → timestamptz
+- Notify → boolean, the bell; default false: nothing is set to notify unless the user turns it on (FR-10)
+- Saved_At → timestamptz, default: when the row is saved
 
 ### STREAM
 
@@ -204,8 +204,8 @@ STREAM (<ins>Video_ID</ins>, Title, Stop_Reason, Notified_At, Scheduled_Start, A
 - Scheduled_Start → timestamptz, optional (unscheduled streams have none)
 - Actual_Start → timestamptz, optional
 - Actual_End → timestamptz, optional; only after Actual_Start
-- Priority → smallint, 1 to 5 ([Live status checking](live-status-checking.md#check-intervals-by-state))
-- Next_Check_At → timestamptz, optional (empty once the stream has ended or stopped)
+- Priority → smallint, 1 to 5; default 1, the priority of a just-discovered video ([Live status checking](live-status-checking.md#check-intervals-by-state))
+- Next_Check_At → timestamptz, optional (empty once the stream has ended or stopped); default: when the row is saved, so a just-discovered video is checked at once
 - Last_Checked_At → timestamptz, when the video was last checked with YouTube, optional (empty until its first check); spare slots in a check run go to the upcoming videos checked longest ago ([Live status checking](live-status-checking.md#what-each-check-run-does))
 - Channel_ID# → text, refers to Channel_ID in CHANNEL
 
@@ -218,8 +218,8 @@ SUGGESTION (<ins>Suggestion_ID</ins>, Channel_Key, Gurdwara_Location_Name, Gurdw
 - Gurdwara_Location_Name → varchar(150), the proposed Gurdwara's name as typed, optional
 - Gurdwara_Location_Address → varchar(200), its address as typed, optional
 - Note → varchar(300), optional
-- Submitted_At → timestamptz
-- Review_Status → varchar(9), `pending`, `approved`, `rejected` or `duplicate`
+- Submitted_At → timestamptz, default: when the row is saved
+- Review_Status → varchar(9), `pending`, `approved`, `rejected` or `duplicate`; default `pending`, until an admin reviews it (FR-14)
 - Account_ID# → uuid, refers to Account_ID in USER, required: the user who sent it. A suggestion is deleted with its sender's account (FR-34), so this is never empty
 - Channel_ID# → text, refers to Channel_ID in CHANNEL, optional; required when approved or duplicate
 - Action_ID# → bigint, refers to Action_ID in ADMIN_ACTION, optional: the action that decided it (none while pending, and none for a suggestion marked duplicate when it was sent)
@@ -232,7 +232,7 @@ ADMIN_ACTION (<ins>Action_ID</ins>, Action_Type, Performed_At, Details, Admin_ID
 
 - Action_ID → bigint, generated by the database
 - Action_Type → varchar(30), one of `add_channel`, `edit_channel`, `remove_channel`, `restore_channel`, `add_gurdwara_record`, `edit_gurdwara_record`, `delete_gurdwara_record`, `approve_suggestion`, `reject_suggestion`
-- Performed_At → timestamptz
+- Performed_At → timestamptz, default: when the row is saved
 - Details → text, what changed and who did it, kept as one value
 - Admin_ID# → uuid, refers to Account_ID in ADMIN, optional: emptied when the owner removes that account's admin rights
 - Channel_ID# → text, refers to Channel_ID in CHANNEL, optional
@@ -247,7 +247,7 @@ NOTIFICATION (<ins>Notification_ID</ins>, Type, Topic, Sent_At, Result, Account_
 - Notification_ID → bigint, generated by the database
 - Type → varchar(19), `go_live`, `suggestion_approved`, `channel_restored` or `new_suggestion`
 - Topic → varchar(100), the FCM topic sent to, for `go_live` and `new_suggestion`; otherwise empty
-- Sent_At → timestamptz
+- Sent_At → timestamptz, default: when the row is saved
 - Result → varchar(6), `sent` or `failed`
 - Account_ID# → uuid, refers to Account_ID in ACCOUNT (SENT_TO), for `channel_restored`; otherwise empty (a `suggestion_approved` row's account is the sender of its Suggestion_ID#); emptied if the account is deleted
 - Video_ID# → char(11), refers to Video_ID in STREAM (ANNOUNCES), for `go_live`; emptied when the stream is purged

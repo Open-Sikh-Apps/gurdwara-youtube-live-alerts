@@ -2,7 +2,8 @@
 -- "Integrity rules").
 
 -- Every new sign-in, anonymous included, gets its ACCOUNT and USER rows. The app can
--- pass its language as sign-up metadata ({"language": "pa"}).
+-- pass the phone's language as sign-up metadata ({"language": "pa"}); a language the app
+-- doesn't have becomes English (FR-16).
 create function private.create_account()
 returns trigger language plpgsql security definer set search_path = ''
 as $$
