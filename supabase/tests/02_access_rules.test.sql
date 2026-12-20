@@ -16,6 +16,15 @@ select is_empty($$select relname::text from pg_class
   where relname in ('websub_subscription', 'youtube_quota_usage')
     and has_any_column_privilege('authenticated', oid, 'select')$$, 'server tables are closed to the app');
 select ok(not has_table_privilege('service_role', 'public.admin', 'insert'), 'the server can''t make admins');
+select is_empty($$select p.oid::regprocedure::text from pg_proc p
+  where p.pronamespace = 'private'::regnamespace
+    and has_function_privilege('authenticated', p.oid, 'execute')
+    and p.proname not in ('is_admin', 'map_point')$$,
+  'apps can run only is_admin() and map_point() in private');
+select is_empty($$select p.oid::regprocedure::text from pg_proc p
+  where p.pronamespace = 'private'::regnamespace
+    and has_function_privilege('anon', p.oid, 'execute')$$,
+  'the anon role can run nothing in private');
 
 insert into auth.users (id, is_anonymous) values
   ('11111111-1111-4111-8111-111111111111', true),
