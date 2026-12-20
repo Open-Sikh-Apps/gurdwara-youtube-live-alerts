@@ -78,8 +78,7 @@ create table public.gurdwara_details (
 create table public.channel (
   channel_id public.youtube_channel_id primary key,
   youtube_title text not null,
-  youtube_handle varchar(30) not null unique
-    check (youtube_handle = lower(youtube_handle) and youtube_handle not like '@%' and youtube_handle <> ''),
+  youtube_handle public.youtube_handle not null unique,
   logo_url text not null check (logo_url like 'https://%'),
   status public.channel_status not null default 'active',
   gurdwara_id int references public.gurdwara on delete restrict
@@ -177,7 +176,7 @@ create table public.admin_action (
 
 create table public.suggestion (
   suggestion_id bigint generated always as identity primary key,
-  channel_key text not null check (channel_key <> '' and channel_key not like '@%'),
+  channel_key text not null,
   gurdwara_location_name public.gurdwara_name,
   gurdwara_location_address public.street_address,
   note varchar(300),
@@ -186,6 +185,16 @@ create table public.suggestion (
   account_id uuid not null references public.app_user on delete cascade,
   channel_id public.youtube_channel_id references public.channel on delete restrict,
   action_id bigint references public.admin_action on delete restrict,
+  -- The tidied @handle, or the channel ID for a /channel/ link. A handle is always
+  -- lowercase, so only a channel ID starts with a capital UC.
+  constraint suggestion_channel_key_is_handle_or_id check (
+    case
+      when channel_key like 'UC%' then
+        channel_key::public.youtube_channel_id is not null  -- a /channel/ link
+      else
+        channel_key::public.youtube_handle is not null      -- an @handle link
+    end
+  ),
   constraint suggestion_links_match_status check (
     case review_status
       when 'pending' then

@@ -38,7 +38,7 @@ insert into stream (video_id, title, channel_id) values ('aaaaaaaaaaa', 'Upcomin
 insert into stream (video_id, title, channel_id, stop_reason, next_check_at, last_checked_at)
   values ('bbbbbbbbbbb', 'Upload', 'UCtest1', 'not_live', null, now());
 insert into suggestion (channel_key, account_id) values
-  ('a', '11111111-1111-4111-8111-111111111111'), ('b', '22222222-2222-4222-8222-222222222222');
+  ('aaa', '11111111-1111-4111-8111-111111111111'), ('bbb', '22222222-2222-4222-8222-222222222222');
 insert into saved_channel (account_id, channel_id) values ('22222222-2222-4222-8222-222222222222', 'UCtest1');
 insert into admin_action (action_type, details) values ('reject_suggestion', 'test');
 
@@ -69,15 +69,15 @@ select throws_ok('select next_check_at from stream', '42501', null, 'the check s
 select is((select count(*)::int from stream_with_state where channel_id = 'UCtest1'), 1, 'ordinary uploads are hidden');
 select throws_ok('select * from websub_subscription', '42501', null, 'subscriptions are closed to the app');
 
-select results_eq('select channel_key from suggestion', $$values ('a')$$, 'a user reads only their own suggestions');
-select throws_ok($$insert into suggestion (channel_key, account_id) values ('c', '11111111-1111-4111-8111-111111111111')$$, '42501', null, 'suggestions are sent through the server');
+select results_eq('select channel_key from suggestion', $$values ('aaa')$$, 'a user reads only their own suggestions');
+select throws_ok($$insert into suggestion (channel_key, account_id) values ('ccc', '11111111-1111-4111-8111-111111111111')$$, '42501', null, 'suggestions are sent through the server');
 select is_empty('select 1 from admin_action', 'a user can''t read the activity log');
 select is_empty('select 1 from notification', 'a user can''t read the notification log');
 select throws_ok($$insert into admin values ('11111111-1111-4111-8111-111111111111')$$, '42501', null, 'a user can''t make themselves an admin');
 
 -- As the admin
 set local "request.jwt.claims" = '{"sub": "33333333-3333-4333-8333-333333333333", "role": "authenticated"}';
-select ok((select count(*) from suggestion where channel_key in ('a', 'b')) = 2, 'an admin reads every suggestion');
+select ok((select count(*) from suggestion where channel_key in ('aaa', 'bbb')) = 2, 'an admin reads every suggestion');
 select isnt_empty('select 1 from admin_action', 'an admin reads the activity log');
 select results_eq('select account_id from app_user', $$values ('33333333-3333-4333-8333-333333333333'::uuid)$$, 'an admin can''t read other users'' locations');
 select throws_ok($$insert into admin_action (action_type, details) values ('reject_suggestion', 'x')$$, '42501', null, 'the activity log is written only by the server');

@@ -41,6 +41,10 @@ create domain public.street_address as varchar(200) check (value <> '');
 -- YouTube's own IDs. Channel IDs start with UC; video IDs are 11 characters.
 create domain public.youtube_channel_id as text check (value like 'UC%');
 create domain public.youtube_video_id as char(11) check (value ~ '^[A-Za-z0-9_-]{11}$');
+-- A channel's @handle, stored lowercase without the @. YouTube handles are 3 to 30
+-- characters and not case-sensitive.
+create domain public.youtube_handle as varchar(30)
+  check (value = lower(value) and value not like '@%' and length(value) >= 3);
 
 -- The map point PostGIS needs, worked out from a latitude and longitude. The place
 -- and Gurdwara location indexes are built on this function, so every distance query

@@ -1,6 +1,6 @@
 # Physical data model
 
-Dec 19, 2026
+Dec 20, 2026
 
 The physical model is the [Logical data model](logical-data-model.md) built in Supabase Postgres. The schema itself is the SQL in [`supabase/migrations`](../supabase/migrations), which is its only home; this page explains the choices behind it. How to run and test it locally is in the [database README](../supabase/README.md).
 
@@ -23,7 +23,7 @@ The physical model is the [Logical data model](logical-data-model.md) built in S
 | --- | --- | --- |
 | Names | Lowercase with underscores; USER is `app_user` | `USER` is a reserved word in Postgres |
 | Values from a fixed list (Language, Status, Type and so on) | Postgres enum types | The generated TypeScript types list the exact values, and a new language is added in one place |
-| Columns that share a rule | Domains: `latitude` and `longitude` (6 decimal places) for PLACE and GURDWARA, `gps_latitude` and `gps_longitude` (3 decimal places, NFR-31) for USER; `gurdwara_name` and `street_address` for GURDWARA_DETAILS and SUGGESTION; `youtube_channel_id` and `youtube_video_id` wherever those IDs appear | Each rule is written once, and the column types say what the columns hold |
+| Columns that share a rule | Domains: `latitude` and `longitude` (6 decimal places) for PLACE and GURDWARA, `gps_latitude` and `gps_longitude` (3 decimal places, NFR-31) for USER; `gurdwara_name` and `street_address` for GURDWARA_DETAILS and SUGGESTION; `youtube_channel_id`, `youtube_video_id` and `youtube_handle` wherever those appear; SUGGESTION's Channel_Key must fit `youtube_handle` or, when it starts with `UC`, `youtube_channel_id` | Each rule is written once, and the column types say what the columns hold |
 | Search_Radius | 10, 25 or 50 km, 25 to start | The preset distances (FR-4) |
 | ACCOUNT and USER rows | Added by a trigger when Supabase Auth creates the user, anonymous included; the app passes its language as sign-up metadata | Every account has them from its first moment |
 | Rules between a Gurdwara record, its details and its channel | Checked at commit | One transaction can add them in any order |

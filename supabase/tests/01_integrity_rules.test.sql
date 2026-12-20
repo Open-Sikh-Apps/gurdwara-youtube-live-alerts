@@ -61,7 +61,7 @@ select throws_ok($$insert into channel_display_name values ('UCtest1', 'pa', 'ри
   '23514', null, 'a Punjabi display name needs an English one');
 select throws_ok($$update channel set youtube_handle = 'Test1'$$, '23514', null, 'handles are lowercase');
 select throws_ok($$insert into channel values ('XYtest9', 'T', 'test9', 'https://x/9', 'active', null)$$, '23514', null, 'a channel ID starts with UC');
-select throws_ok($$insert into suggestion (channel_key, account_id, gurdwara_location_name) values ('e', '11111111-1111-4111-8111-111111111111', '')$$,
+select throws_ok($$insert into suggestion (channel_key, account_id, gurdwara_location_name) values ('eee', '11111111-1111-4111-8111-111111111111', '')$$,
   '23514', null, 'an empty Gurdwara name in a suggestion is stored as null, not ''''');
 select throws_ok($$delete from channel where channel_id = 'UCtest1'$$, '23514', null, 'channels are never deleted');
 
@@ -101,10 +101,22 @@ select lives_ok($$insert into suggestion (channel_key, account_id)
 select throws_ok($$insert into suggestion (channel_key, account_id) values ('new6', '33333333-3333-4333-8333-333333333333')$$,
   'P0001', 'suggestion_limit', 'the sixth is refused');
 select throws_ok($$insert into suggestion (channel_key, account_id, submitted_at)
-  values ('p', '11111111-1111-4111-8111-111111111111', now()), ('p', '11111111-1111-4111-8111-111111111111', now())$$,
+  values ('ppp', '11111111-1111-4111-8111-111111111111', now()), ('ppp', '11111111-1111-4111-8111-111111111111', now())$$,
   '23505', null, 'one pending suggestion per channel and account');
 select throws_ok($$update suggestion set review_status = 'approved' where channel_key = 'new1'$$,
   '23514', null, 'an approved suggestion needs its channel and action');
+
+-- Channel_Key is a handle or a channel ID
+select lives_ok($$insert into suggestion (channel_key, account_id) values ('UCsomeChannelId', '11111111-1111-4111-8111-111111111111')$$,
+  'a channel ID is a Channel_Key');
+select throws_ok($$insert into suggestion (channel_key, account_id) values ('GurdwaraNE', '11111111-1111-4111-8111-111111111111')$$,
+  '23514', null, 'a handle is lowercase');
+select throws_ok($$insert into suggestion (channel_key, account_id) values ('@gurdwarane', '11111111-1111-4111-8111-111111111111')$$,
+  '23514', null, 'a handle has no @');
+select throws_ok($$insert into suggestion (channel_key, account_id) values ('ab', '11111111-1111-4111-8111-111111111111')$$,
+  '23514', null, 'a handle has at least 3 characters');
+select throws_ok($$update channel set youtube_handle = 'ab' where channel_id = 'UCtest1'$$,
+  '23514', null, 'so does a channel''s handle');
 
 -- Streams
 select throws_ok($$insert into stream (video_id, title, channel_id, next_check_at) values ('aaaaaaaaaaa', 't', 'UCtest1', null)$$,
