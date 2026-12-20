@@ -83,9 +83,9 @@ begin
   insert into public.admin_action (action_type, performed_at, details, admin_id, gurdwara_id)
     values ('add_gurdwara_record', now() - interval '28 days',
       'Sample admin added the Gurdwara record: Gurdwara Sahib South Side', u3, south_side);
-  insert into public.admin_action (action_type, performed_at, details, admin_id, channel_id)
+  insert into public.admin_action (action_type, performed_at, details, admin_id)
     values ('approve_suggestion', now() - interval '28 days',
-      'Sample admin approved gssouthside', u3, channel_d) returning action_id into approval;
+      'Sample admin approved gssouthside', u3) returning action_id into approval;
   insert into public.admin_action (action_type, performed_at, details, admin_id, channel_id)
     values ('remove_channel', now() - interval '9 days',
       'Sample admin removed gssouthside: channel no longer streams', u3, channel_d);

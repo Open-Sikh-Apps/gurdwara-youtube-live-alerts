@@ -160,11 +160,17 @@ create table public.admin_action (
   admin_id uuid references public.admin on delete set null,
   channel_id public.youtube_channel_id references public.channel on delete restrict,
   gurdwara_id int references public.gurdwara on delete set null,
-  constraint admin_action_channel_linked check (
+  -- Which rows each action type links to (Conceptual ERD). A Gurdwara action can't require
+  -- its link: it is emptied when the record is deleted.
+  constraint admin_action_links_match_type check (
     case
       when action_type in ('add_channel', 'edit_channel', 'remove_channel', 'restore_channel') then
-        channel_id is not null
-      else true
+        channel_id is not null and gurdwara_id is null
+      when action_type in ('add_gurdwara_record', 'edit_gurdwara_record', 'delete_gurdwara_record') then
+        channel_id is null  -- its Gurdwara link may already be emptied
+      when action_type in ('approve_suggestion', 'reject_suggestion') then
+        channel_id is null and gurdwara_id is null  -- the suggestions point to the action
+      else false  -- a new action type is refused until its rule is written here
     end
   )
 );

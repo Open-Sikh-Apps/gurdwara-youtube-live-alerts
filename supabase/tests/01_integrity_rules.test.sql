@@ -114,6 +114,16 @@ select throws_ok($$insert into stream (video_id, title, channel_id) values ('sho
 select throws_ok($$insert into stream (video_id, title, channel_id, actual_end, next_check_at, last_checked_at)
   values ('aaaaaaaaaaa', 't', 'UCtest1', now(), null, now())$$, '23514', null, 'a stream can''t end before it starts');
 
+-- Admin actions link only what their type records
+select throws_ok($$insert into admin_action (action_type, details) values ('remove_channel', 'x')$$,
+  '23514', null, 'a channel action needs its channel');
+select throws_ok($$insert into admin_action (action_type, details, channel_id) values ('add_gurdwara_record', 'x', 'UCtest1')$$,
+  '23514', null, 'a Gurdwara action links no channel');
+select throws_ok($$insert into admin_action (action_type, details, channel_id) values ('approve_suggestion', 'x', 'UCtest1')$$,
+  '23514', null, 'a suggestion action links no channel');
+select lives_ok($$insert into admin_action (action_type, details) values ('delete_gurdwara_record', 'x')$$,
+  'a Gurdwara action may have its link emptied');
+
 -- Logs
 insert into notification (type, topic, result, suggestion_id)
   select 'new_suggestion', 'admins', 'sent', suggestion_id from suggestion where channel_key = 'new1';
