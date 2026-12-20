@@ -30,10 +30,14 @@ create table public.app_user (
   gps_longitude public.gps_longitude,
   search_radius smallint not null default 25 check (search_radius in (10, 25, 50)), -- km
   place_id int references public.place on delete restrict,
-  constraint app_user_gps_set_together
-    check ((gps_latitude is null) = (gps_longitude is null)),
+  constraint app_user_gps_set_together check (
+    case when gps_latitude is null
+      then gps_longitude is null      -- no latitude: no longitude either
+      else gps_longitude is not null  -- a latitude: needs a longitude
+    end
+  ),
   constraint app_user_gps_or_place
-    check (gps_latitude is null or place_id is null)
+    check (not (gps_latitude is not null and place_id is not null))
 );
 
 -- An account with admin rights can't be deleted (FR-34).
@@ -87,7 +91,7 @@ create table public.websub_subscription (
   lease_expiry timestamptz,
   status public.websub_status not null default 'pending',
   constraint websub_active_has_lease
-    check (status <> 'active' or lease_expiry is not null)
+    check (not (status = 'active' and lease_expiry is null))
 );
 
 create table public.saved_channel (
@@ -117,7 +121,7 @@ create table public.stream (
     check ((next_check_at is not null) = (stop_reason is null and actual_end is null)),
   -- The daily cleanup counts its 30 days from the last check.
   constraint stream_finished_was_checked
-    check (next_check_at is not null or last_checked_at is not null)
+    check (not (next_check_at is null and last_checked_at is null))
 );
 
 create table public.admin_action (
@@ -128,10 +132,10 @@ create table public.admin_action (
   admin_id uuid references public.admin on delete set null,
   channel_id public.youtube_channel_id references public.channel on delete restrict,
   gurdwara_id int references public.gurdwara on delete set null,
-  constraint admin_action_channel_linked check (
-    action_type not in ('add_channel', 'edit_channel', 'remove_channel', 'restore_channel')
-    or channel_id is not null
-  )
+  constraint admin_action_channel_linked check (not (
+    action_type in ('add_channel', 'edit_channel', 'remove_channel', 'restore_channel')
+    and channel_id is null
+  ))
 );
 
 create table public.suggestion (
@@ -151,6 +155,7 @@ create table public.suggestion (
       when 'approved' then channel_id is not null and action_id is not null
       when 'rejected' then action_id is not null
       when 'duplicate' then channel_id is not null
+      else false -- a new status is refused until its rule is written here
     end
   )
 );
@@ -168,10 +173,15 @@ create table public.notification (
   -- A link that belongs to a type may be empty, because it is emptied when its row is deleted.
   constraint notification_stores_what_its_type_records check (
     case type
-      when 'go_live' then topic is not null and num_nonnulls(account_id, suggestion_id, channel_id) = 0
-      when 'new_suggestion' then topic is not null and num_nonnulls(account_id, video_id, channel_id) = 0
-      when 'suggestion_approved' then num_nonnulls(topic, account_id, video_id, channel_id) = 0
-      when 'channel_restored' then channel_id is not null and num_nonnulls(topic, video_id, suggestion_id) = 0
+      when 'go_live' then
+        topic is not null and account_id is null and suggestion_id is null and channel_id is null
+      when 'new_suggestion' then
+        topic is not null and account_id is null and video_id is null and channel_id is null
+      when 'suggestion_approved' then
+        topic is null and account_id is null and video_id is null and channel_id is null
+      when 'channel_restored' then
+        channel_id is not null and topic is null and video_id is null and suggestion_id is null
+      else false -- a new type is refused until its rule is written here
     end
   )
 );

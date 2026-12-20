@@ -38,6 +38,17 @@ The files in `diagrams/` are `.drawio.svg`: an SVG picture with the draw.io sour
 - update the counts and descriptions in its doc (for example, "12 entities, 17 relationships");
 - look at the rendered picture before committing.
 
+## Database (SQL)
+
+- Every schema change is a new migration in `supabase/migrations`. Never edit a migration that is on `main`.
+- A rule that several columns share is a domain (for example, `latitude`, `youtube_channel_id`), written once in the setup migration.
+- Every foreign key states its delete rule: `on delete cascade`, `set null` or `restrict`.
+- Give each table-level check a name that says its rule (for example, `app_user_gps_or_place`).
+- Write "never A without B" as `not (A and B)`. Use `case` when a rule has branches. Every `case` needs an `else`, since a check that gives null passes; a branch per value ends with `else false`, so a new value is refused until its rule is written. Don't use `num_nonnulls` or the `not A or B` form.
+- Helper and trigger functions go in the `private` schema, with execute revoked from `public`. Grant each table to each role explicitly.
+- In a server function, unlink rows and delete their parent in separate statements (one transaction), since `restrict` checks after each statement.
+- Every new rule or access change gets a pgTAP test in `supabase/tests`.
+
 ## Git and pull requests
 
 - Work on a branch and open a pull request to `main`. Pull requests are squash merged.

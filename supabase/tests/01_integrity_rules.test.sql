@@ -8,6 +8,14 @@ insert into auth.users (id, is_anonymous, raw_user_meta_data) values
   ('22222222-2222-4222-8222-222222222222', false, '{"language": "xx"}'),
   ('33333333-3333-4333-8333-333333333333', true, null);
 
+-- Every check that uses case has an else, so no row can fall through to null and pass.
+-- A branch per value ends with "else false": a new value is refused until its rule is written
+select is_empty($$select conrelid::regclass || '.' || conname from pg_constraint
+  where contype = 'c' and connamespace = 'public'::regnamespace
+    -- Postgres writes a missing else as "ELSE NULL"
+    and pg_get_constraintdef(oid) ~* 'else null'$$,
+  'every case check has an else');
+
 -- Accounts
 select results_eq(
   $$select language::text, search_radius::int from account join app_user using (account_id)
