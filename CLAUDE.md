@@ -47,7 +47,7 @@ The files in `diagrams/` are `.drawio.svg`: an SVG picture with the draw.io sour
 - Write every check that has a condition as a `case`, with a comment on a branch where it helps. Lay it out with `case` on its own line, each `when … then` on its own line with its demand indented below it, and `else` last. Every `case` needs an `else`, since a check that gives null passes: `else true` when other rows have no rule, and `else false` for a branch per value, so a new value is refused until its rule is written. Simple checks with no condition (a range, a pattern, not empty) stay plain. Don't use `num_nonnulls` or the `not A or B` form.
 - Helper and trigger functions go in the `private` schema, with execute revoked from `public`. Grant each table to each role explicitly.
 - In a server function, unlink rows and delete their parent in separate statements (one transaction), since `restrict` checks after each statement.
-- Every new rule or access change gets a pgTAP test in `supabase/tests`.
+- Every new rule or access change gets pgTAP tests in `supabase/tests`, both ways: a named check that a valid row is accepted, and one for each way of breaking the rule (each branch of a `case`). Rows inserted as setup don't count as the valid case. A refusal test uses `throws_like` with the constraint's name, so it proves the right rule refused the row.
 
 ## Git and pull requests
 

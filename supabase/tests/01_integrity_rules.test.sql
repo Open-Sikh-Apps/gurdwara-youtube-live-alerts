@@ -57,21 +57,25 @@ select lives_ok($$delete from gurdwara where gurdwara_id = (select gurdwara_id f
 select lives_ok('set constraints all immediate', 'the last channel can leave when the Gurdwara record is deleted too');
 select is((select gurdwara_id from admin_action where details = 'test'), null, 'the log''s link to it is emptied');
 
-select throws_ok($$insert into channel_display_name values ('UCtest1', 'pa', 'ਟੈਸਟ')$$,
-  '23514', null, 'a Punjabi display name needs an English one');
-select throws_ok($$update channel set youtube_handle = 'Test1'$$, '23514', null, 'handles are lowercase');
-select throws_ok($$insert into channel values ('XYtest9', 'T', 'test9', 'https://x/9', 'active', null)$$, '23514', null, 'a channel ID starts with UC');
+select throws_like($$insert into channel_display_name values ('UCtest1', 'pa', 'ਟੈਸਟ')$$,
+  '%has a display name but none in English%', 'a Punjabi display name needs an English one');
+select lives_ok($$insert into channel_display_name values ('UCtest1', 'en', 'Test')$$, 'an English display name is fine alone');
+select lives_ok($$insert into channel_display_name values ('UCtest1', 'pa', 'ਟੈਸਟ')$$, 'a Punjabi one is fine beside it');
+select throws_like($$update channel set youtube_handle = 'Test1'$$,
+  '%youtube_handle%', 'handles are lowercase');
+select throws_like($$insert into channel values ('XYtest9', 'T', 'test9', 'https://x/9', 'active', null)$$,
+  '%youtube_channel_id%', 'a channel ID starts with UC');
 select throws_ok($$insert into suggestion (channel_key, account_id, gurdwara_location_name) values ('eee', '11111111-1111-4111-8111-111111111111', '')$$,
   '23514', null, 'an empty Gurdwara name in a suggestion is stored as null, not ''''');
 select throws_ok($$delete from channel where channel_id = 'UCtest1'$$, '23514', null, 'channels are never deleted');
 
 -- Location
-select throws_ok($$update app_user set gps_latitude = 10 where account_id = '11111111-1111-4111-8111-111111111111'$$,
-  '23514', null, 'latitude and longitude are set together');
+select throws_like($$update app_user set gps_latitude = 10 where account_id = '11111111-1111-4111-8111-111111111111'$$,
+  '%app_user_gps_set_together%', 'latitude and longitude are set together');
 select lives_ok($$update app_user set place_id = 900000001 where account_id = '11111111-1111-4111-8111-111111111111'$$,
   'a user can choose a place');
-select throws_ok($$update app_user set gps_latitude = 10, gps_longitude = 10 where account_id = '11111111-1111-4111-8111-111111111111'$$,
-  '23514', null, 'never a GPS point and a place together');
+select throws_like($$update app_user set gps_latitude = 10, gps_longitude = 10 where account_id = '11111111-1111-4111-8111-111111111111'$$,
+  '%app_user_gps_or_place%', 'never a GPS point and a place together');
 select throws_ok($$delete from place where place_id = 900000001$$, '23503', null, 'a chosen place can''t be deleted');
 
 -- Saved channels: at most 200
@@ -109,14 +113,31 @@ select throws_ok($$update suggestion set review_status = 'approved' where channe
 -- Channel_Key is a handle or a channel ID
 select lives_ok($$insert into suggestion (channel_key, account_id) values ('UCsomeChannelId', '11111111-1111-4111-8111-111111111111')$$,
   'a channel ID is a Channel_Key');
-select throws_ok($$insert into suggestion (channel_key, account_id) values ('GurdwaraNE', '11111111-1111-4111-8111-111111111111')$$,
-  '23514', null, 'a handle is lowercase');
-select throws_ok($$insert into suggestion (channel_key, account_id) values ('@gurdwarane', '11111111-1111-4111-8111-111111111111')$$,
-  '23514', null, 'a handle has no @');
-select throws_ok($$insert into suggestion (channel_key, account_id) values ('ab', '11111111-1111-4111-8111-111111111111')$$,
-  '23514', null, 'a handle has at least 3 characters');
-select throws_ok($$update channel set youtube_handle = 'ab' where channel_id = 'UCtest1'$$,
-  '23514', null, 'so does a channel''s handle');
+select throws_like($$insert into suggestion (channel_key, account_id) values ('GurdwaraNE', '11111111-1111-4111-8111-111111111111')$$,
+  '%youtube_handle%', 'a handle is lowercase');
+select throws_like($$insert into suggestion (channel_key, account_id) values ('@gurdwarane', '11111111-1111-4111-8111-111111111111')$$,
+  '%youtube_handle%', 'a handle has no @');
+select throws_like($$insert into suggestion (channel_key, account_id) values ('ab', '11111111-1111-4111-8111-111111111111')$$,
+  '%youtube_handle%', 'a handle has at least 3 characters');
+select throws_like($$update channel set youtube_handle = 'ab' where channel_id = 'UCtest1'$$,
+  '%youtube_handle%', 'so does a channel''s handle');
+
+-- Suggestion links match their status
+insert into admin_action (action_type, details) values ('reject_suggestion', 'test reject'), ('approve_suggestion', 'test approve');
+select lives_ok($$insert into suggestion (channel_key, account_id, review_status, action_id)
+  values ('rejected1', '11111111-1111-4111-8111-111111111111', 'rejected', (select action_id from admin_action where details = 'test reject'))$$,
+  'a rejected suggestion links the action that decided it');
+select throws_like($$insert into suggestion (channel_key, account_id, review_status) values ('rejected2', '11111111-1111-4111-8111-111111111111', 'rejected')$$,
+  '%suggestion_links_match_status%', 'a rejected suggestion needs its action');
+select lives_ok($$insert into suggestion (channel_key, account_id, review_status, channel_id, action_id)
+  values ('approved1', '11111111-1111-4111-8111-111111111111', 'approved', 'UCtest1', (select action_id from admin_action where details = 'test approve'))$$,
+  'an approved suggestion links its channel and action');
+select lives_ok($$insert into suggestion (channel_key, account_id, review_status, channel_id)
+  values ('duplicate1', '11111111-1111-4111-8111-111111111111', 'duplicate', 'UCtest1')$$, 'a duplicate links its channel');
+select throws_like($$insert into suggestion (channel_key, account_id, review_status) values ('duplicate2', '11111111-1111-4111-8111-111111111111', 'duplicate')$$,
+  '%suggestion_links_match_status%', 'a duplicate needs its channel');
+select throws_like($$insert into suggestion (channel_key, account_id, channel_id) values ('pending1', '11111111-1111-4111-8111-111111111111', 'UCtest1')$$,
+  '%suggestion_links_match_status%', 'a pending suggestion links nothing yet');
 
 -- Streams
 select throws_ok($$insert into stream (video_id, title, channel_id, next_check_at) values ('aaaaaaaaaaa', 't', 'UCtest1', null)$$,
@@ -125,22 +146,63 @@ select throws_ok($$insert into stream (video_id, title, channel_id) values ('sho
   '23514', null, 'a video ID has 11 characters');
 select throws_ok($$insert into stream (video_id, title, channel_id, actual_end, next_check_at, last_checked_at)
   values ('aaaaaaaaaaa', 't', 'UCtest1', now(), null, now())$$, '23514', null, 'a stream can''t end before it starts');
+select lives_ok($$insert into stream (video_id, title, channel_id) values ('eeeeeeeeeee', 't', 'UCtest1')$$,
+  'a just-discovered stream gets a next check');
+select lives_ok($$insert into stream (video_id, title, channel_id, actual_start, actual_end, next_check_at, last_checked_at)
+  values ('ccccccccccc', 't', 'UCtest1', now() - interval '2 hours', now() - interval '1 hour', null, now())$$,
+  'an ended stream, checked, with no next check');
+select throws_like($$insert into stream (video_id, title, channel_id, actual_start, actual_end, next_check_at, last_checked_at)
+  values ('ddddddddddd', 't', 'UCtest1', now() - interval '2 hours', now() - interval '1 hour', now(), now())$$,
+  '%stream_next_check_while_watched%', 'an ended stream has no next check');
+select throws_like($$insert into stream (video_id, title, channel_id, stop_reason, last_checked_at)
+  values ('ddddddddddd', 't', 'UCtest1', 'never_started', now())$$,
+  '%stream_next_check_while_watched%', 'a stopped stream has no next check');
+select throws_like($$insert into stream (video_id, title, channel_id, actual_start, actual_end, next_check_at, last_checked_at)
+  values ('ddddddddddd', 't', 'UCtest1', now() - interval '2 hours', now() - interval '1 hour', null, null)$$,
+  '%stream_finished_was_checked%', 'a finished stream was checked at least once');
+
+-- WebSub subscriptions
+select lives_ok($$insert into websub_subscription (channel_id) values ('UCmany1')$$, 'a pending subscription needs no lease');
+select lives_ok($$insert into websub_subscription (channel_id, lease_expiry, status) values ('UCtest1', now() + interval '5 days', 'active')$$,
+  'an active subscription with a lease');
+select throws_like($$update websub_subscription set lease_expiry = null where channel_id = 'UCtest1'$$,
+  '%websub_active_has_lease%', 'an active subscription needs a lease');
 
 -- Admin actions link only what their type records
-select throws_ok($$insert into admin_action (action_type, details) values ('remove_channel', 'x')$$,
-  '23514', null, 'a channel action needs its channel');
-select throws_ok($$insert into admin_action (action_type, details, channel_id) values ('add_gurdwara_record', 'x', 'UCtest1')$$,
-  '23514', null, 'a Gurdwara action links no channel');
-select throws_ok($$insert into admin_action (action_type, details, channel_id) values ('approve_suggestion', 'x', 'UCtest1')$$,
-  '23514', null, 'a suggestion action links no channel');
+select throws_like($$insert into admin_action (action_type, details) values ('remove_channel', 'x')$$,
+  '%admin_action_links_match_type%', 'a channel action needs its channel');
+select throws_like($$insert into admin_action (action_type, details, channel_id) values ('add_gurdwara_record', 'x', 'UCtest1')$$,
+  '%admin_action_links_match_type%', 'a Gurdwara action links no channel');
+select throws_like($$insert into admin_action (action_type, details, channel_id) values ('approve_suggestion', 'x', 'UCtest1')$$,
+  '%admin_action_links_match_type%', 'a suggestion action links no channel');
 select lives_ok($$insert into admin_action (action_type, details) values ('delete_gurdwara_record', 'x')$$,
   'a Gurdwara action may have its link emptied');
+select lives_ok($$insert into admin_action (action_type, details, channel_id) values ('edit_channel', 'x', 'UCtest1')$$,
+  'a channel action with its channel');
 
 -- Logs
 insert into notification (type, topic, result, suggestion_id)
   select 'new_suggestion', 'admins', 'sent', suggestion_id from suggestion where channel_key = 'new1';
-select throws_ok($$insert into notification (type, topic, result, channel_id) values ('go_live', 't', 'sent', 'UCtest1')$$,
-  '23514', null, 'a notification stores only what its type records');
+select throws_like($$insert into notification (type, topic, result, channel_id) values ('go_live', 't', 'sent', 'UCtest1')$$,
+  '%notification_stores_what_its_type_records%', 'a go-live notification links no channel');
+select lives_ok($$insert into notification (type, topic, result, video_id) values ('go_live', 'ch_UCtest1_en', 'sent', 'eeeeeeeeeee')$$,
+  'a go-live notification: a topic and its stream');
+select throws_like($$insert into notification (type, result, video_id) values ('go_live', 'sent', 'eeeeeeeeeee')$$,
+  '%notification_stores_what_its_type_records%', 'a go-live notification needs its topic');
+select lives_ok($$insert into notification (type, topic, result, suggestion_id)
+  values ('new_suggestion', 'admins', 'sent', (select suggestion_id from suggestion where channel_key = 'rejected1'))$$,
+  'a new-suggestion notification: a topic and its suggestion');
+select throws_like($$insert into notification (type, result) values ('new_suggestion', 'sent')$$,
+  '%notification_stores_what_its_type_records%', 'a new-suggestion notification needs its topic');
+select lives_ok($$insert into notification (type, result, suggestion_id)
+  values ('suggestion_approved', 'sent', (select suggestion_id from suggestion where channel_key = 'approved1'))$$,
+  'an approved notification: only its suggestion');
+select throws_like($$insert into notification (type, topic, result) values ('suggestion_approved', 'admins', 'sent')$$,
+  '%notification_stores_what_its_type_records%', 'an approved notification has no topic');
+select lives_ok($$insert into notification (type, result, account_id, channel_id) values ('channel_restored', 'sent', '11111111-1111-4111-8111-111111111111', 'UCtest1')$$,
+  'a restored notification: its account and channel');
+select throws_like($$insert into notification (type, result, account_id) values ('channel_restored', 'sent', '11111111-1111-4111-8111-111111111111')$$,
+  '%notification_stores_what_its_type_records%', 'a restored notification needs its channel');
 select throws_ok($$update notification set result = 'failed'$$, '23514', null, 'notifications are never edited');
 select throws_ok($$update admin_action set details = 'changed'$$, '23514', null, 'admin actions are never edited');
 select throws_ok($$delete from admin_action$$, '23514', null, 'admin actions are never deleted');
