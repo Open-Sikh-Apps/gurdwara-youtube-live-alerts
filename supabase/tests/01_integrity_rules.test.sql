@@ -114,11 +114,11 @@ select throws_ok($$update suggestion set review_status = 'approved' where channe
 select lives_ok($$insert into suggestion (channel_key, account_id) values ('UCsomeChannelId', '11111111-1111-4111-8111-111111111111')$$,
   'a channel ID is a Channel_Key');
 select throws_like($$insert into suggestion (channel_key, account_id) values ('GurdwaraNE', '11111111-1111-4111-8111-111111111111')$$,
-  '%youtube_handle%', 'a handle is lowercase');
+  '%suggestion_channel_key_is_handle_or_id%', 'a handle is lowercase');
 select throws_like($$insert into suggestion (channel_key, account_id) values ('@gurdwarane', '11111111-1111-4111-8111-111111111111')$$,
-  '%youtube_handle%', 'a handle has no @');
+  '%suggestion_channel_key_is_handle_or_id%', 'a handle has no @');
 select throws_like($$insert into suggestion (channel_key, account_id) values ('ab', '11111111-1111-4111-8111-111111111111')$$,
-  '%youtube_handle%', 'a handle has at least 3 characters');
+  '%suggestion_channel_key_is_handle_or_id%', 'a handle has at least 3 characters');
 select throws_like($$update channel set youtube_handle = 'ab' where channel_id = 'UCtest1'$$,
   '%youtube_handle%', 'so does a channel''s handle');
 

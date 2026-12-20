@@ -185,14 +185,14 @@ create table public.suggestion (
   account_id uuid not null references public.app_user on delete cascade,
   channel_id public.youtube_channel_id references public.channel on delete restrict,
   action_id bigint references public.admin_action on delete restrict,
-  -- The tidied @handle, or the channel ID for a /channel/ link. A handle is always
-  -- lowercase, so only a channel ID starts with a capital UC.
+  -- The tidied @handle, or the channel ID for a /channel/ link. pg_input_is_valid asks
+  -- whether the key fits a domain, without raising that domain's own error.
   constraint suggestion_channel_key_is_handle_or_id check (
     case
-      when channel_key like 'UC%' then
-        channel_key::public.youtube_channel_id is not null  -- a /channel/ link
+      when pg_input_is_valid(channel_key, 'public.youtube_channel_id') then
+        true                                                     -- a /channel/ link
       else
-        channel_key::public.youtube_handle is not null      -- an @handle link
+        pg_input_is_valid(channel_key, 'public.youtube_handle')  -- an @handle link
     end
   ),
   constraint suggestion_links_match_status check (
