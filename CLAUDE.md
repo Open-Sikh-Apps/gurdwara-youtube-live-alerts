@@ -44,7 +44,7 @@ The files in `diagrams/` are `.drawio.svg`: an SVG picture with the draw.io sour
 - A rule that several columns share is a domain (for example, `latitude`, `youtube_channel_id`), written once in the setup migration.
 - Every foreign key states its delete rule: `on delete cascade`, `set null` or `restrict`.
 - Give each table-level check a name that says its rule (for example, `app_user_gps_or_place`).
-- Write "never A without B" as `not (A and B)`. Use `case` when a rule has branches. Every `case` needs an `else`, since a check that gives null passes; a branch per value ends with `else false`, so a new value is refused until its rule is written. Don't use `num_nonnulls` or the `not A or B` form.
+- Write every check that has a condition as a `case`, with a comment on a branch where it helps. Lay it out with `case` on its own line, each `when … then` on its own line with its demand indented below it, and `else` last. Every `case` needs an `else`, since a check that gives null passes: `else true` when other rows have no rule, and `else false` for a branch per value, so a new value is refused until its rule is written. Simple checks with no condition (a range, a pattern, not empty) stay plain. Don't use `num_nonnulls` or the `not A or B` form.
 - Helper and trigger functions go in the `private` schema, with execute revoked from `public`. Grant each table to each role explicitly.
 - In a server function, unlink rows and delete their parent in separate statements (one transaction), since `restrict` checks after each statement.
 - Every new rule or access change gets a pgTAP test in `supabase/tests`.

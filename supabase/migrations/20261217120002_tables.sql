@@ -31,13 +31,20 @@ create table public.app_user (
   search_radius smallint not null default 25 check (search_radius in (10, 25, 50)), -- km
   place_id int references public.place on delete restrict,
   constraint app_user_gps_set_together check (
-    case when gps_latitude is null
-      then gps_longitude is null      -- no latitude: no longitude either
-      else gps_longitude is not null  -- a latitude: needs a longitude
+    case
+      when gps_latitude is null then
+        gps_longitude is null      -- no latitude: no longitude either
+      else
+        gps_longitude is not null  -- a latitude: needs a longitude
     end
   ),
-  constraint app_user_gps_or_place
-    check (not (gps_latitude is not null and place_id is not null))
+  constraint app_user_gps_or_place check (
+    case
+      when gps_latitude is not null then
+        place_id is null  -- a GPS point and a place are never both set
+      else true
+    end
+  )
 );
 
 -- An account with admin rights can't be deleted (FR-34).
@@ -90,8 +97,13 @@ create table public.websub_subscription (
   channel_id public.youtube_channel_id primary key references public.channel on delete restrict,
   lease_expiry timestamptz,
   status public.websub_status not null default 'pending',
-  constraint websub_active_has_lease
-    check (not (status = 'active' and lease_expiry is null))
+  constraint websub_active_has_lease check (
+    case
+      when status = 'active' then
+        lease_expiry is not null
+      else true
+    end
+  )
 );
 
 create table public.saved_channel (
@@ -114,14 +126,30 @@ create table public.stream (
   next_check_at timestamptz default now(),
   last_checked_at timestamptz,
   channel_id public.youtube_channel_id not null references public.channel on delete restrict,
-  constraint stream_end_after_start
-    check (actual_end is null or (actual_start is not null and actual_end >= actual_start)),
+  constraint stream_end_after_start check (
+    case
+      when actual_end is not null then
+        actual_start is not null and actual_end >= actual_start  -- ended: it started, and earlier
+      else true
+    end
+  ),
   -- A stream still being watched always has a next check, so none is forgotten (NFR-8).
-  constraint stream_next_check_while_watched
-    check ((next_check_at is not null) = (stop_reason is null and actual_end is null)),
+  constraint stream_next_check_while_watched check (
+    case
+      when stop_reason is null and actual_end is null then
+        next_check_at is not null  -- still watched: always has a next check
+      else
+        next_check_at is null      -- finished: never checked again
+    end
+  ),
   -- The daily cleanup counts its 30 days from the last check.
-  constraint stream_finished_was_checked
-    check (not (next_check_at is null and last_checked_at is null))
+  constraint stream_finished_was_checked check (
+    case
+      when next_check_at is null then
+        last_checked_at is not null  -- finished: it was checked at least once
+      else true
+    end
+  )
 );
 
 create table public.admin_action (
@@ -132,10 +160,13 @@ create table public.admin_action (
   admin_id uuid references public.admin on delete set null,
   channel_id public.youtube_channel_id references public.channel on delete restrict,
   gurdwara_id int references public.gurdwara on delete set null,
-  constraint admin_action_channel_linked check (not (
-    action_type in ('add_channel', 'edit_channel', 'remove_channel', 'restore_channel')
-    and channel_id is null
-  ))
+  constraint admin_action_channel_linked check (
+    case
+      when action_type in ('add_channel', 'edit_channel', 'remove_channel', 'restore_channel') then
+        channel_id is not null
+      else true
+    end
+  )
 );
 
 create table public.suggestion (
@@ -151,10 +182,14 @@ create table public.suggestion (
   action_id bigint references public.admin_action on delete restrict,
   constraint suggestion_links_match_status check (
     case review_status
-      when 'pending' then channel_id is null and action_id is null
-      when 'approved' then channel_id is not null and action_id is not null
-      when 'rejected' then action_id is not null
-      when 'duplicate' then channel_id is not null
+      when 'pending' then
+        channel_id is null and action_id is null
+      when 'approved' then
+        channel_id is not null and action_id is not null
+      when 'rejected' then
+        action_id is not null
+      when 'duplicate' then
+        channel_id is not null
       else false -- a new status is refused until its rule is written here
     end
   )
