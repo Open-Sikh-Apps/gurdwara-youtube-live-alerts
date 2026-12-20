@@ -32,7 +32,7 @@ Each strong entity becomes a table, its simple attributes become fields, and its
 | ADMIN_ACTION | ADMIN_ACTION | Action_ID |
 | NOTIFICATION | NOTIFICATION | Notification_ID |
 
-**Specialization (ACCOUNT into USER and ADMIN).** The specialization is total and overlapping, so it maps to one table for the superclass and one per subclass, each subclass keyed by the superclass key. USER and ADMIN therefore have `Account_ID#` as both primary and foreign key. An account that is both has a row in each; every account has a row in at least one (total). A single table with an "is admin" flag was not used, because the ERD makes the ADMIN row the only source of admin rights, added by the owner by hand.
+**Specialization (ACCOUNT into USER and ADMIN).** The specialization is total and overlapping, so it maps to one table for the superclass and one per subclass, each subclass keyed by the superclass key. USER and ADMIN therefore have `Account_ID#` as both primary and foreign key. Every account has a USER row, made with the account at its first sign-in, and an account with admin rights also has an ADMIN row, so every account has a row in at least one (total). A single table with an "is admin" flag was not used, because the ERD makes the ADMIN row the only source of admin rights, added by the owner by hand.
 
 ### Step 2: Relationships
 
@@ -265,7 +265,7 @@ The editable source is [logical-data-model.drawio.svg](../diagrams/logical-data-
 What the sample rows show:
 
 - **USER:** u-01 used the phone's location (FR-2): its GPS point is rounded (NFR-31), it has no Place_ID#, and distances are measured from the point. Home says it is near the user, in Calgary, the place nearest the point. u-02 chose Edmonton by name (FR-3): it has no GPS point, and distances are measured from Edmonton's centre. u-03 has set no location yet.
-- **ADMIN:** u-03 is both a user and an admin (overlapping).
+- **ADMIN:** u-03 is a user with admin rights, so it also has an ADMIN row (overlapping).
 - **PLACE_DETAILS:** Edmonton has no Punjabi row, so the app shows its English name.
 - **GURDWARA:** each Gurdwara record is in a PLACE, which gives its town, region and country in both languages, so GURDWARA_DETAILS holds only the name and street address.
 - **CHANNEL:** Gurdwara 1 has two channels. UC…C belongs to no Gurdwara, so it isn't in nearby lists but is in the full list and search (FR-5).
@@ -282,7 +282,7 @@ Domains above cover each attribute's own values. These rules involve more than o
 
 | Rule | Tables | Source |
 | --- | --- | --- |
-| Every ACCOUNT has a USER row, an ADMIN row or both | ACCOUNT, USER, ADMIN | Total specialization |
+| Every ACCOUNT has a USER row: a new sign-in, anonymous included, gets its ACCOUNT and USER rows, and the USER row is deleted only with its account. An account with admin rights also has an ADMIN row, which the owner adds | ACCOUNT, USER, ADMIN | Total specialization, FR-1 |
 | An ADMIN row is only for a registered account, and an account with an ADMIN row can't be deleted in the app | ADMIN | [Conceptual ERD](conceptual-erd.md#decisions), FR-34 |
 | Deleting an account deletes its ACCOUNT and USER rows, its Clients, saved channels and suggestions, and empties links to it (Account_ID#) or its suggestions (Suggestion_ID#) in NOTIFICATION. When an account is deleted, and the steps around it (its devices are unregistered first), are in FR-34, FR-10 and [Implementation notes](implementation-notes.md#deleting-an-account) | ACCOUNT, USER, CLIENT, SAVED_CHANNEL, SUGGESTION, NOTIFICATION | FR-34 |
 | Removing an account's admin rights empties Admin_ID# in its admin actions | ADMIN, ADMIN_ACTION | [Conceptual ERD](conceptual-erd.md): ADMIN_ACTION |

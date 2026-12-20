@@ -114,8 +114,9 @@ grant select on public.user_location, public.stream_with_state, public.channel_l
 
 -- The server --------------------------------------------------------------------------------
 
+grant select, insert, update on public.app_user to service_role; -- deleted only with its account
 grant select, insert, update, delete on
-  public.account, public.app_user, public.client, public.place, public.place_details,
+  public.account, public.client, public.place, public.place_details,
   public.gurdwara, public.gurdwara_details, public.channel_display_name,
   public.websub_subscription, public.saved_channel, public.stream, public.suggestion,
   public.youtube_quota_usage

@@ -25,6 +25,8 @@ select results_eq(
   $$select language::text, search_radius::int from account join app_user using (account_id)
     where account_id = '11111111-1111-4111-8111-111111111111'$$,
   $$values ('pa', 25)$$, 'a new sign-in gets ACCOUNT and USER rows, in its language');
+select throws_like($$delete from app_user where account_id = '11111111-1111-4111-8111-111111111111'$$,
+  '%every_account_is_a_user%', 'a USER row isn''t deleted while its account remains');
 select is((select language::text from account where account_id = '22222222-2222-4222-8222-222222222222'),
   'en', 'an unknown language falls back to English');
 select throws_ok($$insert into admin values ('11111111-1111-4111-8111-111111111111')$$,

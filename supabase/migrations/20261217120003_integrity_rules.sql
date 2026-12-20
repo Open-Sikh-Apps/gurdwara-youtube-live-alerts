@@ -24,6 +24,22 @@ $$;
 create trigger create_account after insert on auth.users
   for each row execute function private.create_account();
 
+-- Every account is a USER, so its USER row is deleted only together with the account.
+create function private.keep_user_row()
+returns trigger language plpgsql security definer set search_path = ''
+as $$
+begin
+  if exists (select from public.account where account_id = old.account_id) then
+    raise exception 'every_account_is_a_user' using errcode = 'check_violation',
+      detail = 'A USER row is deleted only with its account';
+  end if;
+  return old;
+end
+$$;
+
+create trigger keep_user_row before delete on public.app_user
+  for each row execute function private.keep_user_row();
+
 -- Admin rights are only for a registered account.
 create function private.check_admin_is_registered()
 returns trigger language plpgsql security definer set search_path = ''

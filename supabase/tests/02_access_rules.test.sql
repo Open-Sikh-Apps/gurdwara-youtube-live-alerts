@@ -16,6 +16,7 @@ select is_empty($$select relname::text from pg_class
   where relname in ('websub_subscription', 'youtube_quota_usage')
     and has_any_column_privilege('authenticated', oid, 'select')$$, 'server tables are closed to the app');
 select ok(not has_table_privilege('service_role', 'public.admin', 'insert'), 'the server can''t make admins');
+select ok(not has_table_privilege('service_role', 'public.app_user', 'delete'), 'the server deletes a USER row only with its account');
 select is_empty($$select p.oid::regprocedure::text from pg_proc p
   where p.pronamespace = 'private'::regnamespace
     and has_function_privilege('authenticated', p.oid, 'execute')
