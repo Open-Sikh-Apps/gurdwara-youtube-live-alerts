@@ -42,6 +42,7 @@ The files in `diagrams/` are `.drawio.svg`: an SVG picture with the draw.io sour
 
 - Every schema change is a new migration in `supabase/migrations`. Never edit a migration that is on `main`.
 - A rule that several columns share is a domain (for example, `latitude`, `youtube_channel_id`), written once in the setup migration.
+- When a column always holds one domain, make the domain its type. When a check needs to ask whether a value fits a domain (for example, a column that can hold either of two), use `pg_input_is_valid(value, 'public.<domain>')`, never a `::` conversion: a conversion raises the domain's own error instead of giving false, so it can't be used as a condition, and the error wouldn't name the check.
 - Every foreign key states its delete rule: `on delete cascade`, `set null` or `restrict`.
 - Give each table-level check a name that says its rule (for example, `app_user_gps_or_place`).
 - Write every check that has a condition as a `case`, with a comment on a branch where it helps. Lay it out with `case` on its own line, each `when … then` on its own line with its demand indented below it, and `else` last. Every `case` needs an `else`, since a check that gives null passes: `else true` when other rows have no rule, and `else false` for a branch per value, so a new value is refused until its rule is written. Simple checks with no condition (a range, a pattern, not empty) stay plain. Don't use `num_nonnulls` or the `not A or B` form.
