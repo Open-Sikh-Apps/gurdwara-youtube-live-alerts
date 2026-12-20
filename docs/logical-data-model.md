@@ -32,7 +32,7 @@ Each strong entity becomes a table, its simple attributes become fields, and its
 | ADMIN_ACTION | ADMIN_ACTION | Action_ID |
 | NOTIFICATION | NOTIFICATION | Notification_ID |
 
-**Specialization (ACCOUNT into USER and ADMIN).** The specialization is total and overlapping, so it maps to one table for the superclass and one per subclass, each subclass keyed by the superclass key. USER and ADMIN therefore have `Account_ID#` as both primary and foreign key. Every account has a USER row, made with the account at its first sign-in, and an account with admin rights also has an ADMIN row, so every account has a row in at least one (total). A single table with an "is admin" flag was not used, because the ERD makes the ADMIN row the only source of admin rights, added by the owner by hand.
+**Specialization (ACCOUNT into USER and ADMIN).** The specialization is total and overlapping, so it maps to one table for the superclass and one per subclass, each subclass keyed by the superclass key. USER and ADMIN therefore have `Account_ID#` as both primary and foreign key. Every account has a USER row, made with the account at the device's first anonymous sign-in, and an account with admin rights also has an ADMIN row, so every account has a row in at least one (total). A single table with an "is admin" flag was not used, because the ERD makes the ADMIN row the only source of admin rights, added by the owner by hand.
 
 ### Step 2: Relationships
 
@@ -282,7 +282,7 @@ Domains above cover each attribute's own values. These rules involve more than o
 
 | Rule | Tables | Source |
 | --- | --- | --- |
-| Every ACCOUNT has a USER row: a new sign-in, anonymous included, gets its ACCOUNT and USER rows, and the USER row is deleted only with its account. An account with admin rights also has an ADMIN row, which the owner adds | ACCOUNT, USER, ADMIN | Total specialization, FR-1 |
+| Every ACCOUNT has a USER row: a new sign-in, anonymous included, gets its ACCOUNT and USER rows, and the USER row is deleted only with its account. An account with admin rights also has an ADMIN row, which the owner adds (only to a registered account) | ACCOUNT, USER, ADMIN | Total specialization, FR-1 |
 | An ADMIN row is only for a registered account, and an account with an ADMIN row can't be deleted in the app | ADMIN | [Conceptual ERD](conceptual-erd.md#decisions), FR-34 |
 | Deleting an account deletes its ACCOUNT and USER rows, its Clients, saved channels and suggestions, and empties links to it (Account_ID#) or its suggestions (Suggestion_ID#) in NOTIFICATION. When an account is deleted, and the steps around it (its devices are unregistered first), are in FR-34, FR-10 and [Implementation notes](implementation-notes.md#deleting-an-account) | ACCOUNT, USER, CLIENT, SAVED_CHANNEL, SUGGESTION, NOTIFICATION | FR-34 |
 | Removing an account's admin rights empties Admin_ID# in its admin actions | ADMIN, ADMIN_ACTION | [Conceptual ERD](conceptual-erd.md): ADMIN_ACTION |
