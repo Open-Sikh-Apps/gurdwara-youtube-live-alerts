@@ -8,7 +8,7 @@ The physical model is the [Logical data model](logical-data-model.md) built in S
 
 | File | Contents |
 | --- | --- |
-| `…01_setup` | Extensions (PostGIS, pg\_trgm, pg\_cron), the `private` schema, fixed-value types, coordinate domains, the map point function |
+| `…01_setup` | Extensions (PostGIS, pg\_trgm, pg\_cron), the `private` schema, fixed-value types, domains for repeated column rules, the map point function |
 | `…02_tables` | The 16 tables of the logical model and `youtube_quota_usage`, with their keys and checks |
 | `…03_integrity_rules` | Triggers for the [integrity rules](logical-data-model.md#integrity-rules) that a key or check can't hold |
 | `…04_indexes` | Foreign keys, the check schedule, distances and search |
@@ -23,7 +23,7 @@ The physical model is the [Logical data model](logical-data-model.md) built in S
 | --- | --- | --- |
 | Names | Lowercase with underscores; USER is `app_user` | `USER` is a reserved word in Postgres |
 | Values from a fixed list (Language, Status, Type and so on) | Postgres enum types | The generated TypeScript types list the exact values, and a new language is added in one place |
-| Latitudes and longitudes | Four domains: `latitude` and `longitude` (6 decimal places) for PLACE and GURDWARA, `gps_latitude` and `gps_longitude` (3 decimal places, NFR-31) for USER | Each range check is written once, and the column types say what the columns hold |
+| Columns that share a rule | Domains: `latitude` and `longitude` (6 decimal places) for PLACE and GURDWARA, `gps_latitude` and `gps_longitude` (3 decimal places, NFR-31) for USER; `gurdwara_name` and `street_address` for GURDWARA_DETAILS and SUGGESTION; `youtube_channel_id` and `youtube_video_id` wherever those IDs appear | Each rule is written once, and the column types say what the columns hold |
 | Search_Radius | 10, 25 or 50 km, 25 to start | The preset distances (FR-4) |
 | ACCOUNT and USER rows | Added by a trigger when Supabase Auth creates the user, anonymous included; the app passes its language as sign-up metadata | Every account has them from its first moment |
 | Rules between a Gurdwara record, its details and its channel | Checked at commit | One transaction can add them in any order |

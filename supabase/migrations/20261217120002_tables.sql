@@ -59,13 +59,13 @@ create table public.gurdwara (
 create table public.gurdwara_details (
   gurdwara_id int not null references public.gurdwara on delete cascade,
   language public.app_language not null,
-  gurdwara_name varchar(150) not null check (gurdwara_name <> ''),
-  street_address varchar(200) not null check (street_address <> ''),
+  gurdwara_name public.gurdwara_name not null,
+  street_address public.street_address not null,
   primary key (gurdwara_id, language)
 );
 
 create table public.channel (
-  channel_id text primary key check (channel_id like 'UC%'),
+  channel_id public.youtube_channel_id primary key,
   youtube_title text not null,
   youtube_handle varchar(30) not null unique
     check (youtube_handle = lower(youtube_handle) and youtube_handle not like '@%' and youtube_handle <> ''),
@@ -75,7 +75,7 @@ create table public.channel (
 );
 
 create table public.channel_display_name (
-  channel_id text not null references public.channel on delete restrict,
+  channel_id public.youtube_channel_id not null references public.channel on delete restrict,
   language public.app_language not null,
   name varchar(100) not null check (name <> ''),
   primary key (channel_id, language)
@@ -83,7 +83,7 @@ create table public.channel_display_name (
 
 -- Server only.
 create table public.websub_subscription (
-  channel_id text primary key references public.channel on delete restrict,
+  channel_id public.youtube_channel_id primary key references public.channel on delete restrict,
   lease_expiry timestamptz,
   status public.websub_status not null default 'pending',
   constraint websub_active_has_lease
@@ -92,14 +92,14 @@ create table public.websub_subscription (
 
 create table public.saved_channel (
   account_id uuid not null references public.app_user on delete cascade,
-  channel_id text not null references public.channel on delete restrict,
+  channel_id public.youtube_channel_id not null references public.channel on delete restrict,
   notify boolean not null default false,
   saved_at timestamptz not null default now(),
   primary key (account_id, channel_id)
 );
 
 create table public.stream (
-  video_id char(11) primary key check (video_id ~ '^[A-Za-z0-9_-]{11}$'),
+  video_id public.youtube_video_id primary key,
   title text not null,
   stop_reason public.stream_stop_reason,
   notified_at timestamptz,
@@ -109,7 +109,7 @@ create table public.stream (
   priority smallint not null default 1 check (priority between 1 and 5),
   next_check_at timestamptz default now(),
   last_checked_at timestamptz,
-  channel_id text not null references public.channel on delete restrict,
+  channel_id public.youtube_channel_id not null references public.channel on delete restrict,
   constraint stream_end_after_start
     check (actual_end is null or (actual_start is not null and actual_end >= actual_start)),
   -- A stream still being watched always has a next check, so none is forgotten (NFR-8).
@@ -126,7 +126,7 @@ create table public.admin_action (
   performed_at timestamptz not null default now(),
   details text not null,
   admin_id uuid references public.admin on delete set null,
-  channel_id text references public.channel on delete restrict,
+  channel_id public.youtube_channel_id references public.channel on delete restrict,
   gurdwara_id int references public.gurdwara on delete set null,
   constraint admin_action_channel_linked check (
     action_type not in ('add_channel', 'edit_channel', 'remove_channel', 'restore_channel')
@@ -137,13 +137,13 @@ create table public.admin_action (
 create table public.suggestion (
   suggestion_id bigint generated always as identity primary key,
   channel_key text not null check (channel_key <> '' and channel_key not like '@%'),
-  gurdwara_location_name varchar(150),
-  gurdwara_location_address varchar(200),
+  gurdwara_location_name public.gurdwara_name,
+  gurdwara_location_address public.street_address,
   note varchar(300),
   submitted_at timestamptz not null default now(),
   review_status public.review_status not null default 'pending',
   account_id uuid not null references public.app_user on delete cascade,
-  channel_id text references public.channel on delete restrict,
+  channel_id public.youtube_channel_id references public.channel on delete restrict,
   action_id bigint references public.admin_action on delete restrict,
   constraint suggestion_links_match_status check (
     case review_status
@@ -162,9 +162,9 @@ create table public.notification (
   sent_at timestamptz not null default now(),
   result public.notification_result not null,
   account_id uuid references public.account on delete set null,
-  video_id char(11) references public.stream on delete set null,
+  video_id public.youtube_video_id references public.stream on delete set null,
   suggestion_id bigint references public.suggestion on delete set null,
-  channel_id text references public.channel on delete restrict,
+  channel_id public.youtube_channel_id references public.channel on delete restrict,
   -- A link that belongs to a type may be empty, because it is emptied when its row is deleted.
   constraint notification_stores_what_its_type_records check (
     case type

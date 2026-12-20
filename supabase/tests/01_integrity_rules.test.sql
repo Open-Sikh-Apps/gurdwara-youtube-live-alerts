@@ -52,6 +52,9 @@ select is((select gurdwara_id from admin_action where details = 'test'), null, '
 select throws_ok($$insert into channel_display_name values ('UCtest1', 'pa', 'ਟੈਸਟ')$$,
   '23514', null, 'a Punjabi display name needs an English one');
 select throws_ok($$update channel set youtube_handle = 'Test1'$$, '23514', null, 'handles are lowercase');
+select throws_ok($$insert into channel values ('XYtest9', 'T', 'test9', 'https://x/9', 'active', null)$$, '23514', null, 'a channel ID starts with UC');
+select throws_ok($$insert into suggestion (channel_key, account_id, gurdwara_location_name) values ('e', '11111111-1111-4111-8111-111111111111', '')$$,
+  '23514', null, 'an empty Gurdwara name in a suggestion is stored as null, not ''''');
 select throws_ok($$delete from channel where channel_id = 'UCtest1'$$, '23514', null, 'channels are never deleted');
 
 -- Location

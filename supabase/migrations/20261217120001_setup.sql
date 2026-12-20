@@ -33,6 +33,15 @@ create domain public.longitude as numeric(9, 6) check (value between -180 and 18
 create domain public.gps_latitude as numeric(5, 3) check (value between -90 and 90);
 create domain public.gps_longitude as numeric(6, 3) check (value between -180 and 180);
 
+-- A Gurdwara's name and street address, as the admin enters them and as a suggestion
+-- gives them. An empty one is stored as null, never as ''.
+create domain public.gurdwara_name as varchar(150) check (value <> '');
+create domain public.street_address as varchar(200) check (value <> '');
+
+-- YouTube's own IDs. Channel IDs start with UC; video IDs are 11 characters.
+create domain public.youtube_channel_id as text check (value like 'UC%');
+create domain public.youtube_video_id as char(11) check (value ~ '^[A-Za-z0-9_-]{11}$');
+
 -- The map point PostGIS needs, worked out from a latitude and longitude. The place
 -- and Gurdwara location indexes are built on this function, so every distance query
 -- must use it too. Its inputs are the latitude and longitude domains, so a point that
