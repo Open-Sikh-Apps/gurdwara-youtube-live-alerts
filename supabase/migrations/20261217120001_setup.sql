@@ -26,6 +26,13 @@ create type public.notification_type as enum (
 );
 create type public.notification_result as enum ('sent', 'failed');
 
+-- Coordinates. A GPS point keeps 3 decimal places, about 100 m (NFR-31): Postgres
+-- rounds to that when it is saved.
+create domain public.latitude as numeric(9, 6) check (value between -90 and 90);
+create domain public.longitude as numeric(9, 6) check (value between -180 and 180);
+create domain public.gps_latitude as numeric(5, 3) check (value between -90 and 90);
+create domain public.gps_longitude as numeric(6, 3) check (value between -180 and 180);
+
 -- The map point PostGIS needs, worked out from a latitude and longitude. The place
 -- and Gurdwara location indexes are built on this function, so every distance query
 -- must use it too. It has no "set search_path", which would stop Postgres from

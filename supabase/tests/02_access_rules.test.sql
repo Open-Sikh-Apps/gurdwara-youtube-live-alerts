@@ -48,7 +48,7 @@ set local "request.jwt.claims" = '{"sub": "11111111-1111-4111-8111-111111111111"
 
 select results_eq('select account_id from app_user', $$values ('11111111-1111-4111-8111-111111111111'::uuid)$$, 'a user reads only their own settings');
 select lives_ok($$update app_user set gps_latitude = 51.0801, gps_longitude = -113.9834$$, 'a user sets their location');
-select results_eq('select gps_latitude, gps_longitude from app_user', 'values (51.080, -113.983)', 'it is kept to 3 decimal places');
+select results_eq('select gps_latitude::numeric, gps_longitude::numeric from app_user', 'values (51.080, -113.983)', 'it is kept to 3 decimal places');
 select lives_ok($$update account set language = 'pa'$$, 'a user changes their language');
 select throws_ok($$update app_user set account_id = '22222222-2222-4222-8222-222222222222'$$, '42501', null, 'but not their account ID');
 

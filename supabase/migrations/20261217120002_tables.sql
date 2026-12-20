@@ -8,8 +8,8 @@ create table public.account (
 
 create table public.place (
   place_id int primary key, -- GeoNames ID
-  latitude numeric(9, 6) not null check (latitude between -90 and 90),
-  longitude numeric(9, 6) not null check (longitude between -180 and 180),
+  latitude public.latitude not null,
+  longitude public.longitude not null,
   population int not null check (population >= 0)
 );
 
@@ -24,8 +24,8 @@ create table public.place_details (
 
 create table public.app_user (
   account_id uuid primary key references public.account on delete cascade,
-  gps_latitude numeric(5, 3) check (gps_latitude between -90 and 90),
-  gps_longitude numeric(6, 3) check (gps_longitude between -180 and 180),
+  gps_latitude public.gps_latitude,
+  gps_longitude public.gps_longitude,
   search_radius smallint not null default 25 check (search_radius in (10, 25, 50)), -- km
   place_id int references public.place,
   constraint app_user_gps_set_together
@@ -49,8 +49,8 @@ create table public.client (
 
 create table public.gurdwara (
   gurdwara_id int generated always as identity primary key,
-  latitude numeric(9, 6) not null check (latitude between -90 and 90),
-  longitude numeric(9, 6) not null check (longitude between -180 and 180),
+  latitude public.latitude not null,
+  longitude public.longitude not null,
   place_id int not null references public.place
 );
 
