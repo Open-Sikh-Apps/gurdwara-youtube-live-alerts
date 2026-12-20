@@ -29,7 +29,7 @@ The physical model is the [Logical data model](logical-data-model.md) built in S
 | Rules between a Gurdwara record, its details and its channel | Checked at commit | One transaction can add them in any order |
 | Limits in NFR-27 | Triggers that lock the account's row while counting | Two requests at the same moment can't pass the limit together |
 | ADMIN_ACTION and NOTIFICATION | A trigger refuses edits other than emptying a link | They are logs |
-| Distances | Indexes on `private.map_point(latitude, longitude)`, the point PostGIS needs, worked out from the two columns | The point isn't stored a second time. A distance query must use the same function to use the index |
+| Distances | Indexes on `private.map_point(latitude, longitude)`, the point PostGIS needs, worked out from the two columns. It takes the `latitude` and `longitude` domains, so a point used only in a query is range-checked too | The point isn't stored a second time. A distance query must use the same function to use the index |
 
 ## A table outside the logical model
 

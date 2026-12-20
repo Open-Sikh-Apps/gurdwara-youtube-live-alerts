@@ -35,9 +35,10 @@ create domain public.gps_longitude as numeric(6, 3) check (value between -180 an
 
 -- The map point PostGIS needs, worked out from a latitude and longitude. The place
 -- and Gurdwara location indexes are built on this function, so every distance query
--- must use it too. It has no "set search_path", which would stop Postgres from
+-- must use it too. Its inputs are the latitude and longitude domains, so a point that
+-- only exists in a query is range-checked too; GPS points fit them as they are. It has no "set search_path", which would stop Postgres from
 -- inlining it; every name in it is schema-qualified instead.
-create function private.map_point(latitude numeric, longitude numeric)
+create function private.map_point(latitude public.latitude, longitude public.longitude)
 returns extensions.geography
 language sql immutable parallel safe
 as $$

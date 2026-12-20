@@ -54,6 +54,14 @@ select results_eq($$select topic::text, video_id::text from notification where t
   $$values ('keep', null::text)$$, 'old notifications are deleted, and links to deleted streams emptied');
 select is((select count(*)::int from cron.job where jobname = 'cleanup'), 1, 'the cleanup is scheduled once');
 
+-- The map point takes GPS points and place coordinates, and refuses impossible ones
+select is(extensions.st_astext(private.map_point(u.gps_latitude, u.gps_longitude)::extensions.geometry), 'POINT(10.1 10.2)',
+  'a GPS point becomes a map point') from app_user u where account_id = '11111111-1111-4111-8111-111111111111';
+select is(extensions.st_astext(private.map_point(p.latitude, p.longitude)::extensions.geometry), 'POINT(12 12)',
+  'a place becomes a map point') from place p where place_id = 900000002;
+select throws_ok('select private.map_point(91, 0)', '23514', null, 'a latitude above 90 is refused');
+select throws_ok('select private.map_point(0, -181)', '23514', null, 'a longitude below -180 is refused');
+
 -- The distance index is used for the nearest place
 set local enable_seqscan = off;
 create function pg_temp.nearest_plan() returns text language plpgsql as $$

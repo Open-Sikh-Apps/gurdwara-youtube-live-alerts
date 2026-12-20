@@ -5,7 +5,7 @@
 revoke all on all tables in schema public from anon, authenticated, service_role;
 revoke all on all functions in schema private from public;
 grant usage on schema private to authenticated, service_role;
-grant execute on function private.map_point(numeric, numeric) to authenticated, service_role;
+grant execute on function private.map_point(public.latitude, public.longitude) to authenticated, service_role;
 
 create function private.is_admin()
 returns boolean language sql stable security definer set search_path = ''
