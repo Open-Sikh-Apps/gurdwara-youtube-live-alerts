@@ -112,7 +112,7 @@ ADMIN (<ins>Account_ID#</ins>)
 
 CLIENT (<ins>Client_ID</ins>, Push_ID, Registered_At, Platform, Account_ID#)
 
-- Client_ID → uuid, the install ID made by the app on first launch
+- Client_ID → uuid, made by the app and kept until the device leaves its account (FR-34); when it is made is in [Implementation notes](implementation-notes.md#alerts-and-push-ids)
 - Push_ID → text, the device's FCM registration (its Firebase Installation ID, or a registration token while FCM moves to installation IDs), unique, required: a Client exists only while its device needs alerts and has permission (FR-10)
 - Registered_At → timestamptz, when the device last sent its Push_ID, required
 - Platform → varchar(7), `ios`, `android` or `web`
