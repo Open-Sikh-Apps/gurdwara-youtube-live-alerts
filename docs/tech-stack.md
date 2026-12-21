@@ -1,6 +1,6 @@
 # Tech stack
 
-Dec 19, 2026
+Dec 21, 2026
 
 TypeScript end to end: one React Native (Expo) codebase for the iOS app, the Android app and the website, with Supabase for the database, sign-in and backend functions, Firebase Cloud Messaging for push notifications, and Cloudflare Pages for the website.
 
@@ -78,3 +78,4 @@ Typing a place (FR-3) and naming the device's location (FR-2) both use our own l
 - **EAS Update:** costs more; our own update server with expo-updates does the same job.
 - **Google Maps or Apple Maps for the admin's map pin:** Google's map needs an API key in the app and billing turned on, and neither covers the website; MapLibre with OpenFreeMap uses one free setup everywhere with no key. OpenFreeMap gives no uptime promise, so pasting coordinates stays available.
 - **LocationIQ, Geoapify, Mapbox, Google Places for place search:** all have request limits (LocationIQ 5,000 a day, Geoapify 3,000 a day, Google 10,000 a month) or results that can't be stored for free (Mapbox), and need an API key. Our own place list has none of these; it doesn't cover street addresses, which the app doesn't need.
+- **TrailBase, PocketBase, SurrealDB, self-hosted Convex (Rust and Go backends):** faster and cheaper to run on one small server, but each lacks something the design relies on (Sign in with Apple, turning an anonymous account into a Google or Apple one, PostGIS distances, or plain SQL), and moving would mean rewriting the database. Details in [#20](https://github.com/Open-Sikh-Apps/gurdwara-youtube-live-alerts/issues/20).
