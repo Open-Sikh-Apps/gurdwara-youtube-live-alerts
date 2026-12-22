@@ -73,6 +73,8 @@ select throws_like($$insert into channel values ('XYtest9', 'T', 'test9', 'https
   '%youtube_channel_id%', 'a channel ID starts with UC');
 select throws_ok($$insert into suggestion (channel_key, account_id, gurdwara_location_name) values ('eee', '11111111-1111-4111-8111-111111111111', '')$$,
   '23514', null, 'an empty Gurdwara name in a suggestion is stored as null, not ''''');
+select throws_like($$insert into suggestion (channel_key, account_id, gurdwara_location_address) values ('eee', '11111111-1111-4111-8111-111111111111', '')$$,
+  '%street_address%', 'an empty street address in a suggestion is stored as null, not ''''');
 select throws_ok($$delete from channel where channel_id = 'UCtest1'$$, '23514', null, 'channels are never deleted');
 
 -- Location
@@ -113,6 +115,8 @@ select throws_ok($$insert into suggestion (channel_key, account_id) values ('new
 select throws_ok($$insert into suggestion (channel_key, account_id, submitted_at)
   values ('ppp', '11111111-1111-4111-8111-111111111111', now()), ('ppp', '11111111-1111-4111-8111-111111111111', now())$$,
   '23505', null, 'one pending suggestion per channel and account');
+select lives_ok($$insert into suggestion (channel_key, account_id) values ('sharedkey', '11111111-1111-4111-8111-111111111111'), ('sharedkey', '22222222-2222-4222-8222-222222222222')$$,
+  'two accounts can each have one pending for the same channel');
 select throws_ok($$update suggestion set review_status = 'approved' where channel_key = 'new1'$$,
   '23514', null, 'an approved suggestion needs its channel and action');
 
@@ -186,6 +190,46 @@ select lives_ok($$insert into admin_action (action_type, details) values ('delet
 select lives_ok($$insert into admin_action (action_type, details, channel_id) values ('edit_channel', 'x', 'UCtest1')$$,
   'a channel action with its channel');
 
+-- English details are kept, and places in use are kept
+set constraints all deferred;
+insert into place values (900000002, 11, 11, 3000), (900000003, 12, 12, 2000);
+insert into place_details values
+  (900000002, 'en', 'Keepville', null, 'Testland'), (900000002, 'pa', 'ਕੀਪਵਿਲ', null, 'ਟੈਸਟਲੈਂਡ'),
+  (900000003, 'en', 'Unusedville', null, 'Testland');
+create temp table kept as
+  with g as (insert into gurdwara (latitude, longitude, place_id) values (11.1, 11.1, 900000002) returning gurdwara_id)
+  select gurdwara_id from g;
+insert into channel select 'UCtest2', 'Test 2', 'test2', 'https://x/2', 'active', gurdwara_id from kept;
+insert into gurdwara_details select gurdwara_id, l, 'Kept Gurdwara', '2 Test St' from kept, (values ('en'::app_language), ('pa')) v(l);
+set constraints all immediate;
+select throws_like($$delete from gurdwara_details where language = 'en' and gurdwara_id = (select gurdwara_id from kept)$$,
+  '%has no English details%', 'a Gurdwara record keeps its English details');
+select throws_like($$delete from place_details where place_id = 900000002 and language = 'en'$$,
+  '%has no English details%', 'a place keeps its English details');
+select throws_like($$delete from channel_display_name where channel_id = 'UCtest1' and language = 'en'$$,
+  '%but none in English%', 'a Punjabi display name keeps its English one');
+select lives_ok($$delete from channel_display_name where channel_id = 'UCtest1'$$, 'display names can be removed together');
+select throws_like($$delete from place where place_id = 900000002$$,
+  '%gurdwara_place_id_fkey%', 'a place with a Gurdwara record isn''t deleted');
+select lives_ok($$delete from place where place_id = 900000003$$, 'an unused place can be deleted');
+
+-- Admin actions: the other ways to break the links rule
+select lives_ok($$insert into admin_action (action_type, details, gurdwara_id) select 'edit_gurdwara_record', 'kept', gurdwara_id from kept$$,
+  'a Gurdwara action with its record');
+select lives_ok($$insert into admin_action (action_type, details) values ('reject_suggestion', 'x')$$, 'a suggestion action with no links');
+select throws_like($$insert into admin_action (action_type, details, channel_id, gurdwara_id) select 'edit_channel', 'x', 'UCtest2', gurdwara_id from kept$$,
+  '%admin_action_links_match_type%', 'a channel action links no Gurdwara record');
+select throws_like($$insert into admin_action (action_type, details, gurdwara_id) select 'approve_suggestion', 'x', gurdwara_id from kept$$,
+  '%admin_action_links_match_type%', 'a suggestion action links no Gurdwara record');
+
+-- Devices
+select lives_ok($$insert into client (client_id, push_id, platform, account_id) values (gen_random_uuid(), 'push-test-1', 'android', '11111111-1111-4111-8111-111111111111')$$,
+  'a device with its Push_ID');
+select throws_like($$insert into client (client_id, platform, account_id) values (gen_random_uuid(), 'ios', '11111111-1111-4111-8111-111111111111')$$,
+  '%"push_id"%not-null%', 'a device needs a Push_ID');
+select throws_like($$insert into client (client_id, push_id, platform, account_id) values (gen_random_uuid(), 'push-test-1', 'ios', '11111111-1111-4111-8111-111111111111')$$,
+  '%client_push_id_key%', 'two devices never share a Push_ID');
+
 -- Logs
 insert into notification (type, topic, result, suggestion_id)
   select 'new_suggestion', 'admins', 'sent', suggestion_id from suggestion where channel_key = 'new1';
@@ -210,6 +254,10 @@ select lives_ok($$insert into notification (type, result, account_id, channel_id
 select throws_like($$insert into notification (type, result, account_id) values ('channel_restored', 'sent', '11111111-1111-4111-8111-111111111111')$$,
   '%notification_stores_what_its_type_records%', 'a restored notification needs its channel');
 select throws_ok($$update notification set result = 'failed'$$, '23514', null, 'notifications are never edited');
+select throws_like($$update notification set video_id = 'ccccccccccc' where video_id = 'eeeeeeeeeee'$$,
+  '%can only be emptied%', 'a notification''s link is never pointed elsewhere');
+select throws_like($$update admin_action set admin_id = '22222222-2222-4222-8222-222222222222' where details = 'kept'$$,
+  '%can only be emptied%', 'an admin action''s link is never filled in later');
 select throws_ok($$update admin_action set details = 'changed'$$, '23514', null, 'admin actions are never edited');
 select throws_ok($$delete from admin_action$$, '23514', null, 'admin actions are never deleted');
 
