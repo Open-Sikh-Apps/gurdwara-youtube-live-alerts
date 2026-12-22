@@ -55,6 +55,22 @@ $$;
 create trigger check_admin_is_registered before insert or update on public.admin
   for each row execute function private.check_admin_is_registered();
 
+-- Only a registered account can send a suggestion (FR-14).
+create function private.check_suggester_is_registered()
+returns trigger language plpgsql security definer set search_path = ''
+as $$
+begin
+  if exists (select from auth.users where id = new.account_id and is_anonymous) then
+    raise exception 'suggestion_needs_registered_account' using errcode = 'check_violation',
+      detail = 'Only a registered account can suggest a channel (FR-14)';
+  end if;
+  return new;
+end
+$$;
+
+create trigger check_suggester_is_registered before insert or update of account_id on public.suggestion
+  for each row execute function private.check_suggester_is_registered();
+
 -- NFR-27: at most 200 saved channels per account. Locking the app_user row makes two
 -- saves at the same moment wait for each other, so together they can't pass the limit.
 create function private.limit_saved_channels()

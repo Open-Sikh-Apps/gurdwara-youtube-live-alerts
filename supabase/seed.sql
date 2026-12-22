@@ -28,8 +28,10 @@ begin
 
   -- The sign-up trigger adds the ACCOUNT and USER rows.
   insert into auth.users (id, is_anonymous, raw_user_meta_data) values
-    (u1, true, '{"language": "pa"}'),
-    (u2, true, '{"language": "en"}'),
+    (u1, false, '{"language": "pa"}'),
+    (u2, false, '{"language": "en"}'),
+    -- An anonymous account, with nothing saved: only registered accounts can suggest (FR-14).
+    ('00000000-0000-4000-8000-000000000004', true, '{"language": "en"}'),
     (u3, false, '{"language": "en"}');
   update public.app_user set gps_latitude = 51.080, gps_longitude = -113.983 where account_id = u1;
   update public.app_user set search_radius = 50, place_id = edmonton where account_id = u2;

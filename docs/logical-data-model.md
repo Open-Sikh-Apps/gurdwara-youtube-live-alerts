@@ -1,6 +1,6 @@
 # Logical data model
 
-Dec 20, 2026
+Dec 21, 2026
 
 The logical model turns the [Conceptual ERD](conceptual-erd.md) into relations (tables): every entity, relationship and special attribute becomes tables with attributes, keys, domains and integrity rules. It is mapped in four steps (strong entities, relationships, weak entities, special attributes) and written in two forms: the **relational schema** (each relation in one line, then the domain of each attribute) and the **tabular representation** (each relation as a table with a few sample rows).
 
@@ -220,7 +220,7 @@ SUGGESTION (<ins>Suggestion_ID</ins>, Channel_Key, Gurdwara_Location_Name, Gurdw
 - Note → varchar(300), optional
 - Submitted_At → timestamptz, default: when the row is saved
 - Review_Status → varchar(9), `pending`, `approved`, `rejected` or `duplicate`; default `pending`, until an admin reviews it (FR-14)
-- Account_ID# → uuid, refers to Account_ID in USER, required: the user who sent it. A suggestion is deleted with its sender's account (FR-34), so this is never empty
+- Account_ID# → uuid, refers to Account_ID in USER, required: the user who sent it, a registered account (FR-14). A suggestion is deleted with its sender's account (FR-34), so this is never empty
 - Channel_ID# → text, refers to Channel_ID in CHANNEL, optional; required when approved or duplicate
 - Action_ID# → bigint, refers to Action_ID in ADMIN_ACTION, optional: the action that decided it (none while pending, and none for a suggestion marked duplicate when it was sent)
 
@@ -292,7 +292,7 @@ Domains above cover each attribute's own values. These rules involve more than o
 | A place that a Gurdwara record is in or a user chose is never deleted, so every Place_ID# keeps its PLACE. How the yearly rebuild keeps them is in [Tech stack: Place list](tech-stack.md#place-list) | PLACE, GURDWARA, USER | Tech stack |
 | A WebSub subscription exists while its channel is active, and after removal until the hub confirms the unsubscribe (Status `unsubscribing`). When subscribing and unsubscribing happen is in [Live status checking](live-status-checking.md#websub-subscriptions-and-channel-details) | WEBSUB_SUBSCRIPTION, CHANNEL | FR-21 |
 | A bell exists only on a saved channel: Notify is a column of SAVED_CHANNEL, so unsaving removes the bell with the row. The rule as users see it is in FR-9 | SAVED_CHANNEL | FR-9 |
-| An account has at most one pending suggestion for a channel (the same Channel_Key). What a merge does when both accounts have one is in FR-1 | SUGGESTION | FR-14, FR-1 |
+| A suggestion is sent by a registered account, never an anonymous one, and an account has at most one pending suggestion for a channel (the same Channel_Key) | SUGGESTION | FR-14 |
 | NFR-27's limits on saved channels and suggestions are checked in the database, on SAVED_CHANNEL and SUGGESTION rows; the numbers, which suggestions count and the limit after an account merge are in NFR-27 | SAVED_CHANNEL, SUGGESTION | NFR-27 |
 | An approved or duplicate suggestion has a Channel_ID#; an approved or rejected one has an Action_ID#; a pending one has neither | SUGGESTION | [Conceptual ERD](conceptual-erd.md): SUGGESTION, DECIDES |
 | State is derived, not stored: the rule is in the [Conceptual ERD](conceptual-erd.md#decisions) ("Is Stream State stored?") | STREAM | Conceptual ERD |

@@ -4,9 +4,10 @@ set local search_path = public, extensions;
 select no_plan();
 
 insert into auth.users (id, is_anonymous, raw_user_meta_data) values
-  ('11111111-1111-4111-8111-111111111111', true, '{"language": "pa"}'),
+  ('11111111-1111-4111-8111-111111111111', false, '{"language": "pa"}'),
   ('22222222-2222-4222-8222-222222222222', false, '{"language": "xx"}'),
-  ('33333333-3333-4333-8333-333333333333', true, null);
+  ('33333333-3333-4333-8333-333333333333', false, null),
+  ('55555555-5555-4555-8555-555555555555', true, null);
 
 -- Every check that uses case has an else, so no row can fall through to null and pass.
 -- A branch per value ends with "else false": a new value is refused until its rule is written
@@ -29,8 +30,12 @@ select throws_like($$delete from app_user where account_id = '11111111-1111-4111
   '%every_account_is_a_user%', 'a USER row isn''t deleted while its account remains');
 select is((select language::text from account where account_id = '22222222-2222-4222-8222-222222222222'),
   'en', 'an unknown language falls back to English');
-select throws_ok($$insert into admin values ('11111111-1111-4111-8111-111111111111')$$,
+select throws_ok($$insert into admin values ('55555555-5555-4555-8555-555555555555')$$,
   '23514', null, 'an anonymous account can''t be an admin');
+select throws_like($$insert into suggestion (channel_key, account_id) values ('anonkey', '55555555-5555-4555-8555-555555555555')$$,
+  '%suggestion_needs_registered_account%', 'an anonymous account can''t suggest a channel');
+select lives_ok($$insert into suggestion (channel_key, account_id) values ('regkey', '22222222-2222-4222-8222-222222222222')$$,
+  'a registered account can suggest a channel');
 select lives_ok($$insert into admin values ('22222222-2222-4222-8222-222222222222')$$,
   'a registered account can be an admin');
 select throws_ok($$delete from auth.users where id = '22222222-2222-4222-8222-222222222222'$$,
@@ -101,6 +106,13 @@ select throws_ok($$update saved_channel set account_id = '11111111-1111-4111-811
 select throws_ok($$insert into saved_channel (account_id, channel_id)
   select '33333333-3333-4333-8333-333333333333', 'UCmany' || n from generate_series(1, 200) n$$,
   'P0001', 'saved_channel_limit', 'one large insert can''t pass the limit');
+
+-- An account merge relies on these: a channel saved in both accounts can't simply be moved
+insert into saved_channel (account_id, channel_id) values
+  ('55555555-5555-4555-8555-555555555555', 'UCmany2'), ('22222222-2222-4222-8222-222222222222', 'UCmany2');
+select throws_like($$update saved_channel set account_id = '22222222-2222-4222-8222-222222222222'
+  where account_id = '55555555-5555-4555-8555-555555555555' and channel_id = 'UCmany2'$$,
+  '%saved_channel_pkey%', 'a channel saved in both accounts isn''t moved twice');
 
 -- Suggestions: 5 in 24 hours, one pending per channel
 insert into suggestion (channel_key, account_id, review_status, channel_id)

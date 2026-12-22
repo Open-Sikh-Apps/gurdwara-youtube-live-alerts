@@ -1,6 +1,6 @@
 # Implementation notes
 
-Dec 19, 2026
+Dec 21, 2026
 
 How we plan to build things that the requirements leave open. What the app must do is in the [functional](functional-requirements.md) and [non-functional requirements](non-functional-requirements.md), and the tools are in the [Tech stack](tech-stack.md); each note here links to the requirement it serves.
 
@@ -37,6 +37,18 @@ Live updates on screen (NFR-25) use Supabase Realtime Broadcast ([Tech stack](te
 - Every app joins a shared private `live` topic, open to any signed-in account, anonymous included, and its account's private `user:<Account ID>` topic. Policies on `realtime.messages` allow this and let an account join only its own `user:` topic. Apps can listen but never send. In the project's Realtime settings, "Allow public access" is turned off, so that only private topics exist.
 - Each `checkStreams` run that finds channels going live or going offline sends one message on `live` covering all of them, then the go-live alerts; a run with no changes sends nothing. Why in that order is in [Live status checking](live-status-checking.md#go-live-alerts), rule 8.
 - Triggers on CHANNEL, CHANNEL_DISPLAY_NAME, GURDWARA and GURDWARA_DETAILS send admin edits to `live`, and triggers on SAVED_CHANNEL, USER and ACCOUNT send the account's own changes to its `user:` topic, with `realtime.send`. Each message carries the changed row, and an update that changes nothing sends nothing. A location change is sent only as "the location changed", without the location, because Realtime keeps messages for about 3 days and a location is deleted with its account (NFR-31); the other devices then read it from the database. After an account merge (FR-1), the server sends one reload message to the account's topic.
+
+## Account merge at sign-in
+
+What a merge keeps is in FR-1. It is one server function, in one transaction, in this order, so no step runs into a database rule:
+
+1. A channel saved in both accounts keeps the account's row, with its bell on if it was on in either; the device's row is deleted.
+2. The device's other saved channels move to the account until it has 200 (NFR-27); the rest are deleted, and their number is returned so the app can tell the user.
+3. The account keeps its own settings (language, location as a whole, distance); the device's USER row is deleted with the anonymous account.
+4. This device's Client, if it has one, moves to the account, and its Push_ID joins the account's topics ([Topic subscriptions](#topic-subscriptions)).
+5. The anonymous account is deleted.
+
+An anonymous account never has suggestions (FR-14), so a merge moves none.
 
 ## Deleting an account
 

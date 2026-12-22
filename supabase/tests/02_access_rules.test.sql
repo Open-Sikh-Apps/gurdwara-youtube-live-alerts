@@ -28,8 +28,8 @@ select is_empty($$select p.oid::regprocedure::text from pg_proc p
   'the anon role can run nothing in private');
 
 insert into auth.users (id, is_anonymous) values
-  ('11111111-1111-4111-8111-111111111111', true),
-  ('22222222-2222-4222-8222-222222222222', true),
+  ('11111111-1111-4111-8111-111111111111', false),
+  ('22222222-2222-4222-8222-222222222222', false),
   ('33333333-3333-4333-8333-333333333333', false);
 insert into admin values ('33333333-3333-4333-8333-333333333333');
 insert into channel values

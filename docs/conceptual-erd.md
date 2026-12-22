@@ -1,6 +1,6 @@
 # Conceptual ER diagram
 
-Dec 20, 2026
+Dec 21, 2026
 
 The data model has 12 entities: nine strong entities (ACCOUNT among them), one weak entity (WEBSUB_SUBSCRIPTION), and two subclasses of ACCOUNT (USER and ADMIN) in one specialization. A channel can belong to a Gurdwara, and a Gurdwara is in a place from the app's place list. Users save channels through a many-to-many relationship that has its own attributes. Streams and the WebSub subscription belong to a channel, and an approved suggestion results in a channel. Every admin change is recorded as an ADMIN_ACTION (the audit log), and every push notification sent is recorded as a NOTIFICATION, linked to what it was about. ACCOUNT holds what every account has and is specialized into USER and ADMIN: every account is a User, and an account with admin rights is also an Admin (total, overlapping).
 
@@ -52,7 +52,7 @@ A suggestion-approved row doesn't store its account, because the account follows
 | --- | --- | --- |
 | ACCOUNT USES CLIENT | An Account uses 0 to N Clients. Each Client is used by exactly 1 Account, so an account with admin rights gets its admin alerts on its devices too (FR-31). | FR-1, FR-10 |
 | USER SAVES CHANNEL | A User saves 0 to N Channels. A Channel is saved by 0 to N Users. | FR-9, FR-11 |
-| USER SENDS SUGGESTION | A User sends 0 to N Suggestions. Each Suggestion is sent by exactly 1 User. | FR-14, FR-15 |
+| USER SENDS SUGGESTION | A User sends 0 to N Suggestions; only a registered account can send one (FR-14). Each Suggestion is sent by exactly 1 User. | FR-14, FR-15 |
 | USER IS_NEAR PLACE | A User is near 0 or 1 Place: the place they chose (none until one is chosen, and none while a GPS_Location is set). A Place has 0 to N Users near it. | FR-3, FR-16 |
 | SUGGESTION RESULTS_IN CHANNEL | A Suggestion results in 0 or 1 Channel (new, or an existing one for a duplicate). A Channel results from 0 to N Suggestions. | FR-20, FR-38 |
 | ADMIN PERFORMS ADMIN_ACTION | An Admin performs 0 to N Admin Actions. Each Admin Action is performed by 0 or 1 Admin (none once the owner removes that account's admin rights; Details still say who). | FR-19, FR-20, FR-29, FR-35 to FR-38 |
