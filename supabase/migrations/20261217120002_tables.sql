@@ -208,7 +208,7 @@ create table public.suggestion (
       when 'rejected' then
         action_id is not null
       when 'duplicate' then
-        channel_id is not null
+        channel_id is not null and action_id is not null
       else false -- a new status is refused until its rule is written here
     end
   )

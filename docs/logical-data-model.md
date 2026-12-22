@@ -1,6 +1,6 @@
 # Logical data model
 
-Dec 21, 2026
+Dec 22, 2026
 
 The logical model turns the [Conceptual ERD](conceptual-erd.md) into relations (tables): every entity, relationship and special attribute becomes tables with attributes, keys, domains and integrity rules. It is mapped in four steps (strong entities, relationships, weak entities, special attributes) and written in two forms: the **relational schema** (each relation in one line, then the domain of each attribute) and the **tabular representation** (each relation as a table with a few sample rows).
 
@@ -222,7 +222,7 @@ SUGGESTION (<ins>Suggestion_ID</ins>, Channel_Key, Gurdwara_Location_Name, Gurdw
 - Review_Status → varchar(9), `pending`, `approved`, `rejected` or `duplicate`; default `pending`, until an admin reviews it (FR-14)
 - Account_ID# → uuid, refers to Account_ID in USER, required: the user who sent it, a registered account (FR-14). A suggestion is deleted with its sender's account (FR-34), so this is never empty
 - Channel_ID# → text, refers to Channel_ID in CHANNEL, optional; required when approved or duplicate
-- Action_ID# → bigint, refers to Action_ID in ADMIN_ACTION, optional: the action that decided it (none while pending, and none for a suggestion marked duplicate when it was sent)
+- Action_ID# → bigint, refers to Action_ID in ADMIN_ACTION, optional: the action that decided it (none while pending)
 
 The pasted link itself is not stored, because Channel_Key is worked out from it; see [Normalization](normalization.md#3nf-transitive-dependencies). Gurdwara_Location_Name and Gurdwara_Location_Address are only a hint for the admin and are never edited (FR-20).
 
@@ -273,7 +273,7 @@ What the sample rows show:
 - **WEBSUB_SUBSCRIPTION:** UC…D was removed and the hub has confirmed the unsubscribe, so it has no subscription.
 - **SAVED_CHANNEL:** u-01 still has UC…D saved: it shows greyed out with "No longer tracked" until the admin restores it.
 - **STREAM:** the derived states are live, upcoming, ended and stopped, in that order.
-- **SUGGESTION:** suggestion 1 was approved by action 2; suggestion 2 was a duplicate of an active channel when it was sent, so no action decided it; suggestion 3 is pending.
+- **SUGGESTION:** suggestion 1 was approved by action 2; suggestion 2 asked for the same channel while suggestion 1 was pending, so approval 2 decided it too and marked it duplicate, linked to the channel; suggestion 3 is pending.
 - **NOTIFICATION:** one go-live alert writes one row per language topic, each linked to its stream; the approved alert is linked to suggestion 1, whose sender u-01 is the account it went to, so it stores no Account_ID#; the new-suggestion alert goes to the `admins` topic and is linked to suggestion 3.
 
 ## Integrity rules
@@ -294,7 +294,7 @@ Domains above cover each attribute's own values. These rules involve more than o
 | A bell exists only on a saved channel: Notify is a column of SAVED_CHANNEL, so unsaving removes the bell with the row. The rule as users see it is in FR-9 | SAVED_CHANNEL | FR-9 |
 | A suggestion is sent by a registered account, never an anonymous one, and an account has at most one pending suggestion for a channel (the same Channel_Key) | SUGGESTION | FR-14 |
 | NFR-27's limits on saved channels and suggestions are checked in the database, on SAVED_CHANNEL and SUGGESTION rows; the numbers, which suggestions count and the limit after an account merge are in NFR-27 | SAVED_CHANNEL, SUGGESTION | NFR-27 |
-| An approved or duplicate suggestion has a Channel_ID#; an approved or rejected one has an Action_ID#; a pending one has neither | SUGGESTION | [Conceptual ERD](conceptual-erd.md): SUGGESTION, DECIDES |
+| An approved or duplicate suggestion has a Channel_ID#; an approved, rejected or duplicate one has an Action_ID#; a pending one has neither | SUGGESTION | [Conceptual ERD](conceptual-erd.md): SUGGESTION, DECIDES |
 | State is derived, not stored: the rule is in the [Conceptual ERD](conceptual-erd.md#decisions) ("Is Stream State stored?") | STREAM | Conceptual ERD |
 | Ended and stopped streams, and notifications, are deleted after a while, which empties the links to them in NOTIFICATION. How long is in [Live status checking](live-status-checking.md#go-live-alerts) (rule 6) and FR-32, and the cleanup job in the [Tech stack](tech-stack.md#backend-supabase) | STREAM, NOTIFICATION | FR-32 |
 | Admin actions and notifications are only ever added, never edited, apart from emptied links | ADMIN_ACTION, NOTIFICATION | FR-29, FR-32 |

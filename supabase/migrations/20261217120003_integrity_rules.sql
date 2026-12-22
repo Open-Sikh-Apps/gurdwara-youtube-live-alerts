@@ -99,20 +99,16 @@ create trigger limit_saved_channels_move before update of account_id on public.s
   execute function private.limit_saved_channels();
 
 -- NFR-27: at most 5 suggestions per account in any 24 hours. One for a channel that is
--- already active (marked duplicate when sent, so no action decided it) doesn't count.
+-- already active is never saved (FR-14), so every row counts.
 create function private.limit_suggestions()
 returns trigger language plpgsql security definer set search_path = ''
 as $$
 begin
-  if new.review_status = 'duplicate' and new.action_id is null then
-    return new;
-  end if;
   perform from public.app_user where account_id = new.account_id for no key update;
   if (
     select count(*) from public.suggestion
     where account_id = new.account_id
       and submitted_at > now() - interval '24 hours'
-      and not (review_status = 'duplicate' and action_id is null)
   ) >= 5 then
     raise exception 'suggestion_limit' using errcode = 'P0001', detail = 'At most 5 suggestions in 24 hours (NFR-27)';
   end if;

@@ -97,8 +97,9 @@ begin
      review_status, account_id, channel_id, action_id)
     values ('gssouthside', 'Gurdwara South Side', 'Edmonton', 'Daily Nitnem live', now() - interval '29 days',
       'approved', u1, channel_d, approval) returning suggestion_id into approved_suggestion;
-  insert into public.suggestion (channel_key, submitted_at, review_status, account_id, channel_id)
-    values ('gsnortheast', now() - interval '13 days', 'duplicate', u2, channel_a);
+  -- Asked for the same channel while the first was pending, so the approval marked it duplicate.
+  insert into public.suggestion (channel_key, submitted_at, review_status, account_id, channel_id, action_id)
+    values ('gssouthside', now() - interval '28 days 12 hours', 'duplicate', u2, channel_d, approval);
   insert into public.suggestion (channel_key, gurdwara_location_name, submitted_at, account_id)
     values ('newgurdwarayyc', 'Gurdwara in Airdrie', now() - interval '2 days', u2)
     returning suggestion_id into pending_suggestion;

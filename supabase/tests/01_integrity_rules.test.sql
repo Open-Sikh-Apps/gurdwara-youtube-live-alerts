@@ -115,13 +115,11 @@ select throws_like($$update saved_channel set account_id = '22222222-2222-4222-8
   '%saved_channel_pkey%', 'a channel saved in both accounts isn''t moved twice');
 
 -- Suggestions: 5 in 24 hours, one pending per channel
-insert into suggestion (channel_key, account_id, review_status, channel_id)
-  values ('test1', '33333333-3333-4333-8333-333333333333', 'duplicate', 'UCtest1');
 insert into suggestion (channel_key, account_id, submitted_at)
   values ('old', '33333333-3333-4333-8333-333333333333', now() - interval '25 hours');
 select lives_ok($$insert into suggestion (channel_key, account_id)
   select 'new' || n, '33333333-3333-4333-8333-333333333333' from generate_series(1, 5) n$$,
-  'five suggestions are fine: old ones and ones for active channels don''t count');
+  'five suggestions are fine: ones older than 24 hours don''t count');
 select throws_ok($$insert into suggestion (channel_key, account_id) values ('new6', '33333333-3333-4333-8333-333333333333')$$,
   'P0001', 'suggestion_limit', 'the sixth is refused');
 select throws_ok($$insert into suggestion (channel_key, account_id, submitted_at)
@@ -154,11 +152,14 @@ select throws_like($$insert into suggestion (channel_key, account_id, review_sta
 select lives_ok($$insert into suggestion (channel_key, account_id, review_status, channel_id, action_id)
   values ('approved1', '11111111-1111-4111-8111-111111111111', 'approved', 'UCtest1', (select action_id from admin_action where details = 'test approve'))$$,
   'an approved suggestion links its channel and action');
-select lives_ok($$insert into suggestion (channel_key, account_id, review_status, channel_id)
-  values ('duplicate1', '11111111-1111-4111-8111-111111111111', 'duplicate', 'UCtest1')$$, 'a duplicate links its channel');
-select throws_like($$insert into suggestion (channel_key, account_id, review_status) values ('duplicate2', '11111111-1111-4111-8111-111111111111', 'duplicate')$$,
+select lives_ok($$insert into suggestion (channel_key, account_id, review_status, channel_id, action_id)
+  values ('duplicate1', '11111111-1111-4111-8111-111111111111', 'duplicate', 'UCtest1', (select action_id from admin_action where details = 'test approve'))$$,
+  'a duplicate links its channel and the approval that marked it');
+select throws_like($$insert into suggestion (channel_key, account_id, review_status, channel_id) values ('duplicate3', '22222222-2222-4222-8222-222222222222', 'duplicate', 'UCtest1')$$,
+  '%suggestion_links_match_status%', 'a duplicate needs the action that marked it');
+select throws_like($$insert into suggestion (channel_key, account_id, review_status) values ('duplicate2', '22222222-2222-4222-8222-222222222222', 'duplicate')$$,
   '%suggestion_links_match_status%', 'a duplicate needs its channel');
-select throws_like($$insert into suggestion (channel_key, account_id, channel_id) values ('pending1', '11111111-1111-4111-8111-111111111111', 'UCtest1')$$,
+select throws_like($$insert into suggestion (channel_key, account_id, channel_id) values ('pending1', '22222222-2222-4222-8222-222222222222', 'UCtest1')$$,
   '%suggestion_links_match_status%', 'a pending suggestion links nothing yet');
 
 -- Streams
