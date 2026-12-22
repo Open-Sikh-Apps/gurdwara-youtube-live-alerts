@@ -1,6 +1,6 @@
 # Tech stack
 
-Dec 16, 2026
+Dec 21, 2026
 
 TypeScript end to end: one React Native (Expo) codebase for the iOS app, the Android app and the website, with Supabase for the database, sign-in and backend functions, Firebase Cloud Messaging for push notifications, and Cloudflare Pages for the website.
 
@@ -28,11 +28,11 @@ This page lists the tools only. What the app does is in the [functional](functio
 
 | Part | Tool |
 | --- | --- |
-| Database | Supabase Postgres, with TypeScript types generated from the schema and row-level security for access rules |
-| Live updates on screen | Supabase Realtime Broadcast (not Postgres Changes): a shared `live` topic and a private `user:<Account ID>` topic per account; see NFR-25 and [Live status checking](live-status-checking.md) |
+| Database | Supabase Postgres, with TypeScript types generated from the schema and row-level security for access rules; the schema is described in the [Physical data model](physical-data-model.md) |
+| Live updates on screen | Supabase Realtime Broadcast (not Postgres Changes); for NFR-25. The topics, access policies and triggers are in [Implementation notes: Live updates on screen](implementation-notes.md#live-updates-on-screen), and when `checkStreams` sends its update is in [Live status checking](live-status-checking.md#go-live-alerts) |
 | Server code | Supabase Edge Functions (TypeScript on Deno), with plain `fetch` for YouTube, the WebSub hub and FCM, and fast-xml-parser for Atom/RSS |
-| Scheduled jobs | pg\_cron calling Edge Functions: `checkStreams` every minute, `rssBackup` every 10 minutes, `syncSubscriptions` hourly (and right away for one channel after an admin change); and a daily `cleanup` (pg\_cron running SQL) that deletes ended and stopped streams after about 30 days and notification log entries after about 7 days, and clears push IDs not registered again for about 3 months, taking them off their topics ([Conceptual ERD](conceptual-erd.md)) |
-| Database triggers | Postgres triggers calling Edge Functions through pg\_net (Supabase database webhooks), for example subscribing or unsubscribing an account's push IDs on the `admins` topic when an ADMIN row is added or deleted ([Conceptual ERD](conceptual-erd.md)) |
+| Scheduled jobs | pg\_cron calling Edge Functions: `checkStreams` every minute, `rssBackup` every 10 minutes, `syncSubscriptions` hourly (and right away for one channel after an admin change); and a daily `cleanup`: pg\_cron running SQL deletes ended and stopped streams after about 30 days and notification log entries after about 7 days, and an Edge Function deletes Clients whose Push_ID hasn't been registered again for about 3 months, taking it off its topics first, since that needs a call to FCM ([Conceptual ERD](conceptual-erd.md)) |
+| Database triggers | Postgres triggers calling Edge Functions through pg\_net (Supabase database webhooks), for example subscribing or unsubscribing an account's push IDs on the `admins` topic when an ADMIN row is added or deleted ([Implementation notes](implementation-notes.md#topic-subscriptions)) |
 | Secrets | Supabase secrets: YouTube API key, WebSub secret, Firebase service account |
 | Plan | Free plan to start (500 MB database, 5 GB egress a month, no automatic backups); Pro at $25 a month once the app outgrows it |
 | Backups | A weekly GitHub Actions job that exports the database with pg\_dump |
@@ -55,7 +55,7 @@ Cloudflare Pages (free plan: unlimited bandwidth, 500 builds a month).
 
 Typing a place (FR-3) and naming the device's location (FR-2) both use our own list of places in Supabase, so no outside geocoding service is called and there is no request limit or API key.
 
-- **Source:** GeoNames `cities1000` (the places FR-3 covers, about 172,000) with its region names, plus Punjabi place, region and country names (`name:pa`) from OpenStreetMap; places are matched by Wikidata ID or by the same English name within about 10 km. A script in this repository rebuilds the list about once a year, so a Punjabi name anyone adds on OpenStreetMap reaches the app at the next rebuild. The rebuild updates places by GeoNames ID instead of replacing the table, because each Gurdwara points to its place (FR-35); a place that a Gurdwara is in, or that a user chose, is kept even if it drops out of `cities1000`.
+- **Source:** GeoNames `cities1000` (the places FR-3 covers, about 172,000) with its region names, plus Punjabi place, region and country names (`name:pa`) from OpenStreetMap; places are matched by Wikidata ID or by the same English name within about 10 km. A script in this repository rebuilds the list about once a year, so a Punjabi name anyone adds on OpenStreetMap reaches the app at the next rebuild. The rebuild updates the table in place instead of emptying and refilling it, matching places by their GeoNames ID (the place's key): it adds new places, updates the names, position and population of places already there, and deletes places that are no longer in `cities1000`. It never deletes a place that something points to: the town a Gurdwara record is in (FR-35) or the place a user chose (FR-3). Such a place is kept, with its last details, even if it drops out of `cities1000`, so no Gurdwara record or user loses its place.
 - **Search:** Postgres `pg_trgm` trigram indexes on the English and Punjabi names, so spelling mistakes still match; results are sorted by closeness, then population. Search runs on a button tap.
 - **Nearest town:** PostGIS finds the closest place to the device's position (about 10 ms in a test).
 - **Size:** measured at 41 MB with indexes (51 MB if every place had a Punjabi name), within Supabase's free 500 MB.
@@ -78,3 +78,4 @@ Typing a place (FR-3) and naming the device's location (FR-2) both use our own l
 - **EAS Update:** costs more; our own update server with expo-updates does the same job.
 - **Google Maps or Apple Maps for the admin's map pin:** Google's map needs an API key in the app and billing turned on, and neither covers the website; MapLibre with OpenFreeMap uses one free setup everywhere with no key. OpenFreeMap gives no uptime promise, so pasting coordinates stays available.
 - **LocationIQ, Geoapify, Mapbox, Google Places for place search:** all have request limits (LocationIQ 5,000 a day, Geoapify 3,000 a day, Google 10,000 a month) or results that can't be stored for free (Mapbox), and need an API key. Our own place list has none of these; it doesn't cover street addresses, which the app doesn't need.
+- **TrailBase, PocketBase, SurrealDB, self-hosted Convex (Rust and Go backends):** faster and cheaper to run on one small server, but each lacks something the design relies on (Sign in with Apple, turning an anonymous account into a Google or Apple one, PostGIS distances, or plain SQL), and moving would mean rewriting the database. Details in [#20](https://github.com/Open-Sikh-Apps/gurdwara-youtube-live-alerts/issues/20).
