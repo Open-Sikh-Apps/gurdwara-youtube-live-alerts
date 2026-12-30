@@ -129,11 +129,9 @@ create function private.check_gurdwara_has_channel()
 returns trigger language plpgsql security definer set search_path = ''
 as $$
 declare
-  checked_id int := old.gurdwara_id;
+  -- An insert is a new Gurdwara record; otherwise a channel left the old one.
+  checked_id int := case when tg_op = 'INSERT' then new.gurdwara_id else old.gurdwara_id end;
 begin
-  if tg_table_name = 'gurdwara' then
-    checked_id := new.gurdwara_id;
-  end if;
   if exists (select from public.gurdwara where gurdwara_id = checked_id)
     and not exists (select from public.channel where gurdwara_id = checked_id) then
     raise exception 'Gurdwara record % has no channel', checked_id using errcode = 'check_violation';
