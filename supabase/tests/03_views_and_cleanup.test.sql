@@ -27,7 +27,8 @@ select results_eq($$select * from pg_temp.town_of('33333333-3333-4333-8333-33333
 
 insert into channel values
   ('UCtest1', 'Test 1', 'test1', 'https://x/1', 'active', null),
-  ('UCtest2', 'Test 2', 'test2', 'https://x/2', 'removed', null);
+  ('UCtest2', 'Test 2', 'test2', 'https://x/2', 'removed', null),
+  ('UCtest3', 'Test 3', 'test3', 'https://x/3', 'active', null);
 insert into stream (video_id, title, channel_id, scheduled_start, actual_start, actual_end, stop_reason, next_check_at, last_checked_at) values
   ('live_______', 't', 'UCtest1', null, now(), null, null, now(), now()),
   ('late_______', 't', 'UCtest1', now() - interval '1 hour', null, null, null, now(), now()),
@@ -36,11 +37,17 @@ insert into stream (video_id, title, channel_id, scheduled_start, actual_start, 
   ('ended______', 't', 'UCtest1', null, now() - interval '40 days', now() - interval '39 days', null, null, now() - interval '29 days'),
   ('ended_old__', 't', 'UCtest1', null, now() - interval '40 days', now() - interval '39 days', null, null, now() - interval '31 days'),
   ('stopped_old', 't', 'UCtest1', null, null, null, 'unavailable', null, now() - interval '31 days'),
-  ('removed_ch_', 't', 'UCtest2', null, now(), null, null, now(), now() - interval '31 days');
+  ('removed_ch_', 't', 'UCtest2', null, now(), null, null, now(), now() - interval '31 days'),
+  ('removed_up_', 't', 'UCtest2', now() + interval '1 hour', null, null, null, now(), now()),
+  ('late_alone_', 't', 'UCtest3', now() - interval '1 hour', null, null, null, now(), now());
 
 select results_eq($$select is_live, next_scheduled_start from channel_live where channel_id = 'UCtest1'$$,
   $$values (true, now() + interval '1 hour')$$, 'a live channel and its next stream, future starts only');
 select is((select is_live from channel_live where channel_id = 'UCtest2'), false, 'a removed channel never shows as live');
+select results_eq($$select next_scheduled_start from channel_live where channel_id = 'UCtest2'$$,
+  $$values (null::timestamptz)$$, 'a removed channel has no next stream, even with one scheduled');
+select results_eq($$select is_live, next_scheduled_start from channel_live where channel_id = 'UCtest3'$$,
+  $$values (false, null::timestamptz)$$, 'an active channel with no start time still ahead has no next stream');
 select results_eq($$select distinct state::text from stream_with_state where channel_id = 'UCtest1' order by 1$$,
   $$values ('ended'), ('live'), ('stopped'), ('upcoming')$$, 'every state is worked out');
 
