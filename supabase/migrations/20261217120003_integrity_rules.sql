@@ -143,7 +143,8 @@ $$;
 create constraint trigger gurdwara_has_channel after insert on public.gurdwara
   deferrable initially deferred
   for each row execute function private.check_gurdwara_has_channel();
-create constraint trigger gurdwara_keeps_channel after update of gurdwara_id or delete on public.channel
+-- Channels are never deleted (never_delete below), so only an unlink is checked.
+create constraint trigger gurdwara_keeps_channel after update of gurdwara_id on public.channel
   deferrable initially deferred
   for each row when (old.gurdwara_id is not null)
   execute function private.check_gurdwara_has_channel();
