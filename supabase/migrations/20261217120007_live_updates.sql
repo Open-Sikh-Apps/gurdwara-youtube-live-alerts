@@ -39,7 +39,9 @@ declare
   record jsonb := case when tg_op = 'DELETE' then to_jsonb(old) else to_jsonb(new) end;
   payload jsonb;
 begin
-  -- Rows deleted together with their account need no message each.
+  -- Rows deleted together with their account need no message each. The server function
+  -- that deletes the account sends one message itself (docs/implementation-notes.md,
+  -- "Deleting an account").
   if not exists (
     select from public.account where account_id = (record ->> 'account_id')::uuid
   ) then
