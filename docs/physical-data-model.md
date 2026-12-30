@@ -1,6 +1,6 @@
 # Physical data model
 
-Dec 20, 2026
+Dec 30, 2026
 
 The physical model is the [Logical data model](logical-data-model.md) built in Supabase Postgres. The schema itself is the SQL in [`supabase/migrations`](../supabase/migrations), which is its only home; this page explains the choices behind it. How to run and test it locally is in the [database README](../supabase/README.md).
 
@@ -26,7 +26,7 @@ The physical model is the [Logical data model](logical-data-model.md) built in S
 | Columns that share a rule | Domains: `latitude` and `longitude` (6 decimal places) for PLACE and GURDWARA, `gps_latitude` and `gps_longitude` (3 decimal places, NFR-31) for USER; `gurdwara_name` and `street_address` for GURDWARA_DETAILS and SUGGESTION; `youtube_channel_id`, `youtube_video_id` and `youtube_handle` wherever those appear; SUGGESTION's Channel_Key must fit `youtube_handle` or, when it starts with `UC`, `youtube_channel_id` | Each rule is written once, and the column types say what the columns hold |
 | Search_Radius | 10, 25 or 50 km, 25 to start | The preset distances (FR-4) |
 | ACCOUNT and USER rows | Added by a trigger when Supabase Auth creates the user, anonymous included; the app passes its language as sign-up metadata. A trigger refuses to delete a USER row while its account remains | Every account is a USER ([integrity rules](logical-data-model.md#integrity-rules)) |
-| Rules between a Gurdwara record, its details and its channel | Checked at commit | One transaction can add them in any order |
+| Rules between a Gurdwara record, its details and its channel | Checked at commit; the check that a record has a channel locks the record's row | One transaction can add them in any order, and two admins unlinking channels at the same moment can't leave a record with none |
 | Limits in NFR-27 | Triggers that lock the account's row while counting | Two requests at the same moment can't pass the limit together |
 | ADMIN_ACTION and NOTIFICATION | A trigger refuses edits other than emptying a link | They are logs |
 | Distances | Indexes on `private.map_point(latitude, longitude)`, the point PostGIS needs, worked out from the two columns. It takes the `latitude` and `longitude` domains, so a point used only in a query is range-checked too | The point isn't stored a second time. A distance query must use the same function to use the index |

@@ -1,6 +1,6 @@
 # Logical data model
 
-Dec 22, 2026
+Dec 30, 2026
 
 The logical model turns the [Conceptual ERD](conceptual-erd.md) into relations (tables): every entity, relationship and special attribute becomes tables with attributes, keys, domains and integrity rules. It is mapped in four steps (strong entities, relationships, weak entities, special attributes) and written in two forms: the **relational schema** (each relation in one line, then the domain of each attribute) and the **tabular representation** (each relation as a table with a few sample rows).
 
@@ -286,11 +286,13 @@ Domains above cover each attribute's own values. These rules involve more than o
 | An ADMIN row is only for a registered account, and an account with an ADMIN row can't be deleted in the app | ADMIN | [Conceptual ERD](conceptual-erd.md#decisions), FR-34 |
 | Deleting an account deletes its ACCOUNT and USER rows, its Clients, saved channels and suggestions, and empties links to it (Account_ID#) or its suggestions (Suggestion_ID#) in NOTIFICATION. When an account is deleted, and the steps around it (its devices are unregistered first), are in FR-34, FR-10 and [Implementation notes](implementation-notes.md#deleting-an-account) | ACCOUNT, USER, CLIENT, SAVED_CHANNEL, SUGGESTION, NOTIFICATION | FR-34 |
 | Removing an account's admin rights empties Admin_ID# in its admin actions | ADMIN, ADMIN_ACTION | [Conceptual ERD](conceptual-erd.md): ADMIN_ACTION |
-| An admin action links only what its type changed: a channel action (add, edit, remove, restore) has its Channel_ID# and no Gurdwara_ID#; a Gurdwara record action (add, edit, delete) has no Channel_ID#, and its Gurdwara_ID# may be empty once the record is deleted; a suggestion action (approve, reject) has neither, since the suggestions it decided point to it | ADMIN_ACTION | [Conceptual ERD](conceptual-erd.md): CHANGES, EDITS and DECIDES |
+| An admin action links only what its type changed: a channel action (add, edit, remove, restore) has its Channel_ID# and no Gurdwara_ID#; a Gurdwara record action (add, edit, delete) has no Channel_ID#, and an add or edit is saved with its Gurdwara_ID#, which is emptied once the record is deleted; a suggestion action (approve, reject) has neither, since the suggestions it decided point to it | ADMIN_ACTION | [Conceptual ERD](conceptual-erd.md): CHANGES, EDITS and DECIDES |
 | A Client exists only while its device needs alerts and has permission, and Registered_At is updated whenever its Push_ID is sent. When a device registers and unregisters is in FR-10, how Clients are added and deleted in [Implementation notes](implementation-notes.md#alerts-and-push-ids), and the cleanup of stale ones in the [Tech stack](tech-stack.md#backend-supabase) | CLIENT | FR-10 |
 | A Gurdwara record always has at least one channel, and when a record is deleted, links to it in ADMIN_ACTION are emptied. When the record is deleted, as its own admin action, is in FR-37 | GURDWARA, CHANNEL, ADMIN_ACTION | FR-37 |
+| A channel is never deleted, only marked `removed` | CHANNEL | FR-37 |
+| A channel's display name is optional, but one in Punjabi needs one in English too | CHANNEL_DISPLAY_NAME | FR-19 |
 | A place that a Gurdwara record is in or a user chose is never deleted, so every Place_ID# keeps its PLACE. How the yearly rebuild keeps them is in [Tech stack: Place list](tech-stack.md#place-list) | PLACE, GURDWARA, USER | Tech stack |
-| A WebSub subscription exists while its channel is active, and after removal until the hub confirms the unsubscribe (Status `unsubscribing`). When subscribing and unsubscribing happen is in [Live status checking](live-status-checking.md#websub-subscriptions-and-channel-details) | WEBSUB_SUBSCRIPTION, CHANNEL | FR-21 |
+| A WebSub subscription exists while its channel is active, and after removal until the hub confirms the unsubscribe (Status `unsubscribing`). The hourly `syncSubscriptions` job keeps this rule, not the database, since each step waits for YouTube's hub. When subscribing and unsubscribing happen is in [Live status checking](live-status-checking.md#websub-subscriptions-and-channel-details) | WEBSUB_SUBSCRIPTION, CHANNEL | FR-21 |
 | A bell exists only on a saved channel: Notify is a column of SAVED_CHANNEL, so unsaving removes the bell with the row. The rule as users see it is in FR-9 | SAVED_CHANNEL | FR-9 |
 | A suggestion is sent by a registered account, never an anonymous one, and an account has at most one pending suggestion for a channel (the same Channel_Key) | SUGGESTION | FR-14 |
 | NFR-27's limits on saved channels and suggestions are checked in the database, on SAVED_CHANNEL and SUGGESTION rows; the numbers, which suggestions count and the limit after an account merge are in NFR-27 | SAVED_CHANNEL, SUGGESTION | NFR-27 |
@@ -298,7 +300,7 @@ Domains above cover each attribute's own values. These rules involve more than o
 | State is derived, not stored: the rule is in the [Conceptual ERD](conceptual-erd.md#decisions) ("Is Stream State stored?") | STREAM | Conceptual ERD |
 | Ended and stopped streams, and notifications, are deleted after a while, which empties the links to them in NOTIFICATION. How long is in [Live status checking](live-status-checking.md#go-live-alerts) (rule 6) and FR-32, and the cleanup job in the [Tech stack](tech-stack.md#backend-supabase) | STREAM, NOTIFICATION | FR-32 |
 | Admin actions and notifications are only ever added, never edited, apart from emptied links | ADMIN_ACTION, NOTIFICATION | FR-29, FR-32 |
-| A notification stores only what its Type records: a Topic, an Account_ID#, and one of Video_ID#, Suggestion_ID# and Channel_ID#, as listed in the [Conceptual ERD](conceptual-erd.md#what-each-notification-row-records) | NOTIFICATION | Conceptual ERD, FR-32 |
+| A notification stores only what its Type records: a Topic, an Account_ID#, and one of Video_ID#, Suggestion_ID# and Channel_ID#, as listed in the [Conceptual ERD](conceptual-erd.md#what-each-notification-row-records). A go-live one is always saved with its Video_ID#; the account or suggestion of another may already be deleted when its send is logged, so that link can be empty from the start | NOTIFICATION | Conceptual ERD, FR-32 |
 | GPS_Latitude and GPS_Longitude are set together, and a user has a GPS point or a Place_ID#, never both. How each replaces the other is in FR-2 and FR-3 | USER | FR-2, FR-3 |
 | An account merge keeps one location as a whole, a GPS point or a chosen place, never a mix of the two accounts'. Which account's location wins is in FR-1 | USER | FR-1 |
 

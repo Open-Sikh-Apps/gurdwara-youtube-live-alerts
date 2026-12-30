@@ -85,6 +85,8 @@ select throws_ok($$delete from channel where channel_id = 'UCtest1'$$, '23514', 
 -- Location
 select throws_like($$update app_user set gps_latitude = 10 where account_id = '11111111-1111-4111-8111-111111111111'$$,
   '%app_user_gps_set_together%', 'latitude and longitude are set together');
+select throws_like($$update app_user set gps_longitude = 10 where account_id = '11111111-1111-4111-8111-111111111111'$$,
+  '%app_user_gps_set_together%', 'nor a longitude without a latitude');
 select lives_ok($$update app_user set place_id = 900000001 where account_id = '11111111-1111-4111-8111-111111111111'$$,
   'a user can choose a place');
 select throws_like($$update app_user set gps_latitude = 10, gps_longitude = 10 where account_id = '11111111-1111-4111-8111-111111111111'$$,
@@ -199,7 +201,7 @@ select throws_like($$insert into admin_action (action_type, details, channel_id)
 select throws_like($$insert into admin_action (action_type, details, channel_id) values ('approve_suggestion', 'x', 'UCtest1')$$,
   '%admin_action_links_match_type%', 'a suggestion action links no channel');
 select lives_ok($$insert into admin_action (action_type, details) values ('delete_gurdwara_record', 'x')$$,
-  'a Gurdwara action may have its link emptied');
+  'deleting a Gurdwara record may have no link, since the record is gone');
 select lives_ok($$insert into admin_action (action_type, details, channel_id) values ('edit_channel', 'x', 'UCtest1')$$,
   'a channel action with its channel');
 
@@ -229,6 +231,10 @@ select lives_ok($$delete from place where place_id = 900000003$$, 'an unused pla
 -- Admin actions: the other ways to break the links rule
 select lives_ok($$insert into admin_action (action_type, details, gurdwara_id) select 'edit_gurdwara_record', 'kept', gurdwara_id from kept$$,
   'a Gurdwara action with its record');
+select throws_like($$insert into admin_action (action_type, details) values ('add_gurdwara_record', 'x')$$,
+  '%gurdwara_action_needs_record%', 'adding a Gurdwara record links it');
+select throws_like($$insert into admin_action (action_type, details) values ('edit_gurdwara_record', 'x')$$,
+  '%gurdwara_action_needs_record%', 'so does editing one');
 select lives_ok($$insert into admin_action (action_type, details) values ('reject_suggestion', 'x')$$, 'a suggestion action with no links');
 select throws_like($$insert into admin_action (action_type, details, channel_id, gurdwara_id) select 'edit_channel', 'x', 'UCtest2', gurdwara_id from kept$$,
   '%admin_action_links_match_type%', 'a channel action links no Gurdwara record');
@@ -250,6 +256,8 @@ select throws_like($$insert into notification (type, topic, result, channel_id) 
   '%notification_stores_what_its_type_records%', 'a go-live notification links no channel');
 select lives_ok($$insert into notification (type, topic, result, video_id) values ('go_live', 'ch_UCtest1_en', 'sent', 'eeeeeeeeeee')$$,
   'a go-live notification: a topic and its stream');
+select throws_like($$insert into notification (type, topic, result) values ('go_live', 'ch_UCtest1_en', 'sent')$$,
+  '%go_live_needs_stream%', 'a go-live notification needs its stream');
 select throws_like($$insert into notification (type, result, video_id) values ('go_live', 'sent', 'eeeeeeeeeee')$$,
   '%notification_stores_what_its_type_records%', 'a go-live notification needs its topic');
 select lives_ok($$insert into notification (type, topic, result, suggestion_id)
@@ -275,11 +283,15 @@ select throws_ok($$update admin_action set details = 'changed'$$, '23514', null,
 select throws_ok($$delete from admin_action$$, '23514', null, 'admin actions are never deleted');
 
 -- Deleting accounts and admin rights
+insert into client (client_id, push_id, platform, account_id) values (gen_random_uuid(), 'push-test-3', 'ios', '33333333-3333-4333-8333-333333333333');
+insert into notification (type, result, account_id, channel_id) values ('channel_restored', 'sent', '33333333-3333-4333-8333-333333333333', 'UCtest2');
 select lives_ok($$delete from auth.users where id = '33333333-3333-4333-8333-333333333333'$$, 'a user account can be deleted');
 select is_empty($$select 1 from account where account_id = '33333333-3333-4333-8333-333333333333'
   union all select 1 from suggestion where account_id = '33333333-3333-4333-8333-333333333333'
-  union all select 1 from saved_channel where account_id = '33333333-3333-4333-8333-333333333333'$$, 'everything linked to it is deleted');
+  union all select 1 from saved_channel where account_id = '33333333-3333-4333-8333-333333333333'
+  union all select 1 from client where account_id = '33333333-3333-4333-8333-333333333333'$$, 'everything linked to it is deleted');
 select is((select count(*)::int from notification where topic = 'admins' and suggestion_id is null), 1, 'the notification stays, with its link emptied');
+select is((select account_id from notification where channel_id = 'UCtest2'), null, 'so does a restored notification');
 select lives_ok($$delete from admin where account_id = '22222222-2222-4222-8222-222222222222'$$, 'admin rights can be removed');
 select is((select admin_id from admin_action where details = 'test'), null, 'the log''s link to the admin is emptied');
 select lives_ok($$delete from auth.users where id = '22222222-2222-4222-8222-222222222222'$$, 'then the account can be deleted');

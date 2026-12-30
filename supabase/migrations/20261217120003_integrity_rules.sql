@@ -124,7 +124,9 @@ create trigger limit_suggestions before insert on public.suggestion
 -- The checks below run at commit, so one transaction can add a Gurdwara record, its
 -- details and its channel in any order.
 
--- A Gurdwara record always has at least one channel (FR-37).
+-- A Gurdwara record always has at least one channel (FR-37). Locking its row makes two
+-- transactions that each unlink a channel wait for each other, so together they can't
+-- leave it with none.
 create function private.check_gurdwara_has_channel()
 returns trigger language plpgsql security definer set search_path = ''
 as $$
@@ -132,6 +134,7 @@ declare
   -- An insert is a new Gurdwara record; otherwise a channel left the old one.
   checked_id int := case when tg_op = 'INSERT' then new.gurdwara_id else old.gurdwara_id end;
 begin
+  perform from public.gurdwara where gurdwara_id = checked_id for no key update;
   if exists (select from public.gurdwara where gurdwara_id = checked_id)
     and not exists (select from public.channel where gurdwara_id = checked_id) then
     raise exception 'Gurdwara record % has no channel', checked_id using errcode = 'check_violation';
@@ -244,6 +247,25 @@ create trigger only_empty_links before update on public.admin_action
   for each row execute function private.only_empty_links('admin_id', 'gurdwara_id');
 create trigger only_empty_links before update on public.notification
   for each row execute function private.only_empty_links('account_id', 'video_id', 'suggestion_id');
+
+-- Checks allow these links to be empty, because deleting the row they point to empties
+-- them, but a new row always has them. The other notifications have no such rule: an
+-- account can be deleted while its alert is being sent, and the send is still logged.
+-- The trigger's arguments are the error's name and detail.
+create function private.refuse_row()
+returns trigger language plpgsql set search_path = ''
+as $$
+begin
+  raise exception '%', tg_argv[0] using errcode = 'check_violation', detail = tg_argv[1];
+end
+$$;
+
+create trigger go_live_needs_stream after insert on public.notification
+  for each row when (new.type = 'go_live' and new.video_id is null)
+  execute function private.refuse_row('go_live_needs_stream', 'A new go-live notification links its stream');
+create trigger gurdwara_action_needs_record after insert on public.admin_action
+  for each row when (new.action_type in ('add_gurdwara_record', 'edit_gurdwara_record') and new.gurdwara_id is null)
+  execute function private.refuse_row('gurdwara_action_needs_record', 'Adding or editing a Gurdwara record links that record');
 
 create function private.never_delete()
 returns trigger language plpgsql set search_path = ''
