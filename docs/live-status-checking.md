@@ -1,6 +1,6 @@
 # Live status checking strategy
 
-Dec 17, 2026
+Dec 29, 2026
 
 Go-live alerts are checked every minute, and everything else is checked as often as the daily quota allows. The scheduler spends about 6 batched `videos.list` calls per minute and slows down low-priority checks first when demand is high.
 
@@ -91,7 +91,7 @@ A stopped video keeps its row, like an ended one, so a later ping or feed entry 
 1. A go-live alert is sent when a **channel** goes from not live to live. That includes a channel that went offline and came back, which YouTube treats as a new video.
 2. A check run decides alerts only after all its calls have returned. The channel's other streams marked live were checked in the same run (step 1 of [What each check run does](#what-each-check-run-does)), so a stream that already ended but isn't marked ended yet can't block the alert. The alert's stream title comes from the call that saw the stream go live.
 3. A second stream going live while another on the same channel is live sends no alert; followers already know the channel is live, and the app shows both streams.
-4. Each stream alerts at most once: its Notified_At is set before the alert is sent, and cleared only if FCM clearly rejects the send (NFR-9).
+4. Each stream alerts at most once: its Notified_At is set before the alert is sent, and cleared only if FCM clearly rejects the send (NFR-9). A send that times out may still have been delivered, so it is not sent again, and automatic retries are turned off in any library used to send. What else prevents duplicates is in [Implementation notes](implementation-notes.md#no-duplicate-alerts).
 5. A video first seen after it has ended is stored as ended and never alerts. One first seen already live alerts only if it started in the last 30 minutes.
 6. Ended and stopped streams are kept 30 days, then deleted. Until then the row marks the video as already seen, because WebSub can ping late or twice and a channel's RSS feed always lists its latest 15 videos, however old. After that, the age rule in [Check intervals by state](#check-intervals-by-state) keeps the video from being checked again, and rule 5 keeps it from alerting if it is.
 7. One alert is sent per language topic of the channel. Tapping it opens the stream that triggered it, by its video ID.

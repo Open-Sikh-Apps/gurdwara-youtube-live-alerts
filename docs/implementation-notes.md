@@ -23,12 +23,21 @@ These notes carry out FR-10 (when a device asks for permission, registers and un
 
 Go-live and new-suggestion alerts go to FCM topics (Push_Topics and `admins` in the [Conceptual ERD](conceptual-erd.md)). Which push IDs belong on which topics follows from the account's bells (Notify on SAVES), its Language and its ADMIN row, so nothing in the database records topic state. Repeating a call is safe: when a push ID is already on a topic, FCM's API answers `409`, which the server treats as success, and the server unsubscribes with `allowMissing`, so a push ID that isn't on the topic is no error either ([Firebase: manage topic subscriptions](https://firebase.google.com/docs/cloud-messaging/manage-topic-subscriptions), [delete reference](https://firebase.google.com/docs/reference/fcm/fcmtopics/rest/v1/projects.registrations.topicSubscriptions/delete)). The server keeps FCM in step at these moments:
 
-- **A new or changed Push_ID** (FR-10): subscribed to the topics of the account's bell-on channels in the account's language, plus `admins` for an admin account.
+- **A new or changed Push_ID** (FR-10): subscribed to the topics of the account's bell-on channels in the account's language, plus `admins` for an admin account. When it replaces an old Push_ID, the old one is taken off all of its topics before the new one is saved and subscribed ([No duplicate alerts](#no-duplicate-alerts)).
 - **A bell turned on or off** (FR-9): every push ID of the account is subscribed to, or unsubscribed from, that channel's topic in the account's language.
 - **A language change** (FR-16): every push ID of the account is unsubscribed from the topics of its bell-on channels in all languages, then subscribed in the new one. This works for any number of languages and reaches phones that are offline.
 - **An account merge at sign-in** (FR-1): the moved device's push ID is first unsubscribed from the topics of all the bell-on channels it had while anonymous, including any channel the merge had no room for. It is then subscribed to the topics of all the account's bell-on channels after the merge, in the account's language, plus `admins` for an admin account. The account's other devices keep their subscriptions and are added only to the topics of bells the merge turned on: those of channels moved to the account with their bell on, and of channels saved in both whose bell was on only in the anonymous account. The steps before this are in [Account merge at sign-in](#account-merge-at-sign-in).
 - **Admin rights added or removed:** when the owner adds or deletes an ADMIN row, a database trigger calls an Edge Function through pg\_net that subscribes or unsubscribes every push ID of that account on `admins` ([Tech stack](tech-stack.md#backend-supabase)).
 - **Unregistering** (FR-10), including signing out (FR-34): the device's push ID is taken off all of its topics and its Client is deleted. Deleting an account does this for every device first, as below.
+
+## No duplicate alerts
+
+A device should show each alert once (NFR-9). These rules keep it so:
+
+- **Leave before joining:** when a push ID moves from one topic to another (a language change or an account merge), or a device's Push_ID changes, the server unsubscribes first, retries if that fails, and subscribes only once it has succeeded. Otherwise the device could be on a channel's English and Punjabi topics at once, or be reached through both its old and its new Push_ID. If FCM says the old Push_ID is no longer valid, there is nothing left to take off.
+- **No automatic retries of a send:** in [Live status checking](live-status-checking.md#go-live-alerts), rule 4.
+- **One alert per account when a channel is restored:** in FR-15.
+- **Safety net:** each go-live alert carries its Video_ID as its identifier on every platform, the same in every language, so that a second copy replaces the first instead of showing beside it: [`tag` on Android](https://firebase.google.com/docs/reference/fcm/rest/v1/projects.messages), [`apns-collapse-id` on iOS](https://developer.apple.com/documentation/usernotifications/sending-notification-requests-to-apns) and [`tag` on the website](https://developer.mozilla.org/en-US/docs/Web/API/Notification/tag), where [`renotify`](https://developer.mozilla.org/en-US/docs/Web/API/Notification/renotify) stays off so the replacement is silent. This only backs up the rules above: on phones a second copy may still sound or show. Before launch, test it on a real iPhone and a real Android phone, both locked and unlocked.
 
 ## Live updates on screen
 

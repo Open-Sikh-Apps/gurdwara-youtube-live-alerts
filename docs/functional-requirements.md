@@ -120,7 +120,7 @@ A registered user can suggest a new channel by pasting its YouTube channel link,
 
 #### FR-15 - Alerts when a channel is added or restored (S)
 
-When the admin approves or restores a channel, everyone whose pending suggestion was for it gets a push notification in their own language saying it is now in the app; tapping it opens the channel, which shows as no longer tracked if it has since been removed (FR-37). This includes suggestions that joined an earlier one and those marked duplicate at approval (FR-20). When a removed channel is restored, everyone who still has it saved also gets a short alert in their own language that it is back in the app; their bells keep the setting they had before it was removed. Admin channel rejections send no alert.
+When the admin approves or restores a channel, everyone whose pending suggestion was for it gets a push notification in their own language saying it is now in the app; tapping it opens the channel, which shows as no longer tracked if it has since been removed (FR-37). This includes suggestions that joined an earlier one and those marked duplicate at approval (FR-20). When a removed channel is restored, everyone who still has it saved also gets a short alert in their own language that it is back in the app; their bells keep the setting they had before it was removed. Someone who both suggested the channel and has it saved gets only the first of these alerts, so each account gets one alert at most. Admin channel rejections send no alert.
 
 ### Language and platforms
 
