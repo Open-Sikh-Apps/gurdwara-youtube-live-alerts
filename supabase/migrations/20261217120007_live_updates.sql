@@ -10,8 +10,8 @@ create policy "Listen to live and own topic" on realtime.messages for select to 
     and (select realtime.topic()) in ('live', 'user:' || (select auth.uid())::text)
   );
 
--- Admin edits. Everything in these four tables is readable by everyone, so the whole
--- row is sent. The event is the table's name.
+-- Admin edits to channel, channel_display_name, gurdwara and gurdwara_details. Everyone
+-- can read these tables, so the whole row is sent. The event is the table's name.
 create function private.send_live_update()
 returns trigger language plpgsql security definer set search_path = ''
 as $$
@@ -27,8 +27,9 @@ begin
 end
 $$;
 
--- The account's own changes, for its other devices. The location itself is left out and
--- only `location_changed` is sent, because Realtime keeps messages for a few days (NFR-31).
+-- The account's own changes to saved_channel, app_user and account, for its other devices.
+-- The location itself is left out and only `location_changed` is sent, because Realtime
+-- keeps messages for a few days (NFR-31).
 create function private.send_account_update()
 returns trigger language plpgsql security definer set search_path = ''
 as $$
