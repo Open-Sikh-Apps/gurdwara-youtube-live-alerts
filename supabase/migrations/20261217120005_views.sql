@@ -2,8 +2,8 @@
 -- rules (security_invoker).
 
 -- Where each user's distances are measured from, and the town to name. Empty
--- location_source: no location is set. Names are in the account's language, or in
--- English when the place has no name in it (FR-16).
+-- location_source: no location is set. Each name is in the account's language, or in
+-- English when it isn't known in that language (FR-16).
 create view public.user_location with (security_invoker = on) as
 select
   u.account_id,
@@ -14,9 +14,9 @@ select
   coalesce(u.gps_latitude, chosen.latitude) as origin_latitude,
   coalesce(u.gps_longitude, chosen.longitude) as origin_longitude,
   town.place_id as town_place_id,
-  coalesce(own.place_name, english.place_name) as town_name,
-  case when own.place_id is null then english.region else own.region end as town_region,
-  coalesce(own.country, english.country) as town_country
+  coalesce(own_language.place_name, english.place_name) as town_name,
+  coalesce(own_language.region, english.region) as town_region,
+  coalesce(own_language.country, english.country) as town_country
 from public.app_user u
 join public.account a on a.account_id = u.account_id
 left join public.place chosen on chosen.place_id = u.place_id
@@ -28,8 +28,8 @@ left join lateral (
   limit 1
 ) nearest on u.gps_latitude is not null
 cross join lateral (select coalesce(u.place_id, nearest.place_id) as place_id) town
-left join public.place_details own
-  on own.place_id = town.place_id and own.language = a.language
+left join public.place_details own_language
+  on own_language.place_id = town.place_id and own_language.language = a.language
 left join public.place_details english
   on english.place_id = town.place_id and english.language = 'en';
 

@@ -19,7 +19,7 @@ language sql as $$
   select location_source::text, origin_latitude, town_name, town_region from public.user_location where account_id = id
 $$;
 select results_eq($$select * from pg_temp.town_of('11111111-1111-4111-8111-111111111111')$$,
-  $$values ('gps', 10.2, 'ਟੈਸਟਵਿਲ', null::text)$$, 'a GPS user: their own point, and the nearest place in Punjabi');
+  $$values ('gps', 10.2, 'ਟੈਸਟਵਿਲ', 'Test Region')$$, 'a GPS user: their own point, and the nearest place in Punjabi, with its region in English when it has no Punjabi name');
 select results_eq($$select * from pg_temp.town_of('22222222-2222-4222-8222-222222222222')$$,
   $$values ('place', 12.000000, 'Farville', null::text)$$, 'a chosen place: its centre, in English when it has no Punjabi name');
 select results_eq($$select * from pg_temp.town_of('33333333-3333-4333-8333-333333333333')$$,

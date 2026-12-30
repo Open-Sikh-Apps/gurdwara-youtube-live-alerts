@@ -39,7 +39,7 @@ The physical model is the [Logical data model](logical-data-model.md) built in S
 
 | View | Gives |
 | --- | --- |
-| `user_location` | Location_Source, the point distances are measured from (the GPS point, or else the chosen PLACE's centre), and the town's name in the account's language, or in English when the place has no name in it. For a GPS point the town is the nearest PLACE |
+| `user_location` | Location_Source, the point distances are measured from (the GPS point, or else the chosen PLACE's centre), and the town's name, region and country, each in the account's language, or in English when it isn't known in that language. For a GPS point the town is the nearest PLACE |
 | `stream_with_state` | Each stream with its State and Cover_URL |
 | `channel_live` | Each channel's Is_Live and Next_Scheduled_Start. Only start times still ahead count, and a removed channel is never live |
 
