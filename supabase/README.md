@@ -14,8 +14,8 @@ With Docker running:
 ```
 npx supabase start        # start the local stack, with the migrations and sample rows
 npx supabase db reset     # rebuild the database from the migrations
-npx supabase db lint --fail-on warning
+npx supabase db lint --schema public,private --level warning --fail-on warning
 npx supabase test db
 ```
 
-GitHub Actions runs the same lint and tests on every pull request that changes this folder.
+The lint checks only our own schemas, because the extensions (such as PostGIS) have warnings of their own. GitHub Actions runs the same lint and tests on every pull request that changes this folder.
