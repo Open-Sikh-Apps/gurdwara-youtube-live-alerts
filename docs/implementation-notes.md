@@ -1,6 +1,6 @@
 # Implementation notes
 
-Dec 21, 2026
+Dec 29, 2026
 
 How we plan to build things that the requirements leave open. What the app must do is in the [functional](functional-requirements.md) and [non-functional requirements](non-functional-requirements.md), and the tools are in the [Tech stack](tech-stack.md); each note here links to the requirement it serves.
 
@@ -26,7 +26,7 @@ Go-live and new-suggestion alerts go to FCM topics (Push_Topics and `admins` in 
 - **A new or changed Push_ID** (FR-10): subscribed to the topics of the account's bell-on channels in the account's language, plus `admins` for an admin account.
 - **A bell turned on or off** (FR-9): every push ID of the account is subscribed to, or unsubscribed from, that channel's topic in the account's language.
 - **A language change** (FR-16): every push ID of the account is unsubscribed from the topics of its bell-on channels in all languages, then subscribed in the new one. This works for any number of languages and reaches phones that are offline.
-- **An account merge at sign-in** (FR-1): the same as a language change, once the moved device has joined the account, so the moved device and the account's other devices all get alerts for the merged bells, once each and in the account's language.
+- **An account merge at sign-in** (FR-1): the moved device's push ID is first unsubscribed from the topics of all the bell-on channels it had while anonymous, including any channel the merge had no room for. Then every push ID of the account, the moved one included, is subscribed to the topics of all the account's bell-on channels after the merge, in the account's language, so each device gets each alert once. If the account is an admin, the moved push ID also joins `admins`. The steps before this are in [Account merge at sign-in](#account-merge-at-sign-in).
 - **Admin rights added or removed:** when the owner adds or deletes an ADMIN row, a database trigger calls an Edge Function through pg\_net that subscribes or unsubscribes every push ID of that account on `admins` ([Tech stack](tech-stack.md#backend-supabase)).
 - **Unregistering** (FR-10), including signing out (FR-34): the device's push ID is taken off all of its topics and its Client is deleted. Deleting an account does this for every device first, as below.
 
@@ -40,13 +40,13 @@ Live updates on screen (NFR-25) use Supabase Realtime Broadcast ([Tech stack](te
 
 ## Account merge at sign-in
 
-What a merge keeps is in FR-1. It is one server function, in one transaction, in this order, so no step runs into a database rule:
+What a merge keeps is in FR-1. One server function does it, with steps 1 to 4 in one transaction, in this order so that no step runs into a database rule:
 
-1. A channel saved in both accounts keeps the account's row, with its bell on if it was on in either; the device's row is deleted.
-2. The device's other saved channels move to the account until it has 200 (NFR-27); the rest are deleted, and their number is returned so the app can tell the user.
-3. The account keeps its own settings (language, location as a whole, distance); the device's USER row is deleted with the anonymous account.
-4. This device's Client, if it has one, moves to the account, and its Push_ID joins the account's topics ([Topic subscriptions](#topic-subscriptions)).
-5. The anonymous account is deleted.
+1. For channels saved in both accounts, update the bell on the account's row, then delete the device's row, since an account can't have the same channel twice.
+2. Move the device's other saved channels to the account up to the limit (NFR-27), delete the rest, and return their number for the app's message.
+3. Move this device's Client, if it has one, to the account. This comes before step 4, which would delete it.
+4. Delete the anonymous account; its USER row goes with it.
+5. After the transaction, update the topics of all the account's devices, not only this one ([Topic subscriptions](#topic-subscriptions)). FCM calls can't be rolled back, so they wait until the merge is saved. The function reads the anonymous account's language and bell-on channels before step 1, since they are gone by now.
 
 An anonymous account never has suggestions (FR-14), so a merge moves none.
 

@@ -46,7 +46,8 @@ returns trigger language plpgsql security definer set search_path = ''
 as $$
 begin
   if exists (select from auth.users where id = new.account_id and is_anonymous) then
-    raise exception 'An anonymous account can''t be an admin' using errcode = 'check_violation';
+    raise exception 'admin_needs_registered_account' using errcode = 'check_violation',
+      detail = 'Only a registered account can be an admin';
   end if;
   return new;
 end
@@ -55,7 +56,8 @@ $$;
 create trigger check_admin_is_registered before insert or update on public.admin
   for each row execute function private.check_admin_is_registered();
 
--- Only a registered account can send a suggestion (FR-14).
+-- Only a registered account can send a suggestion (FR-14). A suggestion never moves to
+-- another account, so only an insert is checked.
 create function private.check_suggester_is_registered()
 returns trigger language plpgsql security definer set search_path = ''
 as $$
@@ -68,7 +70,7 @@ begin
 end
 $$;
 
-create trigger check_suggester_is_registered before insert or update of account_id on public.suggestion
+create trigger check_suggester_is_registered before insert on public.suggestion
   for each row execute function private.check_suggester_is_registered();
 
 -- NFR-27: at most 200 saved channels per account. Locking the app_user row makes two

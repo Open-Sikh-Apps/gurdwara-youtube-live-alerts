@@ -30,8 +30,8 @@ select throws_like($$delete from app_user where account_id = '11111111-1111-4111
   '%every_account_is_a_user%', 'a USER row isn''t deleted while its account remains');
 select is((select language::text from account where account_id = '22222222-2222-4222-8222-222222222222'),
   'en', 'an unknown language falls back to English');
-select throws_ok($$insert into admin values ('55555555-5555-4555-8555-555555555555')$$,
-  '23514', null, 'an anonymous account can''t be an admin');
+select throws_like($$insert into admin values ('55555555-5555-4555-8555-555555555555')$$,
+  '%admin_needs_registered_account%', 'an anonymous account can''t be an admin');
 select throws_like($$insert into suggestion (channel_key, account_id) values ('anonkey', '55555555-5555-4555-8555-555555555555')$$,
   '%suggestion_needs_registered_account%', 'an anonymous account can''t suggest a channel');
 select lives_ok($$insert into suggestion (channel_key, account_id) values ('regkey', '22222222-2222-4222-8222-222222222222')$$,
