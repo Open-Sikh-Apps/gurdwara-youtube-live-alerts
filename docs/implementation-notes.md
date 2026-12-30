@@ -1,6 +1,6 @@
 # Implementation notes
 
-Dec 29, 2026
+Dec 30, 2026
 
 How we plan to build things that the requirements leave open. What the app must do is in the [functional](functional-requirements.md) and [non-functional requirements](non-functional-requirements.md), and the tools are in the [Tech stack](tech-stack.md); each note here links to the requirement it serves.
 
@@ -21,7 +21,7 @@ These notes carry out FR-10 (when a device asks for permission, registers and un
 
 ## Topic subscriptions
 
-Go-live and new-suggestion alerts go to FCM topics (Push_Topics and `admins` in the [Conceptual ERD](conceptual-erd.md)). Which push IDs belong on which topics follows from the account's bells (Notify on SAVES), its Language and its ADMIN row, so nothing in the database records topic state. Repeating a call is safe: when a push ID is already on a topic, FCM's API answers `409`, which the server treats as success, and the server unsubscribes with `allowMissing`, so a push ID that isn't on the topic is no error either ([Firebase: manage topic subscriptions](https://firebase.google.com/docs/cloud-messaging/manage-topic-subscriptions), [delete reference](https://firebase.google.com/docs/reference/fcm/fcmtopics/rest/v1/projects.registrations.topicSubscriptions/delete)). The server keeps FCM in step at these moments:
+Go-live and new-suggestion alerts go to FCM topics (Push_Topics and `admins` in the [Conceptual ERD](conceptual-erd.md)). Which push IDs belong on which topics follows from the account's bells (Notify on SAVES), its Language and its ADMIN row, so nothing in the database records topic state. Repeating a call is safe: when a push ID is already on a topic, FCM's API answers `409`, which the server treats as success, and the server unsubscribes with `allowMissing`, so a push ID that isn't on the topic is no error either ([Firebase: manage topic subscriptions](https://firebase.google.com/docs/cloud-messaging/manage-topic-subscriptions), [delete reference](https://firebase.google.com/docs/reference/fcm/fcmtopics/rest/v1/projects.registrations.topicSubscriptions/delete)). The app changes bells and the language only through server functions ([Physical data model](physical-data-model.md#who-can-do-what)), so the server can keep FCM in step at these moments:
 
 - **A new or changed Push_ID** (FR-10): subscribed to the topics of the account's bell-on channels in the account's language, plus `admins` for an admin account. When it replaces an old Push_ID, the old one is taken off all of its topics before the new one is saved and subscribed ([No duplicate alerts](#no-duplicate-alerts)).
 - **A bell turned on or off** (FR-9): every push ID of the account is subscribed to, or unsubscribed from, that channel's topic in the account's language.
@@ -38,6 +38,20 @@ A device should show each alert once (NFR-9). These rules keep it so:
 - **No automatic retries of a send:** in [Live status checking](live-status-checking.md#go-live-alerts), rule 4.
 - **One alert per account when a channel is restored:** in FR-15.
 - **Safety net:** each go-live alert carries its Video_ID as its identifier on every platform, the same in every language, so that a second copy replaces the first instead of showing beside it: [`tag` on Android](https://firebase.google.com/docs/reference/fcm/rest/v1/projects.messages), [`apns-collapse-id` on iOS](https://developer.apple.com/documentation/usernotifications/sending-notification-requests-to-apns) and [`tag` on the website](https://developer.mozilla.org/en-US/docs/Web/API/Notification/tag), where [`renotify`](https://developer.mozilla.org/en-US/docs/Web/API/Notification/renotify) stays off so the replacement is silent. This only backs up the rules above: on phones a second copy may still sound or show. Before launch, test it on a real iPhone and a real Android phone, both locked and unlocked.
+
+## Changes at the same moment
+
+Two requests can touch the same rows at once. The database itself protects its [integrity rules](logical-data-model.md#integrity-rules), with keys and locks ([Physical data model](physical-data-model.md#from-the-logical-model-to-postgres)). Server functions protect the rest, with each lock and the change it protects in one transaction:
+
+| At the same moment | What the server does |
+| --- | --- |
+| Two check runs see the same stream go live | Sets Notified_At only if it is still empty, in one statement; only the run that set it sends the alert ([Live status checking](live-status-checking.md#go-live-alerts), rule 4) |
+| Two streams of one channel go live in different check runs | Locks the channel's row while deciding whether the channel was already live (rule 3) |
+| Two admins decide the same suggestions (FR-20) | Locks the pending suggestions first; the second admin is told they are already decided |
+| A suggestion is sent while its channel is being added, approved or restored | Both take a lock on the Channel_Key. The admin's side locks the channel's handle and its channel ID, since a suggestion can use either |
+| An account changes during its merge (FR-1) | Locks both accounts' USER rows first, always in the order of their Account_IDs, so two merges can't block each other |
+| Two runs add to the YouTube quota counter | Adds in one statement (`units_used = units_used + n`), never by reading the number and writing it back |
+| Bell, language or device changes overlap, so their FCM calls arrive out of order | Holds no lock while waiting for FCM. After its calls it reads the database again, and repeats them if the account's topics have changed since |
 
 ## Live updates on screen
 

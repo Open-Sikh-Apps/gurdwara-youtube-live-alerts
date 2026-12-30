@@ -40,8 +40,17 @@ insert into stream (video_id, title, channel_id, stop_reason, next_check_at, las
   values ('bbbbbbbbbbb', 'Upload', 'UCtest1', 'not_live', null, now());
 insert into suggestion (channel_key, account_id) values
   ('aaa', '11111111-1111-4111-8111-111111111111'), ('bbb', '22222222-2222-4222-8222-222222222222');
-insert into saved_channel (account_id, channel_id) values ('22222222-2222-4222-8222-222222222222', 'UCtest1');
+insert into saved_channel (account_id, channel_id) values
+  ('11111111-1111-4111-8111-111111111111', 'UCtest1'), ('22222222-2222-4222-8222-222222222222', 'UCtest1');
 insert into admin_action (action_type, details) values ('reject_suggestion', 'test');
+
+-- As the server
+set local role service_role;
+select lives_ok($$insert into saved_channel (account_id, channel_id) values ('33333333-3333-4333-8333-333333333333', 'UCtest1')$$, 'the server saves a channel');
+select lives_ok($$update saved_channel set notify = true where account_id = '33333333-3333-4333-8333-333333333333'$$, 'and changes its bell');
+select lives_ok($$delete from saved_channel where account_id = '33333333-3333-4333-8333-333333333333'$$, 'and unsaves it');
+select lives_ok($$update account set language = 'pa' where account_id = '33333333-3333-4333-8333-333333333333'$$, 'and changes a language');
+reset role;
 
 -- As user 1
 set local role authenticated;
@@ -50,15 +59,14 @@ set local "request.jwt.claims" = '{"sub": "11111111-1111-4111-8111-111111111111"
 select results_eq('select account_id from app_user', $$values ('11111111-1111-4111-8111-111111111111'::uuid)$$, 'a user reads only their own settings');
 select lives_ok($$update app_user set gps_latitude = 51.0801, gps_longitude = -113.9834$$, 'a user sets their location');
 select results_eq('select gps_latitude::numeric, gps_longitude::numeric from app_user', 'values (51.080, -113.983)', 'it is kept to 3 decimal places');
-select lives_ok($$update account set language = 'pa'$$, 'a user changes their language');
+select throws_ok($$update account set language = 'pa'$$, '42501', null, 'the language is changed through the server');
+select results_eq('select account_id from account', $$values ('11111111-1111-4111-8111-111111111111'::uuid)$$, 'a user reads only their own account');
 select throws_ok($$update app_user set account_id = '22222222-2222-4222-8222-222222222222'$$, '42501', null, 'but not their account ID');
 
-select lives_ok($$insert into saved_channel (account_id, channel_id, notify) values ('11111111-1111-4111-8111-111111111111', 'UCtest1', true)$$, 'a user saves a channel');
-select throws_ok($$insert into saved_channel (account_id, channel_id) values ('11111111-1111-4111-8111-111111111111', 'UCtest2')$$, '42501', null, 'but not a removed one');
-select throws_ok($$insert into saved_channel (account_id, channel_id) values ('22222222-2222-4222-8222-222222222222', 'UCtest1')$$, '42501', null, 'nor for someone else');
-select is((select count(*)::int from saved_channel), 1, 'a user reads only their own saved channels');
-select lives_ok('update saved_channel set notify = false', 'a user turns a bell off');
-select lives_ok('delete from saved_channel', 'a user unsaves a channel');
+select throws_ok($$insert into saved_channel (account_id, channel_id) values ('11111111-1111-4111-8111-111111111111', 'UCtest1')$$, '42501', null, 'channels are saved through the server');
+select throws_ok('update saved_channel set notify = false', '42501', null, 'so are bells changed');
+select throws_ok('delete from saved_channel', '42501', null, 'and channels unsaved');
+select results_eq('select account_id from saved_channel', $$values ('11111111-1111-4111-8111-111111111111'::uuid)$$, 'a user reads only their own saved channels');
 
 select throws_ok($$insert into client (client_id, push_id, platform, account_id) values (gen_random_uuid(), 'x', 'ios', '11111111-1111-4111-8111-111111111111')$$, '42501', null, 'only the server adds a device');
 select throws_ok($$update client set push_id = 'x'$$, '42501', null, 'only the server changes a Push_ID');

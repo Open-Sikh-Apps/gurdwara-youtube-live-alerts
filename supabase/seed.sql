@@ -55,7 +55,7 @@ begin
     (channel_a, 'Gurdwara Sahib North East Calgary LIVE', 'gsnortheast', 'https://yt3.ggpht.com/sample-a', 'active', north_east),
     (channel_b, 'GS North East Hall 2', 'gsnortheasthall2', 'https://yt3.ggpht.com/sample-b', 'active', north_east),
     (channel_c, 'Daily Kirtan Live', 'dailykirtanlive', 'https://yt3.ggpht.com/sample-c', 'active', null),
-    (channel_d, 'Gurdwara South Side Edmonton', 'gssouthside', 'https://yt3.ggpht.com/sample-d', 'removed', south_side);
+    (channel_d, 'Gurdwara South Side Edmonton', 'gssouthside', 'https://yt3.ggpht.com/sample-d', 'active', south_side);
   insert into public.channel_display_name (channel_id, language, name) values
     (channel_a, 'en', 'GS North East'),
     (channel_a, 'pa', 'ਗੁਰਦੁਆਰਾ ਨੌਰਥ ਈਸਟ'),
@@ -69,6 +69,8 @@ begin
     (u1, channel_a, true),
     (u1, channel_d, true),
     (u2, channel_c, false);
+  -- Removed after u1 saved it: only an active channel can be saved.
+  update public.channel set status = 'removed' where channel_id = channel_d;
 
   insert into public.stream
     (video_id, title, stop_reason, notified_at, scheduled_start, actual_start, actual_end,

@@ -109,6 +109,13 @@ select throws_ok($$insert into saved_channel (account_id, channel_id)
   select '33333333-3333-4333-8333-333333333333', 'UCmany' || n from generate_series(1, 200) n$$,
   'P0001', 'saved_channel_limit', 'one large insert can''t pass the limit');
 
+-- Only an active channel can be saved
+update channel set status = 'removed' where channel_id in ('UCmany3', 'UCmany201');
+select throws_like($$insert into saved_channel (account_id, channel_id) values ('22222222-2222-4222-8222-222222222222', 'UCmany3')$$,
+  '%saved_channel_not_active%', 'a removed channel can''t be saved');
+select lives_ok($$insert into saved_channel (account_id, channel_id, notify) values ('33333333-3333-4333-8333-333333333333', 'UCmany201', true)
+  on conflict (account_id, channel_id) do update set notify = true$$, 'one saved before it was removed stays, and its bell can change');
+
 -- An account merge relies on these: a channel saved in both accounts can't simply be moved
 insert into saved_channel (account_id, channel_id) values
   ('55555555-5555-4555-8555-555555555555', 'UCmany2'), ('22222222-2222-4222-8222-222222222222', 'UCmany2');

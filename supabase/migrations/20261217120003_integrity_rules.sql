@@ -100,6 +100,25 @@ create trigger limit_saved_channels_move before update of account_id on public.s
   for each row when (old.account_id <> new.account_id)
   execute function private.limit_saved_channels();
 
+-- Only an active channel can be saved; one already saved stays when its channel is removed
+-- (FR-11). An upsert that only changes the bell inserts nothing, so it isn't checked.
+create function private.check_saved_channel_is_active()
+returns trigger language plpgsql security definer set search_path = ''
+as $$
+begin
+  if not exists (
+    select from public.channel where channel_id = new.channel_id and status = 'active'
+  ) then
+    raise exception 'saved_channel_not_active' using errcode = 'check_violation',
+      detail = 'Only an active channel can be saved (FR-11)';
+  end if;
+  return null;
+end
+$$;
+
+create trigger check_saved_channel_is_active after insert on public.saved_channel
+  for each row execute function private.check_saved_channel_is_active();
+
 -- NFR-27: at most 5 suggestions per account in any 24 hours. One for a channel that is
 -- already active is never saved (FR-14), so every row counts.
 create function private.limit_suggestions()
@@ -203,12 +222,15 @@ create constraint trigger place_keeps_english after update or delete on public.p
   execute function private.check_place_has_english();
 
 -- A channel's display name is optional, but one in Punjabi needs one in English too (FR-19).
+-- Locking the channel's row makes adding a Punjabi name and deleting the English one at
+-- the same moment wait for each other.
 create function private.check_display_name_has_english()
 returns trigger language plpgsql security definer set search_path = ''
 as $$
 declare
   checked_id text := case when tg_op = 'INSERT' then new.channel_id else old.channel_id end;
 begin
+  perform from public.channel where channel_id = checked_id for no key update;
   if exists (select from public.channel_display_name where channel_id = checked_id)
     and not exists (
       select from public.channel_display_name where channel_id = checked_id and language = 'en'

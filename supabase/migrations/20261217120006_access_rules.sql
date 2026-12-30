@@ -35,12 +35,12 @@ alter table public.youtube_quota_usage enable row level security;
 
 -- The user's own rows ------------------------------------------------------------------
 
-grant select, update (language) on public.account to authenticated;
+-- The app changes directly only what nothing outside the database depends on: the location
+-- and distance. Saved channels, bells and the language also decide a device's FCM topics,
+-- so they are changed through server functions.
+grant select on public.account to authenticated;
 create policy "Read own account" on public.account for select to authenticated
   using (account_id = (select auth.uid()));
-create policy "Change own language" on public.account for update to authenticated
-  using (account_id = (select auth.uid()))
-  with check (account_id = (select auth.uid()));
 
 -- Nobody else reads a user's location, admins included (NFR-31).
 grant select, update (gps_latitude, gps_longitude, search_radius, place_id)
@@ -61,22 +61,8 @@ grant select on public.client to authenticated;
 create policy "Read own devices" on public.client for select to authenticated
   using (account_id = (select auth.uid()));
 
-grant select, insert (account_id, channel_id, notify), update (notify), delete
-  on public.saved_channel to authenticated;
+grant select on public.saved_channel to authenticated;
 create policy "Read own saved channels" on public.saved_channel for select to authenticated
-  using (account_id = (select auth.uid()));
-create policy "Save an active channel" on public.saved_channel for insert to authenticated
-  with check (
-    account_id = (select auth.uid())
-    and exists (
-      select from public.channel c
-      where c.channel_id = saved_channel.channel_id and c.status = 'active'
-    )
-  );
-create policy "Change own bells" on public.saved_channel for update to authenticated
-  using (account_id = (select auth.uid()))
-  with check (account_id = (select auth.uid()));
-create policy "Unsave own channels" on public.saved_channel for delete to authenticated
   using (account_id = (select auth.uid()));
 
 -- The community list, read by everyone ---------------------------------------------------
