@@ -1,6 +1,6 @@
 # Tech stack
 
-Dec 21, 2026
+Dec 30, 2026
 
 TypeScript end to end: one React Native (Expo) codebase for the iOS app, the Android app and the website, with Supabase for the database, sign-in and backend functions, Firebase Cloud Messaging for push notifications, and Cloudflare Pages for the website.
 
@@ -55,10 +55,19 @@ Cloudflare Pages (free plan: unlimited bandwidth, 500 builds a month).
 
 Typing a place (FR-3) and naming the device's location (FR-2) both use our own list of places in Supabase, so no outside geocoding service is called and there is no request limit or API key.
 
-- **Source:** GeoNames `cities1000` (the places FR-3 covers, about 172,000) with its region names, plus Punjabi place, region and country names (`name:pa`) from OpenStreetMap; places are matched by Wikidata ID or by the same English name within about 10 km. A script in this repository rebuilds the list about once a year, so a Punjabi name anyone adds on OpenStreetMap reaches the app at the next rebuild. The rebuild updates the table in place instead of emptying and refilling it, matching places by their GeoNames ID (the place's key): it adds new places, updates the names, position and population of places already there, and deletes places that are no longer in `cities1000`. It never deletes a place that something points to: the town a Gurdwara record is in (FR-35) or the place a user chose (FR-3). Such a place is kept, with its last details, even if it drops out of `cities1000`, so no Gurdwara record or user loses its place.
-- **Search:** Postgres `pg_trgm` trigram indexes on the English and Punjabi names, so spelling mistakes still match; results are sorted by closeness, then population. Search runs on a button tap.
+- **Source:** GeoNames `cities1000` (the places FR-3 covers, about 172,000, including about 9,900 marked as neighbourhoods) with its region names, plus Punjabi place, region and country names (`name:pa`) from OpenStreetMap; places are matched by Wikidata ID or by the same English name within about 10 km. A script in this repository rebuilds the list about once a year, so a Punjabi name anyone adds on OpenStreetMap reaches the app at the next rebuild. The rebuild updates the table in place instead of emptying and refilling it, matching places by their GeoNames ID (the place's key): it adds new places, updates the names, position and population of places already there, and deletes places that are no longer in `cities1000`. It never deletes a place that something points to: the town a Gurdwara record is in (FR-35) or the place a user chose (FR-3). Such a place is kept, with its last details, even if it drops out of `cities1000`, so no Gurdwara record or user loses its place.
+- **Search:** Postgres `pg_trgm` trigram indexes on the English and Punjabi names, so spelling mistakes still match. What is listed and in what order is in FR-3, and how the search runs is in [Implementation notes](implementation-notes.md#search).
 - **Nearest town:** PostGIS finds the closest place to the device's position (about 10 ms in a test).
-- **Size:** measured at 41 MB with indexes (51 MB if every place had a Punjabi name), within Supabase's free 500 MB.
+- **Size:** measured at 55 MB with indexes, within Supabase's free 500 MB. The search indexes take 13.4 MB of it: 6.6 MB for place names, 4.0 MB for regions and 2.8 MB for countries. If every place also had Punjabi names, the total would be about 93 MB (estimated with stand-in Punjabi text).
+- **Search time:** measured on a local database with the full list, for a search like the one in FR-3:
+
+  | Typed | With the region and country indexes | Without them |
+  | --- | --- | --- |
+  | Surrey | 4 ms | not measured |
+  | Alberta | 7 ms | 310 ms |
+  | Canada | 26 ms | not measured |
+  | India | 55 ms | not measured |
+  | United States (the most places, about 17,000) | 156 ms | 527 ms |
 - **Licences:** GeoNames data is CC BY 4.0 and OpenStreetMap data is ODbL. The app's settings and the README credit "GeoNames" and "© OpenStreetMap contributors", and the place list built from them is shared under the ODbL.
 
 ## Options considered

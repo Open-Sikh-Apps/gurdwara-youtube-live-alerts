@@ -83,6 +83,20 @@ Deleting an account (FR-34) is one server function, because FCM keeps topic subs
 
 A device that was closed finds out the next time it opens, when its sign-in fails; it then resets and calls the FCM SDK's own unregister as a safety net. Clients that are never cleaned up this way are deleted by the daily `cleanup` job (Tech stack).
 
+## Search
+
+What each search lists, and in what order, is in FR-3 (towns) and FR-13 (channels). Both run on a button tap and match English and Punjabi names with `pg_trgm`, so spelling mistakes still match.
+
+| The name typed is | How it is found |
+| --- | --- |
+| A town, region or country (FR-3) | The spelling indexes on Place_Name, Region and Country in PLACE_DETAILS. Towns with Gurdwara channels are the matches that have a Gurdwara with an active channel |
+| A channel or Gurdwara (FR-13) | The spelling indexes on YouTube_Title, Display_Name and Gurdwara_Name |
+| A Gurdwara's town, region or country (FR-13) | From the Gurdwara records to their places by key, since there are few of them |
+
+- **Groups in FR-3:** the search first finds the closest spelling among all matching town, region and country names. Names with that spelling fill groups 1 to 3, and the other matches go in group 4.
+- **Distance:** measured from the point in the `user_location` view ([Physical data model](physical-data-model.md)), or from the Gurdwara's exact location when the admin picks its place (FR-35). It is worked out only for the matches, so sorting by it needs no index.
+- **Speed:** search times and index sizes, measured on a local database, are in [Tech stack: Place list](tech-stack.md#place-list). Before launch, time a search for a large country on Supabase itself.
+
 ## Hosting
 
 - **Supabase Free plan pausing:** Supabase pauses a Free plan project that has too little database activity over a week. The every-minute `checkStreams` job queries the database, which should count as activity, but only a paid plan is never paused. Check this on the Free plan before launch.

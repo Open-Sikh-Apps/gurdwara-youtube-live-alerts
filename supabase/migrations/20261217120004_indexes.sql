@@ -44,6 +44,10 @@ create index gurdwara_map_point on public.gurdwara
 -- Search that allows for spelling mistakes (FR-3, FR-13).
 create index place_details_search on public.place_details
   using gin (place_name extensions.gin_trgm_ops);
+create index place_details_region_search on public.place_details
+  using gin (region extensions.gin_trgm_ops) where region is not null;
+create index place_details_country_search on public.place_details
+  using gin (country extensions.gin_trgm_ops);
 create index gurdwara_details_search on public.gurdwara_details
   using gin (gurdwara_name extensions.gin_trgm_ops);
 create index channel_display_name_search on public.channel_display_name

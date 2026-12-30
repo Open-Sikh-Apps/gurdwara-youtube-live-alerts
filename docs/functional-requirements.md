@@ -1,6 +1,6 @@
 # Functional requirements
 
-Dec 29, 2026
+Dec 30, 2026
 
 **Actors:** User · Admin (curates Gurdwara channels and their locations) · YouTube (WebSub hub, RSS, Data API) · Firebase Cloud Messaging.
 
@@ -32,7 +32,18 @@ On first launch, and when a device starts fresh after signing out or deleting th
 
 #### FR-3 - Choose a place by name (M)
 
-If the user would rather not share their location, location is denied, or the user wants to look somewhere else, they can type the name of a town or city anywhere in the world on a separate place screen and pick it from a short list of matches. Matches come from the app's own list of places with 1,000 or more people, biggest first, allowing for spelling mistakes, and can be typed in English or Punjabi. If the app language is selected as Punjabi (FR-16), each place shows its Punjabi name where one is known, otherwise its English name. The picked town becomes the user's location, replacing any device position saved earlier (FR-2), and distances are measured from the town's centre. If nothing matches, for example a small village, the app suggests typing a bigger town nearby or using the device location.
+If the user would rather not share their location, location is denied, or the user wants to look somewhere else, they can type the name of a town or city anywhere in the world, or of a region or country, on a separate place screen and pick a town from a short list of matches, with more shown on request. They type one name at a time, in English or Punjabi, and spelling mistakes are allowed for. Matches come from the app's own list of places with 1,000 or more people; in these requirements, "town" means any town, city or neighbourhood in that list. How the search runs is in [Implementation notes](implementation-notes.md#search).
+
+The closest spelling to what was typed decides which name is meant, and every town, region and country with that name counts. The towns are listed in these groups:
+
+| Group | Location set | No location set |
+| --- | --- | --- |
+| 1. Towns with that name | Nearest first | Biggest first |
+| 2. Towns with Gurdwara channels, in any region or country with that name | Nearest first | Biggest first |
+| 3. Other towns in those regions and countries | Nearest first | Biggest first |
+| 4. Similar names: towns with a similar name, or in a region or country with one | Closest spelling, then nearest | Closest spelling, then biggest |
+
+Each town appears once, in the first group it fits, and empty groups aren't shown. Only active channels count (FR-37). Each match shows its region and country, and its distance when a location is set. If the app language is selected as Punjabi (FR-16), each place shows its Punjabi name where one is known, otherwise its English name. The picked town becomes the user's location, replacing any device position saved earlier (FR-2), and distances are measured from the town's centre. If nothing matches, for example a small village, the app suggests typing just the name of a bigger town nearby or using the device location. The admin picks a Gurdwara's place with the same search (FR-35).
 
 #### FR-4 - Search radius (M)
 
@@ -46,11 +57,24 @@ When a location is set, the home screen shows every Gurdwara channel within the 
 
 #### FR-28 - All channels (M)
 
-When no location is set (the user hasn't shared their location or typed a place) and nothing is being searched, the home screen shows every channel in the community list, except those the admin has removed (FR-37), so it is never empty and the user can browse without knowing what to search for. Live channels come first; the rest are grouped by country and city and sorted by name, with channels not linked to a Gurdwara in their own group at the end. The list loads about 20 to 30 channels at a time, on request, rather than scrolling endlessly.
+When no location is set (the user hasn't shared their location or typed a place) and nothing is being searched, the home screen shows every channel in the community list, except those the admin has removed (FR-37), so it is never empty and the user can browse without knowing what to search for. Live channels come first; the rest are grouped by country, then by town or city, and sorted by name, with channels not linked to a Gurdwara in their own group at the end. The list loads about 20 to 30 channels at a time, on request, rather than scrolling endlessly.
 
 #### FR-13 - Search channels (M)
 
-The user can find channels by channel name (display name or YouTube title), Gurdwara name or city (the Gurdwara's place, FR-35), in English or Punjabi, allowing for common spelling variants. Search covers all channels, not only nearby ones, except those the admin has removed (FR-37). Results show live channels first, then the rest, each sorted by name. If the search matches a city, the app offers to make it the user's place (FR-3); if nothing matches, it offers to suggest a channel (FR-14).
+The user can find channels by typing one name at a time, in English or Punjabi, allowing for common spelling variants. Search covers all channels, not only nearby ones, except those the admin has removed (FR-37). How it runs is in [Implementation notes](implementation-notes.md#search).
+
+| The user types | What is listed |
+| --- | --- |
+| A channel name (display name or YouTube title) | Channels with that name |
+| A Gurdwara name | Channels linked to that Gurdwara |
+| A town, city, region or country | Channels of the Gurdwaras there (the Gurdwara's place, FR-35) |
+
+| Order | Location set | No location set |
+| --- | --- | --- |
+| 1. Live channels | Nearest first | By name |
+| 2. The rest | Nearest first | By name |
+
+When a location is set, channels not linked to a Gurdwara have no distance, so they come last in their group, by name. If the search matches a town, the app offers to make it the user's place (FR-3), and when several towns share the name, the offer opens the FR-3 list to pick from; if nothing matches, it offers to suggest a channel (FR-14).
 
 #### FR-6 - Channels in a list (M)
 
@@ -148,7 +172,7 @@ Admin adds a channel by pasting its YouTube URL or channel ID; the system turns 
 
 #### FR-35 - Link a channel to a Gurdwara (M)
 
-Admin links a channel to a Gurdwara by picking one of the existing Gurdwaras or adding a new one with its name and street address, in English and optionally in Punjabi, its exact location and its place. The exact location is set by dropping a pin on a map, or by pasting its coordinates (for example, copied from Google Maps). The place is the Gurdwara's town or city, picked from the app's place list (FR-3), which also gives its region and country in both languages. Once the exact location is set, the nearest place in the list is filled in, and the admin can change it.
+Admin links a channel to a Gurdwara by picking one of the existing Gurdwaras or adding a new one with its name and street address, in English and optionally in Punjabi, its exact location and its place. The exact location is set by dropping a pin on a map, or by pasting its coordinates (for example, copied from Google Maps). The place is the Gurdwara's town or city, picked from the app's place list (FR-3), which also gives its region and country in both languages. Once the exact location is set, the nearest place in the list is filled in. The admin can change it with the same search as FR-3, where distances are measured from the exact location.
 
 #### FR-36 - Edit Gurdwara details (M)
 

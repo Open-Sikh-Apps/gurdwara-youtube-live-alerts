@@ -1,6 +1,6 @@
 # Normalization
 
-Dec 19, 2026
+Dec 30, 2026
 
 This page checks the [Logical data model](logical-data-model.md) against the first three normal forms, so that each fact is stored once and no insert, update or delete can leave copies that disagree. It first works through one example from an unnormalized table to 3NF, then checks every one of the 16 tables, then lists the cases that look like problems but aren't. It stops at 3NF; BCNF, 4NF and 5NF are not covered.
 
@@ -29,7 +29,7 @@ SAVED_LIST
 | u-01 | pa | 5913490 | Calgary | UC…A, UC…B | UC…A: GS North East / ਗੁਰਦੁਆਰਾ ਨੌਰਥ ਈਸਟ; UC…B: North East Hall 2 | 1 Calgary, 1 Calgary | on, off |
 | u-02 | en | 5946768 | Edmonton | UC…A | UC…A: GS North East / ਗੁਰਦੁਆਰਾ ਨੌਰਥ ਈਸਟ | 1 Calgary | off |
 
-Cells hold lists (Saved_Channels, Bells), lists of lists (Display_Names) and several facts at once (Gurdwara holds an ID and a city). Finding everyone with UC…A saved means searching inside text, and the lists can fall out of step: nothing ties the second bell to the second channel.
+Cells hold lists (Saved_Channels, Bells), lists of lists (Display_Names) and several facts at once (Gurdwara holds an ID and a town). Finding everyone with UC…A saved means searching inside text, and the lists can fall out of step: nothing ties the second bell to the second channel.
 
 ### 1NF: one atomic value per cell
 
@@ -37,7 +37,7 @@ Each list item gets its own row and each mixed cell is split into its own column
 
 SAVED_LIST
 
-| <ins>Account_ID</ins> | Language | Place_ID | Place_Name | <ins>Channel_ID</ins> | YouTube_Title | Gurdwara_ID | Gurdwara_City | <ins>Name_Language</ins> | Display_Name | Notify |
+| <ins>Account_ID</ins> | Language | Place_ID | Place_Name | <ins>Channel_ID</ins> | YouTube_Title | Gurdwara_ID | Gurdwara_Town | <ins>Name_Language</ins> | Display_Name | Notify |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | u-01 | pa | 5913490 | Calgary | UC…A | Gurdwara Sahib North East Calgary LIVE | 1 | Calgary | en | GS North East | true |
 | u-01 | pa | 5913490 | Calgary | UC…A | Gurdwara Sahib North East Calgary LIVE | 1 | Calgary | pa | ਗੁਰਦੁਆਰਾ ਨੌਰਥ ਈਸਟ | true |
@@ -58,14 +58,14 @@ The functional dependencies in the 1NF table are:
 | Dependency | Depends on |
 | --- | --- |
 | Account_ID → Language, Place_ID, Place_Name | Part of the key |
-| Channel_ID → YouTube_Title, Gurdwara_ID, Gurdwara_City | Part of the key |
+| Channel_ID → YouTube_Title, Gurdwara_ID, Gurdwara_Town | Part of the key |
 | Channel_ID, Name_Language → Display_Name | Part of the key |
 | Account_ID, Channel_ID → Notify | Part of the key |
 
 Nothing depends on the whole key, so every non-key attribute is a partial dependency. Each group moves to a table keyed by exactly what it depends on:
 
 - ACCOUNT (<ins>Account_ID</ins>, Language, Place_ID, Place_Name)
-- CHANNEL (<ins>Channel_ID</ins>, YouTube_Title, Gurdwara_ID, Gurdwara_City)
+- CHANNEL (<ins>Channel_ID</ins>, YouTube_Title, Gurdwara_ID, Gurdwara_Town)
 - CHANNEL_DISPLAY_NAME (<ins>Channel_ID#</ins>, <ins>Language</ins>, Display_Name)
 - SAVED_CHANNEL (<ins>Account_ID#</ins>, <ins>Channel_ID#</ins>, Notify)
 
@@ -76,14 +76,14 @@ The full row (u-01, UC…A, en) is still there: join the four tables on their ke
 Two dependencies are still left in the 2NF tables:
 
 - Account_ID → Place_ID → Place_Name. The name belongs to the place, not the account: every account near Calgary repeats "Calgary", and renaming the place (or adding its Punjabi name) means changing every one of those accounts.
-- Channel_ID → Gurdwara_ID → Gurdwara_City. The city belongs to the Gurdwara: UC…A and UC…B both say Calgary, and fixing it means changing every channel of that Gurdwara. The same holds for the Gurdwara's name, address and location.
+- Channel_ID → Gurdwara_ID → Gurdwara_Town. The town belongs to the Gurdwara: UC…A and UC…B both say Calgary, and fixing it means changing every channel of that Gurdwara. The same holds for the Gurdwara's name, address and location.
 
 Each moves to a table keyed by its determinant:
 
 - PLACE (<ins>Place_ID</ins>, …) with PLACE_DETAILS (<ins>Place_ID#</ins>, <ins>Language</ins>, Place_Name, …)
 - GURDWARA (<ins>Gurdwara_ID</ins>, …) with GURDWARA_DETAILS (<ins>Gurdwara_ID#</ins>, <ins>Language</ins>, Gurdwara_Name, Street_Address)
 
-Moving the city into GURDWARA would only repeat the problem one level down: a city's name belongs to the city, and every Gurdwara record in Calgary would repeat it. So GURDWARA keeps Place_ID#, the town it is in, and the city's name, region and country come from PLACE_DETAILS in either language. ACCOUNT and CHANNEL likewise keep only the foreign keys Place_ID# and Gurdwara_ID#. Finally, the specialization splits the account: Language stays on ACCOUNT, while Place_ID# and the GPS location go to USER. These are exactly the tables in the logical model.
+Moving the town into GURDWARA would only repeat the problem one level down: a town's name belongs to the town, and every Gurdwara record in Calgary would repeat it. So GURDWARA keeps Place_ID#, the town it is in, and the town's name, region and country come from PLACE_DETAILS in either language. ACCOUNT and CHANNEL likewise keep only the foreign keys Place_ID# and Gurdwara_ID#. Finally, the specialization splits the account: Language stays on ACCOUNT, while Place_ID# and the GPS location go to USER. These are exactly the tables in the logical model.
 
 ## Checking every table
 
