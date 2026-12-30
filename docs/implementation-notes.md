@@ -97,6 +97,23 @@ What each search lists, and in what order, is in FR-3 (towns) and FR-13 (channel
 - **Distance:** measured from the point in the `user_location` view ([Physical data model](physical-data-model.md)), or from the Gurdwara's exact location when the admin picks its place (FR-35). It is worked out only for the matches, so sorting by it needs no index.
 - **Speed:** search times and index sizes, measured on a local database, are in [Tech stack: Place list](tech-stack.md#place-list). Before launch, time a search for a large country on Supabase itself.
 
+## Lists on screen
+
+Every query behind a list on screen sets its own limit and a fixed sort order ending in a unique key, so rows with the same name or distance always come in the same order. A list that can grow loads in pages, with more on request:
+
+| List | How it loads |
+| --- | --- |
+| Every channel (FR-28) | In pages of the size FR-28 gives |
+| Nearby channels (FR-5), channel search (FR-13) and saved channels (FR-11) | In pages of the same size |
+| Place search (FR-3) | A short first page, then more on request, since a large country can match thousands of towns ([Tech stack: Place list](tech-stack.md#place-list)) |
+| Suggestions to review (FR-20) and the activity log (FR-29) | In pages, suggestions grouped by channel before they are split into pages |
+
+- **Sorting and grouping:** done in the database, before the limit; sorting only the rows already loaded would put them in the wrong order.
+- **Saved channel counts:** the numbers FR-11 shows are counted in the database, since the app may have loaded only the first page.
+- **Live channels between pages:** a channel that goes live moves to the top of its list, so the next page can repeat a channel or skip one. The app shows each channel once, and reloads the list from the start when live statuses change.
+- **`max_rows`:** `supabase/config.jsonc` caps every Data API response at 100 rows ([PostgREST: db-max-rows](https://docs.postgrest.org/en/stable/references/configuration.html#db-max-rows)). It is only a safety net: no list relies on it, and the hosted project uses the same value.
+- **Server functions that need every row:** the cap also applies to `supabase-js` in an Edge Function, even with the admin key, and cuts the result without an error. A function that works across all rows, such as `rssBackup` over every channel, connects to Postgres directly instead ([Supabase: connect to Postgres](https://supabase.com/docs/guides/functions/connect-to-postgres)).
+
 ## Hosting
 
 - **Supabase Free plan pausing:** Supabase pauses a Free plan project that has too little database activity over a week. The every-minute `checkStreams` job queries the database, which should count as activity, but only a paid plan is never paused. Check this on the Free plan before launch.
