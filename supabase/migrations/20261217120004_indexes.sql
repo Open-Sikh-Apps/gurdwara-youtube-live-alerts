@@ -1,22 +1,23 @@
 -- Indexes beyond the primary keys and unique columns.
 
--- Foreign keys, which Postgres doesn't index by itself.
+-- Foreign keys, which Postgres doesn't index by itself. One that can be empty
+-- indexes only the rows that have it.
 create index on public.app_user (place_id) where place_id is not null;
 create index on public.client (account_id);
 create index on public.gurdwara (place_id);
-create index on public.channel (gurdwara_id);
+create index on public.channel (gurdwara_id) where gurdwara_id is not null;
 create index on public.saved_channel (channel_id);
 create index on public.stream (channel_id);
 create index on public.suggestion (account_id, submitted_at); -- also the daily limit
-create index on public.suggestion (channel_id);
-create index on public.suggestion (action_id);
-create index on public.admin_action (admin_id);
-create index on public.admin_action (channel_id);
-create index on public.admin_action (gurdwara_id);
-create index on public.notification (account_id);
-create index on public.notification (video_id);
-create index on public.notification (suggestion_id);
-create index on public.notification (channel_id);
+create index on public.suggestion (channel_id) where channel_id is not null;
+create index on public.suggestion (action_id) where action_id is not null;
+create index on public.admin_action (admin_id) where admin_id is not null;
+create index on public.admin_action (channel_id) where channel_id is not null;
+create index on public.admin_action (gurdwara_id) where gurdwara_id is not null;
+create index on public.notification (account_id) where account_id is not null;
+create index on public.notification (video_id) where video_id is not null;
+create index on public.notification (suggestion_id) where suggestion_id is not null;
+create index on public.notification (channel_id) where channel_id is not null;
 
 -- An account has at most one pending suggestion per channel (FR-14). Starting with
 -- channel_key, it also finds a whole pending group (FR-20).
