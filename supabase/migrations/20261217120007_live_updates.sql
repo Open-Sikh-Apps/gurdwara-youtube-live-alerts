@@ -35,7 +35,6 @@ returns trigger language plpgsql security definer set search_path = ''
 as $$
 declare
   location_fields constant text[] := array['gps_latitude', 'gps_longitude', 'place_id'];
-  before_change jsonb := case when tg_op <> 'INSERT' then to_jsonb(old) end;
   record jsonb := case when tg_op = 'DELETE' then to_jsonb(old) else to_jsonb(new) end;
   payload jsonb;
 begin
@@ -50,7 +49,9 @@ begin
   payload := jsonb_build_object('operation', lower(tg_op), 'record', record - location_fields);
   if tg_table_name = 'app_user' then
     payload := payload || jsonb_build_object(
-      'location_changed', record - 'search_radius' <> before_change - 'search_radius'
+      'location_changed',
+      (old.gps_latitude, old.gps_longitude, old.place_id)
+        is distinct from (new.gps_latitude, new.gps_longitude, new.place_id)
     );
   end if;
   perform realtime.send(payload, tg_table_name, 'user:' || (record ->> 'account_id'), true);
