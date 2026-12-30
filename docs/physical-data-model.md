@@ -61,7 +61,15 @@ Every device signs in, anonymously at first (FR-1), so the app always has an acc
 | ADMIN_ACTION, NOTIFICATION | | Reads all | Reads and adds; deletes old notifications |
 | WEBSUB_SUBSCRIPTION, `youtube_quota_usage` | | | Full |
 
-**Admin changes, sending a suggestion, registering a device for alerts, saving or unsaving a channel, turning its bell on or off, and changing the language** go through server functions, never straight to the tables. A change is then always saved with its ADMIN_ACTION row, and a device's FCM topics are changed along with whatever decides them ([Implementation notes](implementation-notes.md#topic-subscriptions)). Only the location and distance are changed directly, since nothing outside the database depends on them. What server functions do about changes at the same moment is in [Implementation notes](implementation-notes.md#changes-at-the-same-moment). Each function is added with the feature that uses it.
+**Changes that go through server functions,** never straight to the tables:
+
+- admin changes, so each is always saved with its ADMIN_ACTION row;
+- sending a suggestion;
+- registering and unregistering a device for alerts, signing out included;
+- saving or unsaving a channel, turning its bell on or off, and changing the language;
+- merging an account at sign-in, and deleting an account.
+
+Several of these also change FCM topics; which, and how, is in [Implementation notes](implementation-notes.md#topic-subscriptions). Only the location and distance are changed directly, since nothing outside the database depends on them. What server functions do about changes at the same moment is in [Implementation notes](implementation-notes.md#changes-at-the-same-moment). Each function is added with the feature that uses it.
 
 **Triggers and scheduled jobs that call an Edge Function** (the `admins` topic, `checkStreams`, `rssBackup`, `syncSubscriptions` and deleting stale Clients) are added in a new migration along with that function. What they do is in [Implementation notes](implementation-notes.md#topic-subscriptions) and the [Tech stack](tech-stack.md#backend-supabase).
 
