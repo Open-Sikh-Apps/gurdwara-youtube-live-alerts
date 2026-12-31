@@ -243,6 +243,26 @@ Its secrets are in a GitHub [environment](https://docs.github.com/en/actions/ref
 | `SUPABASE_ACCESS_TOKEN` | Signs the CLI in to Supabase |
 | `SUPABASE_DB_PASSWORD` | The hosted database's password |
 
+## Settings that come with the code
+
+Some settings in `supabase/config.jsonc` are added together with the code that needs them. They go in the shared part of the file:
+
+| Setting | Added with | Value |
+| --- | --- | --- |
+| `functions`: the WebSub callback's `verify_jwt` | The callback function | `false`. Edge Functions [refuse requests without a valid sign-in token](https://supabase.com/docs/guides/functions/function-configuration) by default, and YouTube's hub doesn't send one. The function checks the hub's signature (`X-Hub-Signature`) itself instead and ignores pings that fail it (NFR-16; [WebSub: signature validation](https://www.w3.org/TR/websub/#signature-validation)). It applies to the hosted project too, when the function is deployed |
+| `auth.external.google` | Google sign-in | `enabled` is `true`, with the client IDs and the secret as in [the `remotes` block](#the-remotes-block), and `skip_nonce_check` is `false` |
+| `auth.external.apple` | Apple sign-in on iOS | `enabled` is `true`, with the iOS app's bundle ID as `client_id`. Native sign-in needs no secret |
+
+**Testing sign-in locally** (anonymous sign-in works without any of this):
+
+- **Google in a browser:** `http://127.0.0.1:54321/auth/v1/callback` is added to the web client's authorized redirect URIs in Google Cloud ([Supabase: Google sign-in](https://supabase.com/docs/guides/auth/social-login/auth-google)).
+- **Google's nonce check:** it is skipped only if the sign-in library turns out not to handle the nonce, which the tests on real phones will show ([Tech stack](tech-stack.md)). If it has to be skipped locally only, the `remotes` block sets it back to `false`.
+- **Apple on iOS:** works with the local stack, since native sign-in has no return address.
+- **Apple on Android and the website:** tested on the hosted project, since Apple's browser sign-in [returns only to an HTTPS address with a domain name](https://developer.apple.com/documentation/signinwithapplerestapi/request-an-authorization-to-the-sign-in-with-apple-server.), not `localhost` or an IP address. To test it against the local stack, an HTTPS tunnel gives the stack such an address; it runs only during the test, since it opens the local stack to the internet.
+- **On a real phone:** the app uses the computer's address on the local network, since `127.0.0.1` on a phone is the phone itself.
+
+The functions' own local secrets, such as `DB_POOLER_URL`, are in `supabase/functions/.env`, which git ignores ([Supabase: function secrets](https://supabase.com/docs/guides/functions/secrets)).
+
 ## Hosting
 
 - **Supabase Free plan pausing:** Supabase pauses a Free plan project that has too little database activity over a week. The every-minute `checkStreams` job queries the database, which should count as activity, but only a paid plan is never paused. Check this on the Free plan before launch.
