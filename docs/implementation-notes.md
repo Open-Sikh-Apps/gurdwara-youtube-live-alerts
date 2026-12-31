@@ -57,7 +57,7 @@ Two requests can touch the same rows at once. The database itself protects its [
 
 Live updates on screen (NFR-25) use Supabase Realtime Broadcast ([Tech stack](tech-stack.md)), so no table is needed for them:
 
-- Every app joins a shared private `live` topic, open to any signed-in account, anonymous included, and its account's private `user:<Account ID>` topic. Policies on `realtime.messages` allow this and let an account join only its own `user:` topic. Apps can listen but never send. In the project's Realtime settings, "Allow public access" is turned off, so that only private topics exist.
+- Every app joins a shared private `live` topic, open to any signed-in account, anonymous included, and its account's private `user:<Account ID>` topic. Policies on `realtime.messages` allow this and let an account join only its own `user:` topic. Apps can listen but never send. "Allow public access" is turned off in the hosted project ([Hosted project settings](#hosted-project-settings)), so that only private topics exist.
 - Each `checkStreams` run that finds channels going live or going offline sends one message on `live` covering all of them, then the go-live alerts; a run with no changes sends nothing. Why in that order is in [Live status checking](live-status-checking.md#go-live-alerts), rule 8.
 - Triggers on CHANNEL, CHANNEL_DISPLAY_NAME, GURDWARA and GURDWARA_DETAILS send admin edits to `live`, and triggers on SAVED_CHANNEL, USER and ACCOUNT send the account's own changes to its `user:` topic, with `realtime.send`. Each message carries the changed row, and an update that changes nothing sends nothing. A location change is sent only as "the location changed", without the location, because Realtime keeps messages for about 3 days and a location is deleted with its account (NFR-31); the other devices then read it from the database. After an account merge (FR-1), the server sends one reload message to the account's topic.
 
@@ -111,7 +111,7 @@ Every query behind a list on screen sets its own limit and a fixed sort order en
 - **Sorting and grouping:** done in the database, before the limit; sorting only the rows already loaded would put them in the wrong order.
 - **Saved channel counts:** the numbers FR-11 shows are counted in the database, since the app may have loaded only the first page.
 - **Live channels between pages:** a channel that goes live moves to the top of its list, so the next page can repeat a channel or skip one. The app shows each channel once, and reloads the list from the start when live statuses change.
-- **`max_rows`:** `supabase/config.jsonc` caps every Data API response at 100 rows ([PostgREST: db-max-rows](https://docs.postgrest.org/en/stable/references/configuration.html#db-max-rows)). It is only a safety net: no list relies on it, and the hosted project uses the same value.
+- **`max_rows`:** `supabase/config.jsonc` caps every Data API response at 100 rows ([PostgREST: db-max-rows](https://docs.postgrest.org/en/stable/references/configuration.html#db-max-rows)). It is only a safety net: no list relies on it. The hosted project gets the same value ([Hosted project settings](#hosted-project-settings)).
 - **Server functions:** the cap applies to them too when they use `supabase-js` ([Database access from server functions](#database-access-from-server-functions)).
 
 ## Database access from server functions
@@ -128,6 +128,34 @@ A direct connection follows these rules:
 - **Values as parameters:** values are always passed as query parameters, never joined into the SQL text.
 
 Either way in, `service_role` skips the row-level access rules. So a function that acts for a user first checks who is calling, and takes the account from the sign-in, never from the request's contents.
+
+## Hosted project settings
+
+What to set up when the hosted Supabase project is created. The tables, extensions and access rules come from the migrations. Settings that `supabase/config.jsonc` holds are sent with `npx supabase config push`, which shows every difference and asks before it changes anything; `npx supabase config diff` shows them without changing anything.
+
+**From `config.jsonc`,** to check in the diff before pushing:
+
+| Setting | Value | Why |
+| --- | --- | --- |
+| Max rows | 100 | [Lists on screen](#lists-on-screen) |
+| Automatically expose new tables | Off | Each table is granted explicitly ([Physical data model](physical-data-model.md#who-can-do-what)) |
+| Anonymous sign-ins, and their hourly limit | On, with the limit in NFR-28 | FR-1, NFR-28 |
+| Email sign-in | Off | The app has only anonymous, Google and Apple sign-in (FR-1) |
+| Manual identity linking | On | An anonymous account can be linked to Google or Apple ([Tech stack](tech-stack.md)) |
+| Site URL and redirect URLs | The website's address | The file's own values are for local development, so the hosted ones go in a [`remotes` block](https://supabase.com/docs/guides/local-development/cli/config) for the project, never in the shared part |
+
+**By hand,** in the Supabase dashboard unless the table says otherwise:
+
+| Setting | Value | Why |
+| --- | --- | --- |
+| Realtime: [Allow public access](https://supabase.com/docs/guides/realtime/settings) | Off (it starts on) | [Live updates on screen](#live-updates-on-screen) |
+| Auth: Google and Apple sign-in | On, with the IDs and secrets from Google and Apple | FR-1 |
+| Auth: [CAPTCHA protection](https://supabase.com/docs/guides/auth/auth-captcha) | Turnstile, with the secret key from Cloudflare | NFR-28 |
+| Edge Function secrets | The ones listed in the [Tech stack](tech-stack.md#backend-supabase) | NFR-15, NFR-16 |
+| ADMIN rows | One for each admin, once they have signed in with Google or Apple | [Conceptual ERD](conceptual-erd.md) |
+| Google Cloud console: budget alert | On | NFR-26 |
+
+Secrets are never written in this repository. `seed.sql` is sample data and is never loaded into the hosted project.
 
 ## Hosting
 

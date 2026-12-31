@@ -7,7 +7,7 @@ The Supabase project: the Postgres schema as migrations, sample data and tests. 
 | `migrations/` | The schema, applied in order of file name. A migration that is on `main` is never edited; a change is a new migration |
 | `seed.sql` | Made-up sample rows for local development, never loaded in production |
 | `tests/` | pgTAP tests of the integrity rules, access rules, views and cleanup |
-| `config.jsonc` | Settings of the local Supabase stack |
+| `config.jsonc` | Settings of the local Supabase stack, most of them also for the hosted project ([Hosted project settings](../docs/implementation-notes.md#hosted-project-settings)) |
 
 With Docker running:
 
