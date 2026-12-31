@@ -125,6 +125,7 @@ A direct connection follows these rules:
 
 - **Only the server's access:** each transaction starts with `set local role service_role`, so the server's grants apply ([Physical data model](physical-data-model.md#who-can-do-what)). Without it, the function would act as `postgres`, which owns the tables and isn't held to those grants.
 - **Few connections:** it goes through the pooler in transaction mode, with one connection per function instance and prepared statements turned off, since the database allows only a limited number of connections ([Supabase: connecting to Postgres](https://supabase.com/docs/guides/database/connecting-to-postgres)).
+- **The pooler's address:** functions read it from our own secret, `DB_POOLER_URL`, never from the built-in `SUPABASE_DB_URL`, which goes straight to Postgres and skips the pooler. Locally it holds the address of the local pooler, which `supabase/config.jsonc` turns on; its user name is `postgres.pooler-dev`, since the pooler refuses plain `postgres`.
 - **Values as parameters:** values are always passed as query parameters, never joined into the SQL text.
 
 Either way in, `service_role` skips the row-level access rules. So a function that acts for a user first checks who is calling, and takes the account from the sign-in, never from the request's contents.
@@ -152,6 +153,7 @@ What to set up when the hosted Supabase project is created. The tables, extensio
 | Auth: Google and Apple sign-in | On, with the IDs and secrets from Google and Apple | FR-1 |
 | Auth: [CAPTCHA protection](https://supabase.com/docs/guides/auth/auth-captcha) | Turnstile, with the secret key from Cloudflare | NFR-28 |
 | Edge Function secrets | The ones listed in the [Tech stack](tech-stack.md#backend-supabase) | NFR-15, NFR-16 |
+| Edge Function secret `DB_POOLER_URL` | The transaction pooler's address, from the project's connection details | [Database access from server functions](#database-access-from-server-functions) |
 | ADMIN rows | One for each admin, once they have signed in with Google or Apple | [Conceptual ERD](conceptual-erd.md) |
 | Google Cloud console: budget alert | On | NFR-26 |
 
