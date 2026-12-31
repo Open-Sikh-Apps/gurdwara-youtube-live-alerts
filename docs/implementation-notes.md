@@ -1,6 +1,6 @@
 # Implementation notes
 
-Dec 30, 2026
+Dec 31, 2026
 
 How we plan to build things that the requirements leave open. What the app must do is in the [functional](functional-requirements.md) and [non-functional requirements](non-functional-requirements.md), and the tools are in the [Tech stack](tech-stack.md); each note here links to the requirement it serves.
 
@@ -126,7 +126,7 @@ A direct connection follows these rules:
 - **Only the server's access:** each transaction starts with `set local role service_role`, so the server's grants apply ([Physical data model](physical-data-model.md#who-can-do-what)). Without it, the function would act as `postgres`, which owns the tables and isn't held to those grants.
 - **Few connections:** it goes through the pooler in transaction mode, with prepared statements turned off, since the database allows only a limited number of connections ([Supabase: connecting to Postgres](https://supabase.com/docs/guides/database/connecting-to-postgres)). The client is created once, at the top of the function's file, with a pool of one connection, so all requests on one function instance share it.
 - **Nothing kept between transactions:** the pooler can give each transaction a different connection, so settings and locks last for one transaction only (`set local`, `pg_advisory_xact_lock`).
-- **Encrypted:** on the hosted project, the client requires SSL.
+- **Encrypted:** on the hosted project, the client requires SSL, and the database refuses connections without it ([Hosted project settings](#hosted-project-settings)).
 - **The pooler's address:** functions read it from our own secret, `DB_POOLER_URL`, never from the built-in `SUPABASE_DB_URL`, which goes straight to Postgres and skips the pooler. Locally it holds the address of the local pooler, which `supabase/config.jsonc` turns on; its user name is `postgres.pooler-dev`, since the pooler refuses plain `postgres`.
 - **Values as parameters:** values are always passed as query parameters, never joined into the SQL text.
 
@@ -158,6 +158,8 @@ Tables are never changed in the dashboard: the hosted database would no longer m
 | Email sign-in | Off | The app has only anonymous, Google and Apple sign-in (FR-1) |
 | Manual identity linking | On | An anonymous account can be linked to Google or Apple ([Tech stack](tech-stack.md)) |
 | Site URL and redirect URLs | The website's address, and the app's own link for coming back from browser sign-in | The file's own values are for local development, so the hosted ones go in [the `remotes` block](#the-remotes-block), never in the shared part |
+| SSL enforcement | On, in [the `remotes` block](#the-remotes-block) | The database and its pooler [refuse unencrypted connections](https://supabase.com/docs/guides/platform/ssl-enforcement), whichever client connects. Set when the project is created, since changing it closes every connection through the shared pooler |
+| Network restrictions | Not used (`enabled` is `false`, so a push leaves them alone) | An allowlist of IP addresses would [cut off Edge Functions' direct access to the database](https://supabase.com/docs/guides/platform/network-restrictions), which [server functions need](#database-access-from-server-functions) |
 | Google and Apple sign-in | On, with the IDs and secrets from Google and Apple, in [the `remotes` block](#the-remotes-block) | FR-1. The shared part declares Apple as off for local development, so a push would turn off an Apple sign-in that was turned on in the dashboard |
 
 **By hand,** in the Supabase dashboard unless the table says otherwise:
@@ -200,8 +202,12 @@ A [`remotes` block](https://supabase.com/docs/guides/local-development/cli/confi
         }
       }
     },
-    // Sample rows are never loaded into the hosted project.
-    "db": { "seed": { "enabled": false, "sql_paths": [] } }
+    "db": {
+      // Local connections don't use SSL, so this is set only here.
+      "ssl_enforcement": { "enabled": true },
+      // Sample rows are never loaded into the hosted project.
+      "seed": { "enabled": false, "sql_paths": [] }
+    }
   }
 }
 ```
