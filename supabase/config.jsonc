@@ -123,7 +123,8 @@
   // Email testing server. Emails sent with the local dev setup are not actually sent - rather, they
   // are monitored, and you can view the emails that would have been sent from the web interface.
   "local_smtp": {
-    "enabled": true,
+    // Off: the app sends no emails, since email sign-in is off (FR-1).
+    "enabled": false,
     // Port to use for the email testing server web interface.
     "port": 54324,
     // Uncomment to expose additional ports for testing user applications that send emails.
@@ -134,7 +135,8 @@
   },
 
   "storage": {
-    "enabled": true,
+    // Off: the app stores no files; channel logos are YouTube image addresses.
+    "enabled": false,
     // The maximum file size allowed (e.g. "5MB", "500KB").
     "file_size_limit": "50MiB",
 
