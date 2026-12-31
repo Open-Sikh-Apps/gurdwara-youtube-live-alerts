@@ -124,7 +124,9 @@ Every query behind a list on screen sets its own limit and a fixed sort order en
 A direct connection follows these rules:
 
 - **Only the server's access:** each transaction starts with `set local role service_role`, so the server's grants apply ([Physical data model](physical-data-model.md#who-can-do-what)). Without it, the function would act as `postgres`, which owns the tables and isn't held to those grants.
-- **Few connections:** it goes through the pooler in transaction mode, with one connection per function instance and prepared statements turned off, since the database allows only a limited number of connections ([Supabase: connecting to Postgres](https://supabase.com/docs/guides/database/connecting-to-postgres)).
+- **Few connections:** it goes through the pooler in transaction mode, with prepared statements turned off, since the database allows only a limited number of connections ([Supabase: connecting to Postgres](https://supabase.com/docs/guides/database/connecting-to-postgres)). The client is created once, at the top of the function's file, with a pool of one connection, so all requests on one function instance share it.
+- **Nothing kept between transactions:** the pooler can give each transaction a different connection, so settings and locks last for one transaction only (`set local`, `pg_advisory_xact_lock`).
+- **Encrypted:** on the hosted project, the client requires SSL.
 - **The pooler's address:** functions read it from our own secret, `DB_POOLER_URL`, never from the built-in `SUPABASE_DB_URL`, which goes straight to Postgres and skips the pooler. Locally it holds the address of the local pooler, which `supabase/config.jsonc` turns on; its user name is `postgres.pooler-dev`, since the pooler refuses plain `postgres`.
 - **Values as parameters:** values are always passed as query parameters, never joined into the SQL text.
 
