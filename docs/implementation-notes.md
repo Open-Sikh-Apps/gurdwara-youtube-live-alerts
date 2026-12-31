@@ -28,7 +28,7 @@ Go-live and new-suggestion alerts go to FCM topics (Push_Topics and `admins` in 
 - **A language change** (FR-16): every push ID of the account is unsubscribed from the topics of its bell-on channels in all languages, then subscribed in the new one. This works for any number of languages and reaches phones that are offline.
 - **An account merge at sign-in** (FR-1): the moved device's push ID is first unsubscribed from the topics of all the bell-on channels it had while anonymous, including any channel the merge had no room for. It is then subscribed to the topics of all the account's bell-on channels after the merge, in the account's language, plus `admins` for an admin account. The account's other devices keep their subscriptions and are added only to the topics of bells the merge turned on: those of channels moved to the account with their bell on, and of channels saved in both whose bell was on only in the anonymous account. The steps before this are in [Account merge at sign-in](#account-merge-at-sign-in).
 - **Admin rights added or removed:** when the owner adds or deletes an ADMIN row, a database trigger calls an Edge Function through pg\_net that subscribes or unsubscribes every push ID of that account on `admins` ([Tech stack](tech-stack.md#backend-supabase)).
-- **Unregistering** (FR-10), including signing out (FR-34): the device's push ID is taken off all of its topics and its Client is deleted. Deleting an account does this for every device first, as below.
+- **Unregistering** (FR-10), including signing out (FR-34): the device's push ID is taken off all of its topics and its Client is deleted. Deleting an account does this for every device first ([Deleting an account](#deleting-an-account)).
 
 ## No duplicate alerts
 
