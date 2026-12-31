@@ -14,6 +14,7 @@ Each fact has one home. Other files link to it instead of repeating it.
 | How we plan to build things that aren't requirements | [Implementation notes](docs/implementation-notes.md) |
 | WebSub, check timing and go-live alert rules | [Live status checking](docs/live-status-checking.md) |
 | Data model | [Conceptual ERD](docs/conceptual-erd.md) (entities and relationships), [Logical data model](docs/logical-data-model.md) (tables, keys and integrity rules), [Normalization](docs/normalization.md), [Physical data model](docs/physical-data-model.md) (how it is built in Postgres; the schema itself is `supabase/migrations`) |
+| Local and hosted Supabase settings | `supabase/config.jsonc`; what the hosted project needs, and why, is in [Implementation notes](docs/implementation-notes.md#hosted-project-settings) |
 | Actors and use cases | [Use case diagram](docs/use-case-diagram.md) |
 | Screens and their wording | The design canvas linked from the README (not in this repository) |
 
@@ -49,6 +50,14 @@ The files in `diagrams/` are `.drawio.svg`: an SVG picture with the draw.io sour
 - Helper and trigger functions go in the `private` schema, with execute revoked from `public`. Grant each table to each role explicitly.
 - In a server function, unlink rows and delete their parent in separate statements (one transaction), since `restrict` checks after each statement.
 - Every new rule or access change gets pgTAP tests in `supabase/tests`, both ways: a named check that a valid row is accepted, and one for each way of breaking the rule (each branch of a `case`). Rows inserted as setup don't count as the valid case. A refusal test uses `throws_like` with the constraint's name, so it proves the right rule refused the row.
+
+## Supabase settings
+
+- The shared part of `supabase/config.jsonc` is for local development, and a config push sends it to the hosted project too. A value that differs there goes in [the `remotes` block](docs/implementation-notes.md#the-remotes-block).
+- When a setting is changed from its default, add a comment with the reason, or a pointer to it.
+- Never write a secret in the file: use `env(…)`. The values go in files git ignores (`supabase/.env.local`, and `supabase/functions/.env` for the functions).
+- After changing the file, restart the local stack and run the lint and tests. GitHub Actions starts only the database, so it doesn't check the other services.
+- Never run `config push` or change the hosted project without the maintainer's okay.
 
 ## Git and pull requests
 
