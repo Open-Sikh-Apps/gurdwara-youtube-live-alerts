@@ -112,7 +112,22 @@ Every query behind a list on screen sets its own limit and a fixed sort order en
 - **Saved channel counts:** the numbers FR-11 shows are counted in the database, since the app may have loaded only the first page.
 - **Live channels between pages:** a channel that goes live moves to the top of its list, so the next page can repeat a channel or skip one. The app shows each channel once, and reloads the list from the start when live statuses change.
 - **`max_rows`:** `supabase/config.jsonc` caps every Data API response at 100 rows ([PostgREST: db-max-rows](https://docs.postgrest.org/en/stable/references/configuration.html#db-max-rows)). It is only a safety net: no list relies on it, and the hosted project uses the same value.
-- **Server functions that need every row:** the cap also applies to `supabase-js` in an Edge Function, even with the admin key, and cuts the result without an error. A function that works across all rows, such as `rssBackup` over every channel, connects to Postgres directly instead ([Supabase: connect to Postgres](https://supabase.com/docs/guides/functions/connect-to-postgres)).
+- **Server functions:** the cap applies to them too when they use `supabase-js` ([Database access from server functions](#database-access-from-server-functions)).
+
+## Database access from server functions
+
+| Way in | Used for |
+| --- | --- |
+| `supabase-js` | Simple reads and writes of a few rows. It goes through the Data API, so `max_rows` ([Lists on screen](#lists-on-screen)) cuts its results without an error, even with the admin key |
+| A direct Postgres connection ([Supabase: connect to Postgres](https://supabase.com/docs/guides/functions/connect-to-postgres)) | Jobs that need every row, such as `rssBackup` over every channel, and changes that need several steps or locks in one transaction ([Changes at the same moment](#changes-at-the-same-moment)) |
+
+A direct connection follows these rules:
+
+- **Only the server's access:** each transaction starts with `set local role service_role`, so the server's grants apply ([Physical data model](physical-data-model.md#who-can-do-what)). Without it, the function would act as `postgres`, which owns the tables and isn't held to those grants.
+- **Few connections:** it goes through the pooler in transaction mode, with one connection per function instance and prepared statements turned off, since the database allows only a limited number of connections ([Supabase: connecting to Postgres](https://supabase.com/docs/guides/database/connecting-to-postgres)).
+- **Values as parameters:** values are always passed as query parameters, never joined into the SQL text.
+
+Either way in, `service_role` skips the row-level access rules. So a function that acts for a user first checks who is calling, and takes the account from the sign-in, never from the request's contents.
 
 ## Hosting
 
