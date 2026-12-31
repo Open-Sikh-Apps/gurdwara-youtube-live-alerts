@@ -134,7 +134,19 @@ Either way in, `service_role` skips the row-level access rules. So a function th
 
 ## Hosted project settings
 
-What to set up when the hosted Supabase project is created. The tables, extensions and access rules come from the migrations. Settings that `supabase/config.jsonc` holds are sent with `npx supabase config push`, which shows every difference and asks before it changes anything; `npx supabase config diff` shows them without changing anything.
+What to set up when the hosted Supabase project is created. The tables, extensions and access rules come from the migrations. Settings that `supabase/config.jsonc` holds are sent with `npx supabase config push`, which shows every difference and asks before it changes anything; `npx supabase config diff` shows them without changing anything. A push leaves alone any setting the file doesn't declare.
+
+**Where each update comes from,** so that every part of the hosted project has one place it is changed from:
+
+| What | Updated from | How |
+| --- | --- | --- |
+| Tables, access rules and other migrations | GitHub Actions, after a merge to `main` | `supabase db push --remote=<project-ref> --yes` ([Deploying migrations](#deploying-migrations)) |
+| Settings in `config.jsonc`, with the Google and Apple secrets | The maintainer's computer | `npx supabase config diff`, then `npx supabase config push` ([The `remotes` block](#the-remotes-block)) |
+| Settings `config.jsonc` doesn't hold | The Supabase dashboard | The "By hand" table below |
+| Place list | The maintainer's computer, about once a year | The script in [Tech stack: Place list](tech-stack.md#place-list) |
+| Sample rows (`seed.sql`) | Never loaded into the hosted project | Local development and tests only |
+
+Tables are never changed in the dashboard: the hosted database would no longer match the migrations.
 
 **From `config.jsonc`,** to check in the diff before pushing:
 
@@ -145,21 +157,85 @@ What to set up when the hosted Supabase project is created. The tables, extensio
 | Anonymous sign-ins, and their hourly limit | On, with the limit in NFR-28 | FR-1, NFR-28 |
 | Email sign-in | Off | The app has only anonymous, Google and Apple sign-in (FR-1) |
 | Manual identity linking | On | An anonymous account can be linked to Google or Apple ([Tech stack](tech-stack.md)) |
-| Site URL and redirect URLs | The website's address | The file's own values are for local development, so the hosted ones go in a [`remotes` block](https://supabase.com/docs/guides/local-development/cli/config) for the project, never in the shared part |
+| Site URL and redirect URLs | The website's address, and the app's own link for coming back from browser sign-in | The file's own values are for local development, so the hosted ones go in [the `remotes` block](#the-remotes-block), never in the shared part |
+| Google and Apple sign-in | On, with the IDs and secrets from Google and Apple, in [the `remotes` block](#the-remotes-block) | FR-1. The shared part declares Apple as off for local development, so a push would turn off an Apple sign-in that was turned on in the dashboard |
 
 **By hand,** in the Supabase dashboard unless the table says otherwise:
 
 | Setting | Value | Why |
 | --- | --- | --- |
 | Realtime: [Allow public access](https://supabase.com/docs/guides/realtime/settings) | Off (it starts on) | [Live updates on screen](#live-updates-on-screen) |
-| Auth: Google and Apple sign-in | On, with the IDs and secrets from Google and Apple | FR-1 |
 | Auth: [CAPTCHA protection](https://supabase.com/docs/guides/auth/auth-captcha) | Turnstile, with the secret key from Cloudflare | NFR-28 |
 | Edge Function secrets | The ones listed in the [Tech stack](tech-stack.md#backend-supabase) | NFR-15, NFR-16 |
 | Edge Function secret `DB_POOLER_URL` | The transaction pooler's address, from the project's connection details | [Database access from server functions](#database-access-from-server-functions) |
 | ADMIN rows | One for each admin, once they have signed in with Google or Apple | [Conceptual ERD](conceptual-erd.md) |
 | Google Cloud console: budget alert | On | NFR-26 |
 
-Secrets are never written in this repository. `seed.sql` is sample data and is never loaded into the hosted project.
+Secrets are never written in this repository.
+
+### The `remotes` block
+
+A [`remotes` block](https://supabase.com/docs/guides/local-development/cli/config) in `supabase/config.jsonc` holds only what differs on the hosted project; everything else comes from the shared part of the file. It is added once the project exists. The values in `<…>` are placeholders:
+
+```jsonc
+"remotes": {
+  "production": {
+    // Not a secret: it is part of the project's URL.
+    "project_id": "<project-ref>",
+    "auth": {
+      "site_url": "https://<website>",
+      "additional_redirect_urls": ["https://<website>", "<app-scheme>://<path>"],
+      "external": {
+        "google": {
+          "enabled": true,
+          // The web client ID first, then the iOS and Android ones.
+          "client_id": "<web-client-id>,<ios-client-id>,<android-client-id>",
+          "secret": "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET)"
+        },
+        "apple": {
+          "enabled": true,
+          // The Services ID first: browser sign-in uses the first one. Then the iOS app's bundle ID.
+          "client_id": "<services-id>,<bundle-id>",
+          "secret": "env(SUPABASE_AUTH_EXTERNAL_APPLE_SECRET)"
+        }
+      }
+    },
+    // Sample rows are never loaded into the hosted project.
+    "db": { "seed": { "enabled": false, "sql_paths": [] } }
+  }
+}
+```
+
+A secret is always an `env(…)` reference. Its value is in `supabase/.env.local` on the maintainer's computer, which git ignores:
+
+| Variable | What it is |
+| --- | --- |
+| `SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET` | The client secret of the Google web client |
+| `SUPABASE_AUTH_EXTERNAL_APPLE_SECRET` | The secret generated from Apple's `.p8` signing key; it expires ([Renewing Apple's secret](#renewing-apples-secret)) |
+
+A push sends a secret whenever it differs from the hosted one, and `config diff` can't show that, since it never reads secret values. So these two are changed only in this file and then pushed, never in the dashboard, or a later push would put the old one back.
+
+### Renewing Apple's secret
+
+Apple's secret [lasts at most 6 months](https://supabase.com/docs/guides/auth/social-login/auth-apple). If it expires, Apple sign-in stops on Android and the website, which use Apple's browser sign-in; on iOS it keeps working, since native sign-in doesn't use the secret. A calendar reminder at 5 months leaves time to renew it:
+
+1. Generate a new secret from the `.p8` signing key.
+2. Put it in `supabase/.env.local` as `SUPABASE_AUTH_EXTERNAL_APPLE_SECRET`.
+3. Run `npx supabase config push`.
+4. Sign in with Apple on the website to check it, and set the next reminder.
+
+The `.p8` key is kept in a password manager, never in this repository.
+
+### Deploying migrations
+
+A GitHub Actions job, added when the hosted project is created, applies new migrations after a merge to `main` that changes them, once the database lint and tests pass. It needs `--yes`, since the CLI can't ask for confirmation there and would stop without changing anything.
+
+Its secrets are in a GitHub [environment](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments) named `production`, open only to `main` and with the maintainer as required reviewer, so a job can't read them until the maintainer approves it:
+
+| Secret | What it is |
+| --- | --- |
+| `SUPABASE_ACCESS_TOKEN` | Signs the CLI in to Supabase |
+| `SUPABASE_DB_PASSWORD` | The hosted database's password |
 
 ## Hosting
 
