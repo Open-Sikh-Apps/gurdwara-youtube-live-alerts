@@ -1,0 +1,28 @@
+name: Database
+
+on:
+  pull_request:
+    paths: ['supabase/**', '.github/workflows/database.yml']
+  push:
+    branches: [main]
+    paths: ['supabase/**', '.github/workflows/database.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Lint and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.6.0
+      - name: Start the database with the migrations and sample rows
+        run: supabase db start
+      - name: Lint
+        run: supabase db lint --schema public,private --level warning --fail-on warning
+      - name: Test
+        run: supabase test db

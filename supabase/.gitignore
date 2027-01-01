@@ -1,0 +1,11 @@
+# Supabase
+.branches
+.temp
+
+# Local secrets of the Edge Functions (functions/.env)
+.env
+
+# dotenvx
+.env.keys
+.env.local
+.env.*.local
