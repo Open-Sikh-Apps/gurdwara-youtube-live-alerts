@@ -95,6 +95,14 @@ select throws_like($$update channel set youtube_channel_id = 'XYtest9' where cha
 -- YouTube data: all of it, or none once the channel is removed
 select throws_like($$insert into channel (youtube_channel_id, youtube_title, youtube_handle, logo_url) values ('UC-test-1', 'T', 'other', 'https://x/9')$$,
   '%channel_youtube_channel_id_key%', 'one YouTube channel is never added twice');
+savepoint shared_handle;
+select lives_ok($$with added as (
+    insert into channel (youtube_channel_id, youtube_title, youtube_handle, logo_url)
+    values ('UC-test-shared', 'T', 'test1', 'https://x/9') returning channel_id)
+  insert into channel_display_name (channel_id, language, name) select channel_id, 'en', 'T' from added$$,
+  'two channels can have the same handle stored');
+select is((select count(*)::int from channel where youtube_handle = 'test1'), 2, 'and both keep it');
+rollback to savepoint shared_handle;
 select throws_like($$update channel set youtube_channel_id = null where channel_id = 800000001$$,
   '%channel_youtube_data_matches_status%', 'an active channel has its youtube_channel_id');
 select throws_like($$update channel set youtube_title = null where channel_id = 800000001$$,

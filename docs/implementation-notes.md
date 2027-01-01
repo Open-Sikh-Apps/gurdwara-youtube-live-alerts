@@ -93,6 +93,7 @@ What each search lists, and in what order, is in FR-3 (towns) and FR-13 (channel
 | --- | --- |
 | A town, region or country (FR-3) | The spelling indexes on Place_Name, Region and Country in PLACE_DETAILS. Towns with Gurdwara channels are the matches that have a Gurdwara with an active channel |
 | A channel or Gurdwara (FR-13) | The spelling indexes on YouTube_Title, Display_Name and Gurdwara_Name |
+| A channel's @handle (FR-13) | What was typed, in lowercase and without a leading `@`, is compared with the start of YouTube_Handle. Spelling mistakes aren't matched, since handles run words together and loose matches would add unrelated channels. It needs no index: with 1,000 channels (NFR-11), checking every handle took under 0.2 ms on a local database, and with 10,000 under 1.5 ms. If two active channels have the same handle stored (FR-14), both are listed |
 | A Gurdwara's town, region or country (FR-13) | From the Gurdwara records to their places by key, since there are few of them |
 
 - **Groups in FR-3:** the search first finds the closest spelling among all matching town, region and country names. Names with that spelling fill groups 1 to 3, and the other matches go in group 4.

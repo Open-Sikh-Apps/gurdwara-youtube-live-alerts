@@ -83,7 +83,7 @@ create table public.channel (
   channel_id int generated always as identity primary key,
   youtube_channel_id public.youtube_channel_id unique,
   youtube_title text,
-  youtube_handle public.youtube_handle unique,
+  youtube_handle public.youtube_handle, -- not unique: an old copy can match another channel's new one
   logo_url text check (logo_url like 'https://%'),
   youtube_refreshed_at timestamptz default now(), -- when YouTube last returned the channel
   status public.channel_status not null default 'active',
