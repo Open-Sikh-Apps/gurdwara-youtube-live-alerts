@@ -1,6 +1,6 @@
 # Live status checking strategy
 
-Dec 29, 2026
+Dec 31, 2026
 
 Go-live alerts are checked every minute, and everything else is checked as often as the daily quota allows. The scheduler spends about 6 batched `videos.list` calls per minute and slows down low-priority checks first when demand is high.
 
@@ -25,10 +25,38 @@ WebSub and RSS find video IDs. Only `videos.list` gives the real status: `actual
 
 - **Lease:** YouTube's hub (`pubsubhubbub.appspot.com`) grants 5-day leases (432,000 seconds) and reports the lease it granted in its verification request. We ask for 5 days and store whatever lease the hub reports, so a change on YouTube's side doesn't break renewals.
 - **Subscriptions:** `syncSubscriptions` sends every request to the hub. Each hourly run subscribes channels with no active lease (added, restored, or whose lease lapsed or failed), renews every lease that ends within about 2 days, and unsubscribes removed channels that are still subscribed. When the admin adds, restores or removes a channel (approving a suggestion included), it also runs straight away for just that channel. With 5-day leases, each channel renews about every 3 days, and because channels were added at different times, renewals are spread across the day. A failed request is retried the next hour; a failed renewal still has about 2 days to spare.
-- **Channel details:** each run also refreshes the YouTube title, @handle and logo URL of the channels it subscribed or renewed, with one `channels.list` call per 50 channels (1 unit each, added to the quota counter like every other call; see [Adapting to load](#adapting-to-load)). Stored YouTube data is therefore never more than about 3 days old, well within the 30 days YouTube's developer policies allow before it must be refreshed or deleted.
-- **Removed channels:** a removed channel (FR-37) is unsubscribed as above, its feed is no longer read and its videos are no longer checked. Restoring it subscribes it again, with a first read.
+- **Channel details:** a channel's YouTube details are looked up when the admin adds it, and one run a day refreshes them for every channel; see [Refreshing and deleting YouTube data](#refreshing-and-deleting-youtube-data).
+- **Removed channels:** a removed channel's feed is no longer read; what else happens is in [When a channel is removed](#when-a-channel-is-removed). Restoring it subscribes it again, with a first read.
 - **First read:** WebSub only reports future uploads, so a channel that is added or restored, or re-subscribed after its subscription lapsed or failed, also has its RSS feed read once straight away: `syncSubscriptions` has `rssBackup` read just that channel's feed; those videos are checked like any other newly found video: in an early batch unless today's quota is ahead of budget, otherwise in the next minute run (see [Check intervals by state](#check-intervals-by-state)).
-- **RSS backup:** every active channel's feed is read every 10 minutes, with requests spread evenly across the window; a 404 is retried next run. Entries for unknown videos published more than 30 days ago are skipped (see [Check intervals by state](#check-intervals-by-state)).
+- **RSS backup:** every active channel's feed is read every 10 minutes, with requests spread evenly across the window; a 404 is retried next run. Entries for unknown videos that are too old are skipped (see [Check intervals by state](#check-intervals-by-state)).
+
+## Refreshing and deleting YouTube data
+
+[YouTube's developer policies](https://developers.google.com/youtube/terms/developer-policies) (section III.E.4) allow data fetched without a user's YouTube sign-in to be kept for at most 30 days. They don't say whether channel IDs count, so we treat them like the rest. A CHANNEL row is our own record, with our own Channel_ID and Display_Name; its YouTube data is YouTube_Channel_ID, YouTube_Title, YouTube_Handle and Logo_URL.
+
+- **First lookup:** adding a channel or approving a suggestion for one (FR-19, FR-38) takes two `channels.list` calls (1 unit each, added to the quota counter like every other call; see [Adapting to load](#adapting-to-load)). The first, by @handle or channel ID, shows the admin which channel it is and saves nothing. The second, by channel ID when the admin confirms, fetches the data that is saved, so it comes straight from YouTube and is for the channel the admin saw. If it fails, nothing is saved. Restoring a channel that still has its YouTube_Channel_ID (FR-37) takes only the second call. Each save sets YouTube_Refreshed_At to now, and an active channel is never saved without this data.
+- **Refresh:** once a day, `syncSubscriptions` refreshes every channel that has a YouTube_Channel_ID, active or removed, with one `channels.list` call per 50 channels (1 unit each, added to the quota counter like every other call). For each channel YouTube returns, it sets YouTube_Refreshed_At to now. Removed channels are included so that pasting the link of one still finds it (FR-37).
+- **Not returned:** a channel deleted from YouTube is missing from the response. Nothing is deleted yet, in case it comes back: the refresh keeps trying every day, and once YouTube_Refreshed_At is more than 2 days old the admin sees the channel marked "not found on YouTube" (FR-37).
+- **Delete:** the daily cleanup empties the YouTube data of a channel not refreshed for 29 days and marks it removed; see [When a channel is removed](#when-a-channel-is-removed).
+- **Streams:** a watched stream is refreshed by its status checks. How long ended and stopped ones are kept is in [Go-live alerts](#go-live-alerts), rule 6.
+
+The limit is a day short of YouTube's 30 because the cleanup runs once a day. A refresh that fails for every channel counts the same as channels that aren't returned, so a broken refresh must be fixed before the limit is reached; until then, every channel shows as not found, which makes it easy to notice.
+
+## When a channel is removed
+
+A channel is removed in one of two ways:
+
+| | An admin removes it (FR-37) | YouTube hasn't returned it for 29 days |
+| --- | --- | --- |
+| Done by | The admin's change; `syncSubscriptions` then runs straight away for that channel | The daily cleanup, which also marks it removed |
+| Streams | All deleted, finished ones included | The same |
+| YouTube data | Kept, and still refreshed daily | Emptied |
+| Hub subscription | We ask the hub to unsubscribe | Not asked: the lease runs out by itself within 5 days |
+| WEBSUB_SUBSCRIPTION row | `unsubscribing`, then deleted once the hub confirms | Deleted straight away |
+| A late ping | Adds nothing: the database refuses a stream for a removed channel | Ignored: we no longer know that ID |
+| Our own record | Stays, with its Display_Name, Gurdwara, saved entries, suggestions and log entries | The same |
+
+If YouTube later stops returning a channel an admin removed, the second column then applies to it too.
 
 ## Budget
 
@@ -57,7 +85,7 @@ The go-live moment drives the notification, so priorities 1–2 come first. Dete
 
 - **Deleted (WebSub's deleted-entry ping) for a tracked video:** its Next_Check_At is set to now, so the next check run finds it missing and stops watching it (Stop_Reason: unavailable). A deleted-entry ping for an unknown video is ignored.
 - **Already tracked (any other ping or entry):** not added again. WebSub can ping more than once for the same video, and the RSS feed repeats entries the pings already gave.
-- **Unknown, published more than 30 days ago:** ignored. That is the same 30 days that ended and stopped rows are kept ([Go-live alerts](#go-live-alerts), rule 6), so a video whose row was deleted isn't checked again every month. A channel's first read is the exception: it checks every entry, because an upcoming stream scheduled long ago may be among them.
+- **Unknown, published more than 29 days ago:** ignored. Ended and stopped rows are kept just as long ([Go-live alerts](#go-live-alerts), rule 6), so a video whose row was deleted isn't checked again every month. A channel's first read is the exception: it checks every entry, because an upcoming stream scheduled long ago may be among them.
 - **Any other unknown video:** added as just discovered.
 
 **Newly found videos** (from WebSub or RSS) never get a separate call each. Many Gurdwaras go live without scheduling, and then the ping arrives at about the moment the stream starts, so these get a faster path:
@@ -91,9 +119,9 @@ A stopped video keeps its row, like an ended one, so a later ping or feed entry 
 1. A go-live alert is sent when a **channel** goes from not live to live. That includes a channel that went offline and came back, which YouTube treats as a new video.
 2. A check run decides alerts only after all its calls have returned. The channel's other streams marked live were checked in the same run (step 1 of [What each check run does](#what-each-check-run-does)), so a stream that already ended but isn't marked ended yet can't block the alert. The alert's stream title comes from the call that saw the stream go live.
 3. A second stream going live while another on the same channel is live sends no alert; followers already know the channel is live, and the app shows both streams.
-4. Each stream alerts at most once: its Notified_At is set before the alert is sent, and cleared only if FCM clearly rejects the send (NFR-9). A send that times out may still have been delivered, so it is not sent again, and automatic retries are turned off in any library used to send. What else prevents duplicates is in [Implementation notes](implementation-notes.md#no-duplicate-alerts).
+4. Each stream alerts at most once: its Notified_At is set before the alert is sent, and cleared only if FCM clearly rejects the send (NFR-9). The one exception is a channel removed and restored while live: its streams were deleted, so one that rule 5 allows can alert again. A send that times out may still have been delivered, so it is not sent again, and automatic retries are turned off in any library used to send. What else prevents duplicates is in [Implementation notes](implementation-notes.md#no-duplicate-alerts).
 5. A video first seen after it has ended is stored as ended and never alerts. One first seen already live alerts only if it started in the last 30 minutes.
-6. Ended and stopped streams are kept 30 days, then deleted. Until then the row marks the video as already seen, because WebSub can ping late or twice and a channel's RSS feed always lists its latest 15 videos, however old. After that, the age rule in [Check intervals by state](#check-intervals-by-state) keeps the video from being checked again, and rule 5 keeps it from alerting if it is.
+6. Ended and stopped streams of an active channel are kept 29 days after their last check, then deleted ([Refreshing and deleting YouTube data](#refreshing-and-deleting-youtube-data)). Until then the row marks the video as already seen, because WebSub can ping late or twice and a channel's RSS feed always lists its latest 15 videos, however old. After that, the age rule in [Check intervals by state](#check-intervals-by-state) keeps the video from being checked again, and rule 5 keeps it from alerting if it is.
 7. One alert is sent per language topic of the channel. Tapping it opens the stream that triggered it, by its video ID.
 8. The check run (minute run or early batch) that sees the change does the sending itself, in this order: first one live update for open apps covering every channel whose live state changed in that run (NFR-25), then the go-live alerts. Sending the live update first means screens usually show the channel as live before the alert arrives. A run in which nothing changed sends nothing.
 

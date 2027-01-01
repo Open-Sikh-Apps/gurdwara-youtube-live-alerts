@@ -76,17 +76,36 @@ create table public.gurdwara_details (
   primary key (gurdwara_id, language)
 );
 
+-- The channel is our own record, with our own ID, so it can outlive its YouTube data. That
+-- data may be kept only while it is refreshed (docs/live-status-checking.md, "Refreshing
+-- and deleting YouTube data").
 create table public.channel (
-  channel_id public.youtube_channel_id primary key,
-  youtube_title text not null,
-  youtube_handle public.youtube_handle not null unique,
-  logo_url text not null check (logo_url like 'https://%'),
+  channel_id int generated always as identity primary key,
+  youtube_channel_id public.youtube_channel_id unique,
+  youtube_title text,
+  youtube_handle public.youtube_handle unique,
+  logo_url text check (logo_url like 'https://%'),
+  youtube_refreshed_at timestamptz default now(), -- when YouTube last returned the channel
   status public.channel_status not null default 'active',
-  gurdwara_id int references public.gurdwara on delete restrict
+  gurdwara_id int references public.gurdwara on delete restrict,
+  constraint channel_youtube_data_matches_status check (
+    case
+      when status = 'active' then
+        youtube_channel_id is not null and youtube_title is not null and youtube_handle is not null
+        and logo_url is not null and youtube_refreshed_at is not null
+      when status = 'removed' and youtube_channel_id is not null then
+        youtube_title is not null and youtube_handle is not null  -- still refreshed: has all of it
+        and logo_url is not null and youtube_refreshed_at is not null
+      when status = 'removed' and youtube_channel_id is null then
+        youtube_title is null and youtube_handle is null          -- deleted: none of it is left
+        and logo_url is null and youtube_refreshed_at is null
+      else false
+    end
+  )
 );
 
 create table public.channel_display_name (
-  channel_id public.youtube_channel_id not null references public.channel on delete restrict,
+  channel_id int not null references public.channel on delete restrict,
   language public.app_language not null,
   name varchar(100) not null check (name <> ''),
   primary key (channel_id, language)
@@ -94,7 +113,7 @@ create table public.channel_display_name (
 
 -- Server only.
 create table public.websub_subscription (
-  channel_id public.youtube_channel_id primary key references public.channel on delete restrict,
+  channel_id int primary key references public.channel on delete restrict,
   lease_expiry timestamptz,
   status public.websub_status not null default 'pending',
   constraint websub_active_has_lease check (
@@ -108,7 +127,7 @@ create table public.websub_subscription (
 
 create table public.saved_channel (
   account_id uuid not null references public.app_user on delete cascade,
-  channel_id public.youtube_channel_id not null references public.channel on delete restrict,
+  channel_id int not null references public.channel on delete restrict,
   notify boolean not null default false,
   saved_at timestamptz not null default now(),
   primary key (account_id, channel_id)
@@ -125,7 +144,7 @@ create table public.stream (
   priority smallint not null default 1 check (priority between 1 and 5),
   next_check_at timestamptz default now(),
   last_checked_at timestamptz,
-  channel_id public.youtube_channel_id not null references public.channel on delete restrict,
+  channel_id int not null references public.channel on delete restrict,
   constraint stream_end_after_start check (
     case
       when actual_end is not null then
@@ -143,7 +162,7 @@ create table public.stream (
       else false
     end
   ),
-  -- The daily cleanup counts its 30 days from the last check.
+  -- The daily cleanup counts its 29 days from the last check.
   constraint stream_finished_was_checked check (
     case
       when next_check_at is null then
@@ -159,7 +178,7 @@ create table public.admin_action (
   performed_at timestamptz not null default now(),
   details text not null,
   admin_id uuid references public.admin on delete set null,
-  channel_id public.youtube_channel_id references public.channel on delete restrict,
+  channel_id int references public.channel on delete restrict,
   gurdwara_id int references public.gurdwara on delete set null,
   -- Which rows each action type links to (Conceptual ERD). A Gurdwara action can't require
   -- its link: it is emptied when the record is deleted.
@@ -185,7 +204,7 @@ create table public.suggestion (
   submitted_at timestamptz not null default now(),
   review_status public.review_status not null default 'pending',
   account_id uuid not null references public.app_user on delete cascade,
-  channel_id public.youtube_channel_id references public.channel on delete restrict,
+  channel_id int references public.channel on delete restrict,
   action_id bigint references public.admin_action on delete restrict,
   -- The tidied @handle, or the channel ID for a /channel/ link. pg_input_is_valid asks
   -- whether the key fits a domain, without raising that domain's own error.
@@ -223,7 +242,7 @@ create table public.notification (
   account_id uuid references public.account on delete set null,
   video_id public.youtube_video_id references public.stream on delete set null,
   suggestion_id bigint references public.suggestion on delete set null,
-  channel_id public.youtube_channel_id references public.channel on delete restrict,
+  channel_id int references public.channel on delete restrict,
   -- A link that belongs to a type may be empty, because it is emptied when its row is deleted.
   constraint notification_stores_what_its_type_records check (
     case type

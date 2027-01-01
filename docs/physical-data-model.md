@@ -1,6 +1,6 @@
 # Physical data model
 
-Dec 30, 2026
+Dec 31, 2026
 
 The physical model is the [Logical data model](logical-data-model.md) built in Supabase Postgres. The schema itself is the SQL in [`supabase/migrations`](../supabase/migrations), which is its only home; this page explains the choices behind it. How to run and test it locally is in the [database README](../supabase/README.md).
 
@@ -26,7 +26,9 @@ The physical model is the [Logical data model](logical-data-model.md) built in S
 | Columns that share a rule | Domains: `latitude` and `longitude` (6 decimal places) for PLACE and GURDWARA, `gps_latitude` and `gps_longitude` (3 decimal places, NFR-31) for USER; `gurdwara_name` and `street_address` for GURDWARA_DETAILS and SUGGESTION; `youtube_channel_id`, `youtube_video_id` and `youtube_handle` wherever those appear; SUGGESTION's Channel_Key must fit `youtube_handle` or, when it starts with `UC`, `youtube_channel_id` | Each rule is written once, and the column types say what the columns hold |
 | Search_Radius | 10, 25 or 50 km, 25 to start | The preset distances (FR-4) |
 | ACCOUNT and USER rows | Added by a trigger when Supabase Auth creates the user, anonymous included; the app passes its language as sign-up metadata. A trigger refuses to delete a USER row while its account remains | Every account is a USER ([integrity rules](logical-data-model.md#integrity-rules)) |
-| Rules between a Gurdwara record, its details and its channel, and between a channel's display names | Checked at commit; the check that a record has a channel locks the record's row, and the one that a Punjabi display name has an English one locks the channel's row | One transaction can add them in any order, and two admins working at the same moment can't break a rule together |
+| A CHANNEL row's YouTube data | Columns that can be empty, with one check that ties them to Status: all set for an active channel, and either all set or all empty for a removed one | The record outlives its YouTube data ([Live status checking](live-status-checking.md#refreshing-and-deleting-youtube-data)) |
+| Streams only on an active channel | One trigger deletes a channel's streams when it is removed, and another refuses a stream for a removed channel. Both lock the channel's row | A ping that arrives while the channel is being removed can't leave a stream behind |
+| Rules between a Gurdwara record, its details and its channel, and between a channel and its English display name | Checked at commit; the check that a record has a channel locks the record's row | One transaction can add them in any order, and two admins working at the same moment can't break a rule together |
 | Limits in NFR-27 | Triggers that lock the account's row while counting | Two requests at the same moment can't pass the limit together |
 | ADMIN_ACTION and NOTIFICATION | A trigger refuses edits other than emptying a link | They are logs |
 | Distances | Indexes on `private.map_point(latitude, longitude)`, the point PostGIS needs, worked out from the two columns. It takes the `latitude` and `longitude` domains, so a point used only in a query is range-checked too | The point isn't stored a second time. A distance query must use the same function to use the index |
@@ -41,7 +43,7 @@ The physical model is the [Logical data model](logical-data-model.md) built in S
 | --- | --- |
 | `user_location` | Location_Source, the point distances are measured from (the GPS point, or else the chosen PLACE's centre), and the town's name, region and country, each in the account's language, or in English when it isn't known in that language. For a GPS point the town is the nearest PLACE |
 | `stream_with_state` | Each stream with its State and Cover_URL |
-| `channel_live` | Each channel's Is_Live and Next_Scheduled_Start. Only start times still ahead count, and a removed channel is never live |
+| `channel_live` | Each channel's Is_Live and Next_Scheduled_Start. Only start times still ahead count, and a removed channel, which has no streams, is never live |
 
 The apps read these values from the views and never work them out themselves. Each view runs with the reader's own access rules.
 

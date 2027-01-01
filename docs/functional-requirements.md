@@ -1,6 +1,6 @@
 # Functional requirements
 
-Dec 30, 2026
+Dec 31, 2026
 
 **Actors:** User · Admin (curates Gurdwara channels and their locations) · YouTube (WebSub hub, RSS, Data API) · Firebase Cloud Messaging.
 
@@ -168,7 +168,7 @@ Admin screens are part of the iOS and Android apps and of the website, built fro
 
 #### FR-19 - Add a channel (M)
 
-Admin adds a channel by pasting its YouTube URL or channel ID; the system turns the URL into the channel ID, which is what it stores, and fetches the channel's YouTube title, @handle and logo. The admin can also give the channel a display name in English and optionally Punjabi, shown instead of the YouTube title. When the channel belongs to a Gurdwara, the admin links it to one (FR-35); channels that don't belong to one place have none. Pasting a removed channel's link or ID offers to restore it instead (FR-37).
+Admin adds a channel by pasting its YouTube URL or channel ID; the system turns the URL into the YouTube channel ID and fetches the channel's YouTube title, @handle and logo. The admin also gives the channel a display name, in English and optionally Punjabi, which is the name the app shows. The admin types it; it isn't filled in from the YouTube title, since it stays in our records after the YouTube data is deleted (FR-37). When the channel belongs to a Gurdwara, the admin links it to one (FR-35); channels that don't belong to one place have none. Pasting a removed channel's link or ID offers to restore it instead, and if the channel isn't found in our records, the admin can pick a removed channel whose YouTube data was deleted and restore that one (FR-37).
 
 #### FR-35 - Link a channel to a Gurdwara (M)
 
@@ -180,7 +180,9 @@ Admin edits a Gurdwara's details (FR-35) by finding it in the list of Gurdwaras,
 
 #### FR-37 - Edit, remove and restore channels (M)
 
-Admin edits or removes a channel by finding it in the list. A removed channel stays in the admin's channel list, where the admin can restore it. For users it no longer appears on the home screen, in the full list or in search (FR-5, FR-28, FR-13), and saved lists show it as no longer tracked (FR-11); its videos stop being checked ([Live status checking](live-status-checking.md#websub-subscriptions-and-channel-details)). Restoring makes the channel active again with its earlier display names and Gurdwara, looks its details up on YouTube again, and sends the alerts in FR-15. When an edit takes a channel off a Gurdwara that has no other channel, the admin is warned that the Gurdwara record will be deleted, and it is deleted when the edit is saved.
+Admin edits or removes a channel by finding it in the list. A removed channel stays in the admin's channel list, where the admin can restore it. For users it no longer appears on the home screen, in the full list or in search (FR-5, FR-28, FR-13), and saved lists show it as no longer tracked (FR-11); its streams are deleted and no longer checked ([Live status checking](live-status-checking.md#websub-subscriptions-and-channel-details)). Restoring makes the channel active again with its earlier display names and Gurdwara, looks its details up on YouTube again, and sends the alerts in FR-15. When an edit takes a channel off a Gurdwara that has no other channel, the admin is warned that the Gurdwara record will be deleted, and it is deleted when the edit is saved.
+
+A channel that YouTube no longer returns, for example because it was deleted there, is marked "not found on YouTube" in the admin's channel list. If it doesn't come back within 29 days, its YouTube data is deleted and it becomes a removed channel ([Live status checking](live-status-checking.md#refreshing-and-deleting-youtube-data)). It keeps its display name, Gurdwara and place in saved lists, where a plain picture replaces its logo. Pasting its link no longer finds it. So when the admin adds a channel (FR-19) or approves a suggestion (FR-38) and the channel isn't found in our records, the app asks "Was this channel here before?" and lists the removed channels whose YouTube data was deleted, those at the chosen Gurdwara first. Picking one restores it with the YouTube data just looked up, instead of adding a new channel; if there are none, the app doesn't ask. The admin can also restore such a channel from the channel list, by pasting its YouTube link there.
 
 ### Suggestions
 
@@ -190,7 +192,7 @@ Admin reviews suggestions and either approves them (FR-38) or rejects them. Sugg
 
 #### FR-38 - Approve a suggestion (M)
 
-Approving a suggestion has two steps. First the admin looks the handle up on YouTube: the first time it is looked up, and only a checkpoint, not an approval. If the handle turns out to belong to an active channel that is already listed (for example after a handle change), the suggestion is marked duplicate instead; if it belongs to a removed channel, approving restores that channel (FR-37) instead of adding a new one. Otherwise the admin checks and corrects the display name and Gurdwara (FR-35), filled in from what people sent; the channel link itself can't be changed at this step (for the wrong channel, the admin rejects it and adds the right one separately, FR-19). The suggestion is approved only when the admin confirms; backing out leaves it pending.
+Approving a suggestion has two steps. First the admin looks the handle up on YouTube: the first time it is looked up, and only a checkpoint, not an approval. If the handle turns out to belong to an active channel that is already listed (for example after a handle change), the suggestion is marked duplicate instead; if it belongs to a removed channel, approving restores that channel (FR-37) instead of adding a new one. A removed channel whose YouTube data was deleted can't be recognised this way, so when the channel isn't found in our records, the admin can pick one of those to restore instead of adding a new one (FR-37). Otherwise the admin checks and corrects the display name and Gurdwara (FR-35), filled in from what people sent; the channel link itself can't be changed at this step (for the wrong channel, the admin rejects it and adds the right one separately, FR-19). The suggestion is approved only when the admin confirms; backing out leaves it pending.
 
 #### FR-31 - New suggestion alerts (C)
 
@@ -208,7 +210,7 @@ Every admin action (adding, editing, removing or restoring a channel; adding or 
 
 #### FR-21 - WebSub subscriptions (M)
 
-Subscribe a channel to WebSub when added or restored, unsubscribe when removed, and renew each subscription before its lease ends; each subscribe and renewal also refreshes the channel's YouTube title, @handle and logo URL. WebSub only reports future uploads, so when a channel is added or restored, or re-subscribed after its subscription lapsed or failed, the server also reads its RSS feed once straight away. Lease length and renewal timing are set in [Live status checking](live-status-checking.md).
+Subscribe a channel to WebSub when added or restored, unsubscribe when removed, and renew each subscription before its lease ends. Every channel's YouTube title, @handle and logo URL are refreshed once a day ([Live status checking](live-status-checking.md#refreshing-and-deleting-youtube-data)). WebSub only reports future uploads, so when a channel is added or restored, or re-subscribed after its subscription lapsed or failed, the server also reads its RSS feed once straight away. Lease length and renewal timing are set in [Live status checking](live-status-checking.md).
 
 #### FR-22 - WebSub pings (M)
 

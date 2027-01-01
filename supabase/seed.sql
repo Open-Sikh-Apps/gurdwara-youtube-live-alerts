@@ -6,14 +6,14 @@ declare
   u1 constant uuid := '00000000-0000-4000-8000-000000000001';
   u2 constant uuid := '00000000-0000-4000-8000-000000000002';
   u3 constant uuid := '00000000-0000-4000-8000-000000000003';
-  channel_a constant text := 'UCsampleAAAAAAAAAAAAAAAA';
-  channel_b constant text := 'UCsampleBBBBBBBBBBBBBBBB';
-  channel_c constant text := 'UCsampleCCCCCCCCCCCCCCCC';
-  channel_d constant text := 'UCsampleDDDDDDDDDDDDDDDD';
   calgary constant int := 5913490;
   edmonton constant int := 5946768;
   north_east int;
   south_side int;
+  channel_a int;
+  channel_b int;
+  channel_c int;
+  channel_d int;
   approval bigint;
   approved_suggestion bigint;
   pending_suggestion bigint;
@@ -50,16 +50,24 @@ begin
     (north_east, 'pa', 'ਗੁਰਦੁਆਰਾ ਸਾਹਿਬ ਨੌਰਥ ਈਸਟ', '100 ਸੈਂਪਲ ਵੇ NE'),
     (south_side, 'en', 'Gurdwara Sahib South Side', '200 Example Rd SW');
 
-  insert into public.channel
-    (channel_id, youtube_title, youtube_handle, logo_url, status, gurdwara_id) values
-    (channel_a, 'Gurdwara Sahib North East Calgary LIVE', 'gsnortheast', 'https://yt3.ggpht.com/sample-a', 'active', north_east),
-    (channel_b, 'GS North East Hall 2', 'gsnortheasthall2', 'https://yt3.ggpht.com/sample-b', 'active', north_east),
-    (channel_c, 'Daily Kirtan Live', 'dailykirtanlive', 'https://yt3.ggpht.com/sample-c', 'active', null),
-    (channel_d, 'Gurdwara South Side Edmonton', 'gssouthside', 'https://yt3.ggpht.com/sample-d', 'active', south_side);
+  insert into public.channel (youtube_channel_id, youtube_title, youtube_handle, logo_url, gurdwara_id)
+    values ('UCsampleAAAAAAAAAAAAAAAA', 'Gurdwara Sahib North East Calgary LIVE', 'gsnortheast',
+      'https://yt3.ggpht.com/sample-a', north_east) returning channel_id into channel_a;
+  insert into public.channel (youtube_channel_id, youtube_title, youtube_handle, logo_url, gurdwara_id)
+    values ('UCsampleBBBBBBBBBBBBBBBB', 'GS North East Hall 2', 'gsnortheasthall2',
+      'https://yt3.ggpht.com/sample-b', north_east) returning channel_id into channel_b;
+  insert into public.channel (youtube_channel_id, youtube_title, youtube_handle, logo_url)
+    values ('UCsampleCCCCCCCCCCCCCCCC', 'Daily Kirtan Live', 'dailykirtanlive',
+      'https://yt3.ggpht.com/sample-c') returning channel_id into channel_c;
+  insert into public.channel (youtube_channel_id, youtube_title, youtube_handle, logo_url, gurdwara_id)
+    values ('UCsampleDDDDDDDDDDDDDDDD', 'Gurdwara South Side Edmonton', 'gssouthside',
+      'https://yt3.ggpht.com/sample-d', south_side) returning channel_id into channel_d;
   insert into public.channel_display_name (channel_id, language, name) values
     (channel_a, 'en', 'GS North East'),
     (channel_a, 'pa', 'ਗੁਰਦੁਆਰਾ ਨੌਰਥ ਈਸਟ'),
-    (channel_b, 'en', 'North East Hall 2');
+    (channel_b, 'en', 'North East Hall 2'),
+    (channel_c, 'en', 'Daily Kirtan'),
+    (channel_d, 'en', 'GS South Side');
   insert into public.websub_subscription (channel_id, lease_expiry, status) values
     (channel_a, now() + interval '3 days', 'active'),
     (channel_b, now() + interval '4 days', 'active'),
@@ -89,10 +97,10 @@ begin
       'Sample admin added the Gurdwara record: Gurdwara Sahib South Side', u3, south_side);
   insert into public.admin_action (action_type, performed_at, details, admin_id)
     values ('approve_suggestion', now() - interval '28 days',
-      'Sample admin approved gssouthside', u3) returning action_id into approval;
+      'Sample admin approved the suggestions for GS South Side', u3) returning action_id into approval;
   insert into public.admin_action (action_type, performed_at, details, admin_id, channel_id)
     values ('remove_channel', now() - interval '9 days',
-      'Sample admin removed gssouthside: channel no longer streams', u3, channel_d);
+      'Sample admin removed GS South Side: channel no longer streams', u3, channel_d);
 
   insert into public.suggestion
     (channel_key, gurdwara_location_name, gurdwara_location_address, note, submitted_at,

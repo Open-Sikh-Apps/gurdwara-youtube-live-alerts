@@ -61,11 +61,14 @@ $$;
 
 revoke all on function private.send_live_update(), private.send_account_update() from public;
 
--- Updates that change nothing, such as most refreshes from YouTube, send nothing.
+-- Updates that change nothing send nothing. Neither does a refresh from YouTube that finds
+-- nothing new: it only moves youtube_refreshed_at.
 create trigger live_update after insert or delete on public.channel
   for each row execute function private.send_live_update();
 create trigger live_update_changed after update on public.channel
-  for each row when (old.* is distinct from new.*) execute function private.send_live_update();
+  for each row when (
+    to_jsonb(old) - 'youtube_refreshed_at' is distinct from to_jsonb(new) - 'youtube_refreshed_at'
+  ) execute function private.send_live_update();
 create trigger live_update after insert or delete on public.channel_display_name
   for each row execute function private.send_live_update();
 create trigger live_update_changed after update on public.channel_display_name

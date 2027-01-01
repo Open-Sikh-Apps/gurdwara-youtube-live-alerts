@@ -221,29 +221,67 @@ create constraint trigger place_keeps_english after update or delete on public.p
   for each row when (old.language = 'en')
   execute function private.check_place_has_english();
 
--- A channel's display name is optional, but one in Punjabi needs one in English too (FR-19).
--- Locking the channel's row makes adding a Punjabi name and deleting the English one at
--- the same moment wait for each other.
-create function private.check_display_name_has_english()
+-- Every channel has a display name in English (FR-19): it is the channel's name in our own
+-- records, whatever happens to its YouTube data.
+create function private.check_channel_has_english_name()
 returns trigger language plpgsql security definer set search_path = ''
 as $$
 declare
-  checked_id text := case when tg_op = 'INSERT' then new.channel_id else old.channel_id end;
+  checked_id int := case when tg_op = 'INSERT' then new.channel_id else old.channel_id end;
 begin
-  perform from public.channel where channel_id = checked_id for no key update;
-  if exists (select from public.channel_display_name where channel_id = checked_id)
-    and not exists (
-      select from public.channel_display_name where channel_id = checked_id and language = 'en'
-    ) then
-    raise exception 'Channel % has a display name but none in English', checked_id using errcode = 'check_violation';
+  -- Channels are never deleted (never_delete below), so the channel is still there.
+  if not exists (
+    select from public.channel_display_name where channel_id = checked_id and language = 'en'
+  ) then
+    raise exception 'channel_needs_english_name' using errcode = 'check_violation',
+      detail = format('Channel %s has no English display name (FR-19)', checked_id);
   end if;
   return null;
 end
 $$;
 
-create constraint trigger display_name_has_english after insert or update or delete on public.channel_display_name
+create constraint trigger channel_has_english_name after insert on public.channel
   deferrable initially deferred
-  for each row execute function private.check_display_name_has_english();
+  for each row execute function private.check_channel_has_english_name();
+create constraint trigger channel_keeps_english_name after update or delete on public.channel_display_name
+  deferrable initially deferred
+  for each row when (old.language = 'en')
+  execute function private.check_channel_has_english_name();
+
+-- Only an active channel has streams (FR-37). Removing a channel deletes its streams, and a
+-- late ping can't add one. The two wait for each other when they happen at the same moment,
+-- so no stream is left behind: the update that removes the channel locks its row, and adding
+-- a stream locks the same row with "for share" below.
+create function private.delete_streams_of_removed_channel()
+returns trigger language plpgsql security definer set search_path = ''
+as $$
+begin
+  delete from public.stream where channel_id = new.channel_id;
+  return null;
+end
+$$;
+
+create trigger delete_streams_of_removed_channel after update of status on public.channel
+  for each row when (new.status = 'removed')
+  execute function private.delete_streams_of_removed_channel();
+
+create function private.check_stream_channel_is_active()
+returns trigger language plpgsql security definer set search_path = ''
+as $$
+begin
+  perform from public.channel
+  where channel_id = new.channel_id and status = 'active'
+  for share;
+  if not found then
+    raise exception 'stream_channel_not_active' using errcode = 'check_violation',
+      detail = 'Only an active channel has streams (FR-37)';
+  end if;
+  return new;
+end
+$$;
+
+create trigger check_stream_channel_is_active before insert or update of channel_id on public.stream
+  for each row execute function private.check_stream_channel_is_active();
 
 -- Admin actions and notifications are never edited, except that a link is emptied when
 -- the row it points to is deleted. The trigger's arguments name the links.

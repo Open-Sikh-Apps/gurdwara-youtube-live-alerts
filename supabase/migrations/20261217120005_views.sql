@@ -51,20 +51,20 @@ select
   'https://i.ytimg.com/vi/' || s.video_id || '/hqdefault.jpg' as cover_url
 from public.stream s;
 
--- Each channel's Is_Live and Next_Scheduled_Start. A removed channel's videos are no
--- longer checked, so it never shows as live.
+-- Each channel's Is_Live and Next_Scheduled_Start. A removed channel has no streams, so
+-- it never shows as live.
 create view public.channel_live with (security_invoker = on) as
 select
   c.channel_id,
-  c.status = 'active' and exists (
+  exists (
     select from public.stream s
     where s.channel_id = c.channel_id
       and s.actual_start is not null and s.actual_end is null and s.stop_reason is null
   ) as is_live,
-  case when c.status = 'active' then (
+  (
     select min(s.scheduled_start) from public.stream s
     where s.channel_id = c.channel_id
       and s.actual_start is null and s.stop_reason is null
       and s.scheduled_start > now()
-  ) end as next_scheduled_start
+  ) as next_scheduled_start
 from public.channel c;

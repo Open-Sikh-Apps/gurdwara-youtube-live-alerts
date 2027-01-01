@@ -11,13 +11,17 @@ returns bigint language sql as $$
 $$;
 
 -- Admin edits go to everyone on `live`
-insert into channel values ('UClive1', 'Live 1', 'live1', 'https://x/l1', 'active', null);
-select is(pg_temp.sent('live', 'channel', '{"operation": "insert", "record": {"channel_id": "UClive1"}}'), 1::bigint,
+insert into channel (channel_id, youtube_channel_id, youtube_title, youtube_handle, logo_url) overriding system value
+  values (800000001, 'UC-live-1', 'Live 1', 'live1', 'https://x/l1');
+select is(pg_temp.sent('live', 'channel', '{"operation": "insert", "record": {"channel_id": 800000001}}'), 1::bigint,
   'a new channel is sent to everyone');
-update channel set youtube_title = youtube_title where channel_id = 'UClive1';
-select is(pg_temp.sent('live', 'channel', '{"operation": "update", "record": {"channel_id": "UClive1"}}'), 0::bigint,
+update channel set youtube_title = youtube_title where channel_id = 800000001;
+select is(pg_temp.sent('live', 'channel', '{"operation": "update", "record": {"channel_id": 800000001}}'), 0::bigint,
   'an update that changes nothing sends nothing');
-update channel set youtube_title = 'Live 1 renamed' where channel_id = 'UClive1';
+update channel set youtube_refreshed_at = now() + interval '1 day' where channel_id = 800000001;
+select is(pg_temp.sent('live', 'channel', '{"operation": "update", "record": {"channel_id": 800000001}}'), 0::bigint,
+  'nor does a refresh from YouTube that finds nothing new');
+update channel set youtube_title = 'Live 1 renamed' where channel_id = 800000001;
 select is(pg_temp.sent('live', 'channel', '{"operation": "update", "record": {"youtube_title": "Live 1 renamed"}}'), 1::bigint,
   'a real change is sent');
 
@@ -31,7 +35,7 @@ select is(pg_temp.sent('user:44444444-4444-4444-8444-444444444444', 'app_user', 
 select is_empty($$select 1 from realtime.messages
   where topic like 'user:%' and (payload -> 'record' ? 'gps_latitude' or payload -> 'record' ? 'gps_longitude' or payload -> 'record' ? 'place_id')$$,
   'no message ever carries a location (NFR-31)');
-insert into saved_channel (account_id, channel_id, notify) values ('44444444-4444-4444-8444-444444444444', 'UClive1', true);
+insert into saved_channel (account_id, channel_id, notify) values ('44444444-4444-4444-8444-444444444444', 800000001, true);
 select is(pg_temp.sent('user:44444444-4444-4444-8444-444444444444', 'saved_channel', '{"operation": "insert"}'), 1::bigint,
   'a saved channel goes to the account''s topic');
 select is(pg_temp.sent('live', 'saved_channel'), 0::bigint, 'and never to everyone');

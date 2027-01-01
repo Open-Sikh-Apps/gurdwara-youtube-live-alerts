@@ -1,6 +1,6 @@
 # Normalization
 
-Dec 30, 2026
+Dec 31, 2026
 
 This page checks the [Logical data model](logical-data-model.md) against the first three normal forms, so that each fact is stored once and no insert, update or delete can leave copies that disagree. It first works through one example from an unnormalized table to 3NF, then checks every one of the 16 tables, then lists the cases that look like problems but aren't. It stops at 3NF; BCNF, 4NF and 5NF are not covered.
 
@@ -26,10 +26,10 @@ SAVED_LIST
 
 | Account_ID | Language | Place_ID | Place_Name | Saved_Channels | Display_Names | Gurdwara | Bells |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| u-01 | pa | 5913490 | Calgary | UC…A, UC…B | UC…A: GS North East / ਗੁਰਦੁਆਰਾ ਨੌਰਥ ਈਸਟ; UC…B: North East Hall 2 | 1 Calgary, 1 Calgary | on, off |
-| u-02 | en | 5946768 | Edmonton | UC…A | UC…A: GS North East / ਗੁਰਦੁਆਰਾ ਨੌਰਥ ਈਸਟ | 1 Calgary | off |
+| u-01 | pa | 5913490 | Calgary | 1, 2 | 1: GS North East / ਗੁਰਦੁਆਰਾ ਨੌਰਥ ਈਸਟ; 2: North East Hall 2 | 1 Calgary, 1 Calgary | on, off |
+| u-02 | en | 5946768 | Edmonton | 1 | 1: GS North East / ਗੁਰਦੁਆਰਾ ਨੌਰਥ ਈਸਟ | 1 Calgary | off |
 
-Cells hold lists (Saved_Channels, Bells), lists of lists (Display_Names) and several facts at once (Gurdwara holds an ID and a town). Finding everyone with UC…A saved means searching inside text, and the lists can fall out of step: nothing ties the second bell to the second channel.
+Cells hold lists (Saved_Channels, Bells), lists of lists (Display_Names) and several facts at once (Gurdwara holds an ID and a town). Finding everyone with channel 1 saved means searching inside text, and the lists can fall out of step: nothing ties the second bell to the second channel.
 
 ### 1NF: one atomic value per cell
 
@@ -39,17 +39,17 @@ SAVED_LIST
 
 | <ins>Account_ID</ins> | Language | Place_ID | Place_Name | <ins>Channel_ID</ins> | YouTube_Title | Gurdwara_ID | Gurdwara_Town | <ins>Name_Language</ins> | Display_Name | Notify |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| u-01 | pa | 5913490 | Calgary | UC…A | Gurdwara Sahib North East Calgary LIVE | 1 | Calgary | en | GS North East | true |
-| u-01 | pa | 5913490 | Calgary | UC…A | Gurdwara Sahib North East Calgary LIVE | 1 | Calgary | pa | ਗੁਰਦੁਆਰਾ ਨੌਰਥ ਈਸਟ | true |
-| u-01 | pa | 5913490 | Calgary | UC…B | GS North East Hall 2 | 1 | Calgary | en | North East Hall 2 | false |
-| u-02 | en | 5946768 | Edmonton | UC…A | Gurdwara Sahib North East Calgary LIVE | 1 | Calgary | en | GS North East | false |
-| u-02 | en | 5946768 | Edmonton | UC…A | Gurdwara Sahib North East Calgary LIVE | 1 | Calgary | pa | ਗੁਰਦੁਆਰਾ ਨੌਰਥ ਈਸਟ | false |
+| u-01 | pa | 5913490 | Calgary | 1 | Gurdwara Sahib North East Calgary LIVE | 1 | Calgary | en | GS North East | true |
+| u-01 | pa | 5913490 | Calgary | 1 | Gurdwara Sahib North East Calgary LIVE | 1 | Calgary | pa | ਗੁਰਦੁਆਰਾ ਨੌਰਥ ਈਸਟ | true |
+| u-01 | pa | 5913490 | Calgary | 2 | GS North East Hall 2 | 1 | Calgary | en | North East Hall 2 | false |
+| u-02 | en | 5946768 | Edmonton | 1 | Gurdwara Sahib North East Calgary LIVE | 1 | Calgary | en | GS North East | false |
+| u-02 | en | 5946768 | Edmonton | 1 | Gurdwara Sahib North East Calgary LIVE | 1 | Calgary | pa | ਗੁਰਦੁਆਰਾ ਨੌਰਥ ਈਸਟ | false |
 
 The primary key is (Account_ID, Channel_ID, Name_Language). The table is in 1NF but full of repetition, and it has the three classic anomalies:
 
-- **Update:** UC…A's YouTube title is stored four times; a refresh that misses one row leaves two titles for one channel.
+- **Update:** Channel 1's YouTube title is stored four times; a refresh that misses one row leaves two titles for one channel.
 - **Insert:** a channel nobody has saved yet can't be stored, because Account_ID is part of the key.
-- **Delete:** if u-02 unsaves UC…A and u-01 does too, the channel and its display names disappear.
+- **Delete:** if u-02 unsaves channel 1 and u-01 does too, the channel and its display names disappear.
 
 ### 2NF: remove partial dependencies
 
@@ -69,14 +69,14 @@ Nothing depends on the whole key, so every non-key attribute is a partial depend
 - CHANNEL_DISPLAY_NAME (<ins>Channel_ID#</ins>, <ins>Language</ins>, Display_Name)
 - SAVED_CHANNEL (<ins>Account_ID#</ins>, <ins>Channel_ID#</ins>, Notify)
 
-The full row (u-01, UC…A, en) is still there: join the four tables on their keys. A channel can now exist with no saves, and each title is stored once.
+The full row (u-01, 1, en) is still there: join the four tables on their keys. A channel can now exist with no saves, and each title is stored once.
 
 ### 3NF: remove transitive dependencies
 
 Two dependencies are still left in the 2NF tables:
 
 - Account_ID → Place_ID → Place_Name. The name belongs to the place, not the account: every account near Calgary repeats "Calgary", and renaming the place (or adding its Punjabi name) means changing every one of those accounts.
-- Channel_ID → Gurdwara_ID → Gurdwara_Town. The town belongs to the Gurdwara: UC…A and UC…B both say Calgary, and fixing it means changing every channel of that Gurdwara. The same holds for the Gurdwara's name, address and location.
+- Channel_ID → Gurdwara_ID → Gurdwara_Town. The town belongs to the Gurdwara: channels 1 and 2 both say Calgary, and fixing it means changing every channel of that Gurdwara. The same holds for the Gurdwara's name, address and location.
 
 Each moves to a table keyed by its determinant:
 
@@ -99,7 +99,7 @@ For each table: its primary key, the dependencies that hold, and the result. "Si
 | PLACE_DETAILS | Place_ID, Language | Place_ID, Language → Place_Name, Region, Country | ✓ | ✓ each name is in one language for one place | ✓ (see [region names](#looks-like-a-problem-but-isnt)) |
 | GURDWARA | Gurdwara_ID | Gurdwara_ID → Latitude, Longitude, Place_ID | ✓ | ✓ single key | ✓ (see [location and place](#looks-like-a-problem-but-isnt)) |
 | GURDWARA_DETAILS | Gurdwara_ID, Language | Gurdwara_ID, Language → Gurdwara_Name, Street_Address | ✓ | ✓ | ✓ |
-| CHANNEL | Channel_ID | Channel_ID → YouTube_Title, YouTube_Handle, Logo_URL, Status, Gurdwara_ID; YouTube_Handle → Channel_ID | ✓ | ✓ single key | ✓ YouTube_Handle is a candidate key |
+| CHANNEL | Channel_ID | Channel_ID → YouTube_Channel_ID, YouTube_Title, YouTube_Handle, Logo_URL, YouTube_Refreshed_At, Status, Gurdwara_ID; YouTube_Channel_ID → Channel_ID; YouTube_Handle → Channel_ID | ✓ | ✓ single key | ✓ YouTube_Channel_ID and YouTube_Handle are unique (see [YouTube's own ID](#looks-like-a-problem-but-isnt)) |
 | CHANNEL_DISPLAY_NAME | Channel_ID, Language | Channel_ID, Language → Name | ✓ | ✓ | ✓ |
 | WEBSUB_SUBSCRIPTION | Channel_ID | Channel_ID → Lease_Expiry, Status | ✓ | ✓ single key | ✓ |
 | SAVED_CHANNEL | Account_ID, Channel_ID | Account_ID, Channel_ID → Notify, Saved_At | ✓ one row per saved channel, not a list | ✓ a bell and a save time belong to one user and one channel together | ✓ |
@@ -108,7 +108,7 @@ For each table: its primary key, the dependencies that hold, and the result. "Si
 | ADMIN_ACTION | Action_ID | Action_ID → Action_Type, Performed_At, Details, Admin_ID, Channel_ID, Gurdwara_ID | ✓ (see [Details](#looks-like-a-problem-but-isnt)) | ✓ single key | ✓ |
 | NOTIFICATION | Notification_ID | Notification_ID → Type, Topic, Sent_At, Result, Account_ID, Video_ID, Suggestion_ID, Channel_ID | ✓ | ✓ single key | ✓ only because a suggestion-approved row doesn't store its account ([below](#3nf-transitive-dependencies)); see also [Topic](#looks-like-a-problem-but-isnt) |
 
-A determinant that is a candidate key (YouTube_Handle or Push_ID) is not a transitive dependency: it identifies the same row as the primary key, so its dependents still depend on the key.
+A determinant that is unique (YouTube_Channel_ID, YouTube_Handle or Push_ID) is not a transitive dependency: it identifies the same row as the primary key, so its dependents still depend on the key.
 
 ### 1NF: what had to be split
 
@@ -141,7 +141,7 @@ Five values on the conceptual ERD would break 3NF if they were stored, so none i
 
 **The town named for a GPS point.** Home names the town nearest the user's GPS point. Storing it as Place_ID would give Account_ID → GPS point → Place_ID: the nearest town follows from the point, so moving the point without updating the town would leave a wrong name. So a GPS user has no Place_ID, and the view finds the nearest PLACE with PostGIS each time the name is shown. Place_ID is set only for a chosen town, where it is the location itself and depends on nothing but the key.
 
-**SUGGESTION's pasted link and Channel_Key.** Channel_Key is worked out from the pasted link by a fixed rule (take the @handle and lowercase it, or take the channel ID from a `/channel/` link; see SUGGESTION in the [Conceptual ERD](conceptual-erd.md) and FR-14). Storing the link too would give Suggestion_ID → Link → Channel_Key and allow a row whose key doesn't match its link. So SUGGESTION stores only Channel_Key, which duplicate matching uses. Nothing the app needs is lost: links are only accepted in a form the key fully describes (FR-14), and the admin's "Look up on YouTube" link is rebuilt from the key (`youtube.com/@handle` or `youtube.com/channel/UC…`).
+**SUGGESTION's pasted link and Channel_Key.** Channel_Key is worked out from the pasted link by a fixed rule (take the @handle and lowercase it, or take the YouTube channel ID from a `/channel/` link; see SUGGESTION in the [Conceptual ERD](conceptual-erd.md) and FR-14). Storing the link too would give Suggestion_ID → Link → Channel_Key and allow a row whose key doesn't match its link. So SUGGESTION stores only Channel_Key, which duplicate matching uses. Nothing the app needs is lost: links are only accepted in a form the key fully describes (FR-14), and the admin's "Look up on YouTube" link is rebuilt from the key (`youtube.com/@handle` or `youtube.com/channel/UC…`).
 
 **The account of a suggestion-approved notification.** A suggestion-approved alert goes to the sender of the suggestion it concerns. Storing the account as well would give Notification_ID → Suggestion_ID → Account_ID, since the suggestion's sender follows from the suggestion, and allow a row whose account isn't the sender. So the row keeps only its Suggestion_ID (CONCERNS), and the account is reached through it; what each type of row records is in the [Conceptual ERD](conceptual-erd.md#what-each-notification-row-records).
 
@@ -151,7 +151,8 @@ Five values on the conceptual ERD would break 3NF if they were stored, so none i
 | --- | --- |
 | Region and Country names repeat across many PLACE_DETAILS rows | "Alberta" appears on every Alberta town. There is no stored region code, and a region name doesn't determine the country (Punjab is a region of both India and Pakistan), so no non-key attribute determines another and the table is in 3NF. The repetition is still there: a REGION table would remove it, but PLACE is read-only in the app and changed only by the yearly rebuild, which updates its rows together, so the update anomaly can't happen. Two more tables, joined for every place name, would cost more than the repetition. |
 | GURDWARA's location and its Place_ID | A Gurdwara's pin is inside its town, so it looks like Latitude, Longitude → Place_ID. But the admin picks the place (the nearest one is only filled in as a suggestion, FR-35), so the place is a fact the admin states, not one worked out from the pin, and nothing else in GURDWARA follows from either. |
-| NOTIFICATION Topic contains a channel ID | A go-live topic looks like `ch_UC…A_pa`. The stream's channel can also be found through Video_ID#. But the topic doesn't determine the stream (a channel has many streams) and the stream doesn't determine the topic (one per language), so neither column depends on the other. The topic is the record of what was sent, and it stays readable after the stream is purged and Video_ID# is emptied. A new-suggestion row's Topic is always `admins`, but that holds for one Type only, so Type → Topic doesn't hold. |
+| CHANNEL's YouTube_Channel_ID and the other YouTube attributes | YouTube's own ID seems to determine the title, handle and logo, which would make them depend on a non-key attribute. But it is unique, so while it is set it identifies the same row as Channel_ID, and when it is empty the others are empty too. It isn't the primary key because it can be emptied ([Conceptual ERD](conceptual-erd.md#decisions)). |
+| NOTIFICATION Topic contains a channel ID | A go-live topic looks like `ch_1_pa`. The stream's channel can also be found through Video_ID#. But the topic doesn't determine the stream (a channel has many streams) and the stream doesn't determine the topic (one per language), so neither column depends on the other. The topic is the record of what was sent, and it stays readable after the stream is deleted and Video_ID# is emptied. A new-suggestion row's Topic is always `admins`, but that holds for one Type only, so Type → Topic doesn't hold. |
 | SUGGESTION Review_Status and its Action_ID | The action that decided a suggestion doesn't determine its status: one approval marks the suggestions in its group approved and those found to be duplicates at approval duplicate (FR-38), so Action_ID → Review_Status doesn't hold. |
 | SUGGESTION Channel_Key and Channel_ID | The key looks like it decides the channel. But a pending suggestion has no Channel_ID#, so two suggestions with the same key can differ there, and a handle can later move to another channel. So Channel_Key → Channel_ID doesn't hold: Channel_ID# records what the admin linked, not a lookup of the key. |
 | STREAM Notified_At and NOTIFICATION Sent_At | Both hold a go-live alert's time, but in different tables, which 3NF doesn't cover. Notified_At is set before the send so each stream alerts at most once, and cleared if FCM clearly rejects it ([Live status checking](live-status-checking.md#go-live-alerts), rule 4); the NOTIFICATION rows log what was sent, one per language, and are deleted on their own schedule (FR-32). Neither can stand in for the other. |

@@ -32,21 +32,21 @@ insert into auth.users (id, is_anonymous) values
   ('22222222-2222-4222-8222-222222222222', false),
   ('33333333-3333-4333-8333-333333333333', false);
 insert into admin values ('33333333-3333-4333-8333-333333333333');
-insert into channel values
-  ('UCtest1', 'Test 1', 'test1', 'https://x/1', 'active', null),
-  ('UCtest2', 'Test 2', 'test2', 'https://x/2', 'removed', null);
-insert into stream (video_id, title, channel_id) values ('aaaaaaaaaaa', 'Upcoming', 'UCtest1');
+insert into channel (channel_id, youtube_channel_id, youtube_title, youtube_handle, logo_url, status) overriding system value values
+  (800000001, 'UC-test-1', 'Test 1', 'test1', 'https://x/1', 'active'),
+  (800000002, 'UC-test-2', 'Test 2', 'test2', 'https://x/2', 'removed');
+insert into stream (video_id, title, channel_id) values ('aaaaaaaaaaa', 'Upcoming', 800000001);
 insert into stream (video_id, title, channel_id, stop_reason, next_check_at, last_checked_at)
-  values ('bbbbbbbbbbb', 'Upload', 'UCtest1', 'not_live', null, now());
+  values ('bbbbbbbbbbb', 'Upload', 800000001, 'not_live', null, now());
 insert into suggestion (channel_key, account_id) values
   ('aaa', '11111111-1111-4111-8111-111111111111'), ('bbb', '22222222-2222-4222-8222-222222222222');
 insert into saved_channel (account_id, channel_id) values
-  ('11111111-1111-4111-8111-111111111111', 'UCtest1'), ('22222222-2222-4222-8222-222222222222', 'UCtest1');
+  ('11111111-1111-4111-8111-111111111111', 800000001), ('22222222-2222-4222-8222-222222222222', 800000001);
 insert into admin_action (action_type, details) values ('reject_suggestion', 'test');
 
 -- As the server
 set local role service_role;
-select lives_ok($$insert into saved_channel (account_id, channel_id) values ('33333333-3333-4333-8333-333333333333', 'UCtest1')$$, 'the server saves a channel');
+select lives_ok($$insert into saved_channel (account_id, channel_id) values ('33333333-3333-4333-8333-333333333333', 800000001)$$, 'the server saves a channel');
 select lives_ok($$update saved_channel set notify = true where account_id = '33333333-3333-4333-8333-333333333333'$$, 'and changes its bell');
 select lives_ok($$delete from saved_channel where account_id = '33333333-3333-4333-8333-333333333333'$$, 'and unsaves it');
 select lives_ok($$update account set language = 'pa' where account_id = '33333333-3333-4333-8333-333333333333'$$, 'and changes a language');
@@ -63,7 +63,7 @@ select throws_ok($$update account set language = 'pa'$$, '42501', null, 'the lan
 select results_eq('select account_id from account', $$values ('11111111-1111-4111-8111-111111111111'::uuid)$$, 'a user reads only their own account');
 select throws_ok($$update app_user set account_id = '22222222-2222-4222-8222-222222222222'$$, '42501', null, 'but not their account ID');
 
-select throws_ok($$insert into saved_channel (account_id, channel_id) values ('11111111-1111-4111-8111-111111111111', 'UCtest1')$$, '42501', null, 'channels are saved through the server');
+select throws_ok($$insert into saved_channel (account_id, channel_id) values ('11111111-1111-4111-8111-111111111111', 800000001)$$, '42501', null, 'channels are saved through the server');
 select throws_ok('update saved_channel set notify = false', '42501', null, 'so are bells changed');
 select throws_ok('delete from saved_channel', '42501', null, 'and channels unsaved');
 select results_eq('select account_id from saved_channel', $$values ('11111111-1111-4111-8111-111111111111'::uuid)$$, 'a user reads only their own saved channels');
@@ -72,10 +72,10 @@ select throws_ok($$insert into client (client_id, push_id, platform, account_id)
 select throws_ok($$update client set push_id = 'x'$$, '42501', null, 'only the server changes a Push_ID');
 select throws_ok($$delete from client$$, '42501', null, 'only the server deletes a device');
 
-select is((select count(*)::int from channel where channel_id like 'UCtest%'), 2, 'everyone reads channels, removed ones too');
+select is((select count(*)::int from channel where channel_id in (800000001, 800000002)), 2, 'everyone reads channels, removed ones too');
 select throws_ok($$update channel set status = 'removed'$$, '42501', null, 'the app never edits channels directly');
 select throws_ok('select next_check_at from stream', '42501', null, 'the check schedule stays on the server');
-select is((select count(*)::int from stream_with_state where channel_id = 'UCtest1'), 1, 'ordinary uploads are hidden');
+select is((select count(*)::int from stream_with_state where channel_id = 800000001), 1, 'ordinary uploads are hidden');
 select throws_ok('select * from websub_subscription', '42501', null, 'subscriptions are closed to the app');
 
 select results_eq('select channel_key from suggestion', $$values ('aaa')$$, 'a user reads only their own suggestions');
